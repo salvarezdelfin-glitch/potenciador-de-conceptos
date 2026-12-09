@@ -192,3 +192,32 @@ test('ideas sin proyecto: usa gustos y estilo, la semilla va como inspiración y
   assert.equal(r.analisis.pid, 'general'); assert.equal(r.analisis.resultado.direcciones.length, 3);
   assert.equal(m.enviado[0].pet.messages[0].content.filter((b) => b.type === 'image').length, 0);
 });
+
+const ET6_CATS = { fundamento: ['Historia', 'Premisa', 'Temática', 'Narrativa', 'Universo', 'Dirección artística'], investigacion: ['Referencias culturales', 'Arquitectura', 'Anatomía', 'Fauna', 'Vestimenta', 'Materiales', 'Texturas', 'Fotografía'], diseno: ['Personajes', 'Criaturas', 'Escenarios', 'Props', 'Armas', 'Vestuario'], exploracion: ['Thumbnails', 'Siluetas', 'Variaciones', 'Pruebas de color', 'Composición', 'Exploración visual'], produccion: ['Model sheets', 'Orthos', 'Expresiones', 'Turnarounds', 'Keyframes', 'Ilustraciones', 'Renders'], presentacion: ['Selección de piezas', 'Desarrollo del proyecto', 'Presentación visual', 'Artbook', 'Portafolio'] };
+import { PRODUCCIONES, ESQUEMA_PROYECTO } from '../ia/nucleo.js';
+
+test('producciones: ocho tipos, cada entregable cae en una categoría real de su etapa y ninguno se repite', () => {
+  assert.equal(Object.keys(PRODUCCIONES).length, 8);
+  for (const [id, P] of Object.entries(PRODUCCIONES)) {
+    assert.ok(P.n && P.donde.length > 60 && ['Proyecto completo (mundo)', 'Personaje', 'Criatura', 'Entorno'].includes(P.tipo), id);
+    assert.deepEqual(Object.keys(P.entregables), Object.keys(ET6_CATS), id);
+    const titulos = new Set();
+    for (const [etapa, L] of Object.entries(P.entregables)) { assert.ok(L.length >= 1, id + '/' + etapa + ' sin entregables'); for (const [cat, titulo, que] of L) { assert.ok(ET6_CATS[etapa].includes(cat), `${id}/${etapa}: «${cat}» no es categoría de la etapa`); assert.ok(que.length > 40, 'falta explicar ' + titulo); assert.ok(!titulos.has(titulo), 'repetido ' + titulo); titulos.add(titulo); } }
+  }
+  assert.ok(PRODUCCIONES.juego.entregables.produccion.some((e) => /entrega a 3D/.test(e[1])), 'el juego incluye la entrega a 3D');
+  assert.ok(PRODUCCIONES.largo.entregables.exploracion.some((e) => /Color script/.test(e[1])), 'el largometraje incluye color script');
+  assert.ok(!PRODUCCIONES.entorno.entregables.produccion.some((e) => /Model sheets/.test(e[1])), 'la pieza de entorno no pide model sheets');
+});
+
+test('asistente de proyecto: la IA recibe el tipo de producción y el borrador; el resultado exige 3 pilares', async () => {
+  const m = mundo(); m.tablas.set(m.k('ajustes', 'principios'), { gusto: 'Luz cálida' });
+  await rechaza(analizar(m.deps, { tarea: 'proyecto', problema: 'una idea' }), 'peticion_invalida');
+  await rechaza(analizar(m.deps, { tarea: 'proyecto', produccion: 'juego' }), 'peticion_invalida');
+  m.deps.llamar = async (pet) => { m.enviado.push({ pet }); const b = relleno(ESQUEMA_PROYECTO); b.pilares = [1, 2, 3].map((i) => ({ nombre: 'P' + i, significa: 'algo ' + i, no_es: 'x' })); return { model: pet.model, stop_reason: 'end_turn', usage: { input_tokens: 800, output_tokens: 600 }, content: [{ type: 'text', text: JSON.stringify(b) }] }; };
+  const r = await analizar(m.deps, { tarea: 'proyecto', produccion: 'juego', problema: 'Premisa: un cartógrafo ciego' });
+  const { pet } = m.enviado[0];
+  assert.match(pet.system, /Videojuego/); assert.match(pet.system, /EXACTAMENTE 3 ideas visuales/); assert.match(pet.messages[0].content.at(-1).text, /cartógrafo ciego/);
+  assert.ok(!pet.messages[0].content.at(-1).text.includes('No se adjuntan imágenes'));
+  assert.equal(r.analisis.pid, 'general'); assert.equal(r.analisis.produccion, 'juego');
+  assert.match(validarResultado('proyecto', { ...r.analisis.resultado, pilares: r.analisis.resultado.pilares.slice(0, 2) }), /exactamente 3 pilares/);
+});

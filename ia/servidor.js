@@ -1,7 +1,7 @@
 // Lógica del backend del Director de Arte con las dependencias inyectadas, para poder probarla sin red ni llave.
 // deps: { permitido(), docs:{get(col,id),listar(col,pid),crear(col,id,data)->bool,poner(col,id,data),borrar(col,id)},
 //         bajar(ruta)->{bytes:Uint8Array}|null, llave()->{valor,origen}|null, config()->{...}, llamar(peticionAPI, llave)->message, ahora(), uuid(), sha256(Uint8Array|string)->hex, base64(Uint8Array)->string }
-import { IA_VERSION, ESPECIALIDADES, MODOS, INTENSIDADES, esquemaDe, validarResultado, contextoProyecto, contextoGeneral, instrucciones, peticion, costoEstimado, PRECIOS } from './nucleo.js';
+import { IA_VERSION, ESPECIALIDADES, MODOS, INTENSIDADES, esquemaDe, validarResultado, contextoProyecto, contextoGeneral, PRODUCCIONES, instrucciones, peticion, costoEstimado, PRECIOS } from './nucleo.js';
 
 export const LIMITES = { imagenes: 3, referencias: 4, bytesImagen: 5 * 1024 * 1024, bytesTotal: 20 * 1024 * 1024, lado: 8000, porHora: 12, porDia: 40 };
 export const MODELO_DEFECTO = 'claude-opus-5-5';
@@ -65,14 +65,15 @@ export async function estado(deps) {
 
 export async function analizar(deps, cuerpo) {
   if (!(await deps.permitido())) throw new Fallo('sin_acceso', 'Esta cuenta no tiene acceso.', 403);
-  const c = cuerpo || {}, tarea = ['critica', 'comparar', 'desatorar'].includes(c.tarea) ? c.tarea : null;
+  const c = cuerpo || {}, tarea = ['critica', 'comparar', 'desatorar', 'proyecto'].includes(c.tarea) ? c.tarea : null;
   if (!tarea) throw new Fallo('peticion_invalida', 'Tarea desconocida.');
-  const general = tarea === 'desatorar' && !c.proyectoId; // ideas sin proyecto
+  const general = (tarea === 'desatorar' || tarea === 'proyecto') && !c.proyectoId; // ideas sin proyecto
   const pid = general ? 'general' : String(c.proyectoId || '');
   if (!general && !/^[\w~-]{1,80}$/.test(pid)) throw new Fallo('peticion_invalida', 'Falta el proyecto.');
   const proyecto = general ? { nombre: '(sin proyecto)' } : await deps.docs.get('proyectos', pid); // con la sesión del usuario: RLS decide si puede verlo
   if (!proyecto) throw new Fallo('sin_proyecto', 'Ese proyecto no existe o no tienes acceso. Si es nuevo, espera a que diga «Guardado».', 404);
-  if (tarea !== 'desatorar') {
+  if (tarea === 'proyecto' && !PRODUCCIONES[c.produccion]) throw new Fallo('peticion_invalida', 'Elige el tipo de producción.');
+  if (tarea !== 'desatorar' && tarea !== 'proyecto') {
     if (!ESPECIALIDADES[c.especialidad]) throw new Fallo('peticion_invalida', 'Elige el tipo de diseño.');
     if (!MODOS[c.modo]) throw new Fallo('peticion_invalida', 'Elige el modo de análisis.');
     if (!INTENSIDADES[c.intensidad]) throw new Fallo('peticion_invalida', 'Elige la intensidad.');
@@ -80,7 +81,7 @@ export async function analizar(deps, cuerpo) {
   const imgs = Array.isArray(c.imagenes) ? c.imagenes : [], refs = Array.isArray(c.referencias) ? c.referencias : [];
   if (tarea === 'critica' && imgs.length !== 1) throw new Fallo('peticion_invalida', 'La crítica necesita exactamente una imagen.');
   if (tarea === 'comparar' && (imgs.length < 2 || imgs.length > LIMITES.imagenes)) throw new Fallo('peticion_invalida', 'La comparación necesita 2 o 3 versiones.');
-  if (tarea === 'desatorar' && !String(c.problema || '').trim()) throw new Fallo('peticion_invalida', 'Describe el problema creativo.');
+  if ((tarea === 'desatorar' || tarea === 'proyecto') && !String(c.problema || '').trim()) throw new Fallo('peticion_invalida', 'Describe el problema creativo.');
   if (imgs.length > LIMITES.imagenes || refs.length > LIMITES.referencias) throw new Fallo('peticion_invalida', 'Demasiadas imágenes.');
   const todas = [...imgs.map((x) => ({ ...x, esRef: false })), ...refs.map((x) => ({ ...x, esRef: true }))];
   if (new Set(imgs.map((x) => x.asset)).size !== imgs.length) throw new Fallo('peticion_invalida', 'Repetiste la misma imagen.');
@@ -110,7 +111,7 @@ export async function analizar(deps, cuerpo) {
   const noModificar = [proyecto.director?.noModificar, c.noModificar].filter((v) => String(v || '').trim()).join(' | ');
   const cfg = await configurar(deps);
   const partes = { tarea, objetivo: c.objetivo, etapa: c.etapa, noModificar, problema: c.problema, conservar: c.conservar, semilla: c.semilla, rotulos: manifiesto.filter((m) => m.rol === 'trabajo').map((m) => m.rotulo || 'trabajo'), referencias: manifiesto.filter((m) => m.rol === 'referencia').map((m) => m.nota) };
-  const sistema = instrucciones({ tarea, especialidad: c.especialidad, modo: c.modo, intensidad: c.intensidad });
+  const sistema = instrucciones({ tarea, especialidad: c.especialidad, modo: c.modo, intensidad: c.intensidad, produccion: c.produccion });
   const huella = await deps.sha256(JSON.stringify([IA_VERSION, cfg.modelo, cfg.esfuerzo, sistema, peticion({ ...partes, contexto: contextoBase }), manifiesto.map((m) => [m.rol, m.sha256]), pid]));
   if (!c.forzar) { const igual = previos.find((a) => a.huella === huella); if (igual) return { reutilizado: true, analisis: igual }; }
 
@@ -144,7 +145,7 @@ export async function analizar(deps, cuerpo) {
     if (mal) { await registrar({ ok: false, error: 'esquema' }); throw new Fallo('respuesta_invalida', 'La respuesta llegó incompleta: ' + mal + '.', 502); }
     await registrar({ ok: true });
     const analisis = { id: deps.uuid(), pid, proyecto: proyecto.nombre || '', ts: deps.ahora(), tarea, origen: 'api', modelo: modeloReal, esfuerzo: cfg.esfuerzo, version: IA_VERSION,
-      especialidad: c.especialidad || '', modo: c.modo || '', intensidad: c.intensidad || '', objetivo: String(c.objetivo || '').slice(0, 600), etapa: String(c.etapa || '').slice(0, 120), noModificar, problema: String(c.problema || '').slice(0, 1500), conservar: String(c.conservar || '').slice(0, 600), semilla: String(c.semilla || '').slice(0, 400),
+      especialidad: c.especialidad || '', modo: c.modo || '', intensidad: c.intensidad || '', produccion: c.produccion || '', objetivo: String(c.objetivo || '').slice(0, 600), etapa: String(c.etapa || '').slice(0, 120), noModificar, problema: String(c.problema || '').slice(0, 1500), conservar: String(c.conservar || '').slice(0, 600), semilla: String(c.semilla || '').slice(0, 400),
       imagenes: manifiesto, contexto, huella, uso: { entrada: msg.usage?.input_tokens || 0, salida: msg.usage?.output_tokens || 0, usd }, resultado, marcas: {} };
     await deps.docs.poner('ia_analisis', analisis.id, analisis);
     return { reutilizado: false, analisis };

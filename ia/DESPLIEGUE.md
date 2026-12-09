@@ -3,6 +3,7 @@
 ## Hecho (2026-12-08)
 - `ia/nucleo.js`: rúbricas (9), modos (5), intensidades (3), esquemas (crítica, comparación, ideas), contexto, validación y exportación. Se incrusta en la app al compilar.
 - `ia/servidor.js` + `supabase/functions/pc-director/index.ts`: backend. `node --test tests/director.test.mjs` (16 pruebas, base de datos y API simuladas).
+- App: asistente «Crear un proyecto» (8 tipos de producción de la industria, 5 pasos, ayuda opcional de Claude con la tarea `proyecto`; `tests/asistente.browser.js`, 31 pruebas).
 - App: bloque «Ideas con criterio» en la Ruleta de ideas. Funciona YA por el camino manual (copiar la petición a claude.ai y pegar la respuesta, validada contra el esquema). `tests/ideas.browser.js` (13 pruebas).
 
 ## Pendiente
