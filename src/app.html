@@ -861,6 +861,7 @@ input[type=text],input[type=email],input[type=number],input[type=search],textare
 .mesa-herr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.mesa-nuevo{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.mesa-err{flex:1 1 100%;margin:0;color:var(--warn);font-size:13px;min-height:0}
 .ent{border-top:1px solid var(--line)}.ent>header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0}.ent-abre{flex:1;display:grid;gap:2px;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0 0 0 12px;border-left:2px solid var(--line2);min-width:0}.ent-abre b{font-weight:600}.ent-abre small{color:var(--ink3);font-size:12px}.ent-des .ent-abre{border-left-color:var(--c-concepto)}.ent-rev .ent-abre{border-left-color:var(--c-tecnica)}.ent-cor .ent-abre{border-left-color:var(--warn)}.ent-ok .ent-abre{border-left-color:var(--ok)}.ent>header select{max-width:200px}
 .ent-cuerpo{display:grid;gap:12px;padding:4px 0 18px 14px}.ent-imgs{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.ent-imgs figure{margin:0;display:grid;gap:3px;justify-items:start}.ent-imgs img{width:150px;height:110px;object-fit:cover;border-radius:6px;cursor:zoom-in}.ent-imgs figcaption{font-size:11.5px;color:var(--ink3)}.ent-hist{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.ent-hist li{padding:3px 0;border-top:1px solid var(--line)}.ent-hist span{color:var(--ink3);margin-right:8px}
+.iai{display:grid;gap:10px}.iai-man{border-top:1px solid var(--line);padding-top:8px}.iai-man summary{padding:4px 0}.iai-man textarea{width:100%;margin:6px 0}.iai-res{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}.iai-dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.iai-dir{background:var(--surface);border-radius:8px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}.iai-dir h4{margin:0;font-family:var(--display);font-size:22px;text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere}.iai-dir h4 span{color:var(--accent);margin-right:6px}.iai-dir p{margin:0;font-size:13.5px;line-height:1.5}.iai-dir h5{margin:10px 0 2px;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}.iai-dir ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}.iai-dir summary{cursor:pointer;color:var(--ink2);font-size:13px;padding:4px 0}
 /* ===== consistencia entre pantallas y menú legible ===== */
 :root{--railw:252px}
 .main{max-width:1440px!important;padding:32px clamp(18px,3vw,44px) 110px!important}
@@ -7052,10 +7053,85 @@ function vAhora(){
   ${ahEvalHTML()}${ahAvanceHTML()}<div class="pg-bloques" style="margin-top:12px">${AH_PASOS.map((p,n)=>`<div class="pg-bl ${ahora===n?'now':''}"><div class="pg-bl-h"><b><i class="pg-bn">${n+1}</i>${p[1]}</b><span>${p[0]} min</span></div><p class="pg-tarea">${esc(p[2])}</p></div>`).join('')}</div>
   <div class="box" style="margin-top:12px">${timerHTML(20,'Dibujar · 20 min')}<p class="muted" style="margin:6px 0 0">${activo?['Ahora: thumbnails (5 min)','Ahora: valores (10 min)','Ahora: luz y color (5 min)'][ahora]:'Thumbnails 5 · valores 10 · luz y color 5. Al terminar suma a tu racha.'}</p></div>`}
 setInterval(()=>{if(S.vista==='ahora'&&S.timer?.fin&&S.ahora?.t0)renderMain()},15000);
+/* ============ Ideas con criterio (Claude, a través de pc-director) ============
+   Las listas del Generador y de las ideas locas son combinaciones al azar: sirven de semilla, no de idea. Esta es la idea con contexto, estándar de estudio y 3 direcciones distintas. */
+/* requiere IA (ia/nucleo.js, incrustado al publicar); sin él, solo se oculta */
+const IAI_ACC=new Set(['ia-ideas','ia-ideas-otra','ia-guarda-dir','ia-copia-dir','ia-estado','ia-man-copia','ia-man-usa']);
+function iaIdeasEstado(){return S.iaI=S.iaI||{pid:'',problema:'',conservar:'',busy:false,err:'',res:null,est:null,cargaEst:false}}
+async function iaCargaEstado(){const I=iaIdeasEstado();if(I.cargaEst||!window.PC_SHIM||!window.PC_SHIM.director)return;I.cargaEst=true;
+  try{I.est=await window.PC_SHIM.director({accion:'estado'})}catch(e){I.est={code:e.code||'sin_servicio',message:e.message||''}}if(S.vista==='generador')renderMain()}
+function iaIdeasSemilla(){try{const g=GIS();if(!g.slots)return '';return Object.entries(g.slots).filter(([k])=>k!=='prod').map(([,v])=>gTexto(v)).filter(Boolean).slice(0,6).join(', ')}catch{return ''}}
+const iaSinServicio=est=>!est||est.code==='sin_servicio'||est.code==='not_found'||/404|Failed to fetch|Function not found/i.test(est.message||'');
+function iaIdeasHTML(){
+  if(!window.PC_SHIM||!window.PC_SHIM.director)return `<div class="box iai"><h3>Ideas con criterio</h3><p class="muted">Disponible en la app de GitHub con tu sesión. Aquí abajo sigue el generador al azar, que no conoce tu proyecto.</p></div>`;
+  iaCargaEstado();const I=iaIdeasEstado(),est=I.est,ps=Object.entries(S.P).filter(([,p])=>!p.libre&&p.estado!=='Archivado'),a=I.res;
+  let estado;
+  if(!est)estado='<p class="muted">Revisando la conexión…</p>';
+  else if(iaSinServicio(est))estado=`<div class="alerta"><p style="margin:0"><b>El servicio del Director de Arte todavía no está activo en tu servidor.</b> Hasta que se publique la función <code>pc-director</code> (pasos en <code>ia/DESPLIEGUE.md</code>), esta sección no puede generar ideas.</p></div>`;
+  else if(est.code&&est.code!=='ok'&&!('conectado' in est))estado=`<div class="alerta"><p style="margin:0">${esc(est.message||'No pude consultar el servicio.')}</p></div>`;
+  else if(!est.conectado)estado=`<div class="alerta"><p style="margin:0"><b>Falta conectar Claude.</b> Sin la llave de la API no hay ideas con criterio: solo el generador al azar. Pega tu llave en «Conexión con Claude» (se guarda en tu servidor privado, nunca en el navegador) o, si prefieres, configúrala como secreto <code>ANTHROPIC_API_KEY</code> en Supabase.</p><div class="prow"><button class="btn pri" data-act="ia">Conexión con Claude</button><button class="btn ghost" data-act="ia-estado">Ya la conecté: revisar</button></div></div>`;
+  else estado=`<p class="hint" style="margin:0">Modelo: ${esc(est.modelo)} · hoy ${est.consumo.dia} de ${est.limites.porDia} · este mes ≈ $${est.consumo.mesUSD} (estimado)</p>`;
+  const listo=est&&est.conectado;
+  return `<div class="box iai" style="border-top:3px solid var(--accent)"><div class="prow" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Ideas con criterio</h3><span class="lbl">3 direcciones distintas, con tu contexto</span></div>
+    <p class="hint" style="margin:4px 0 8px">Cuéntale el problema (un prop, un entorno, una pose, un bloqueo). Recibe tres direcciones que se diferencian en la idea de fondo, con qué conservar, qué cambiar y qué dibujar primero. Usa lo que decidiste en el proyecto y tu estilo; las palabras de la ruleta solo van como inspiración.</p>
+    ${estado}
+    <div class="grid2"><div class="field"><label for="iai-pid">Proyecto</label><select id="iai-pid"><option value="">Sin proyecto (solo mi estilo)</option>${ps.map(([id,p])=>`<option value="${esc(id)}"${id===I.pid?' selected':''}>${esc(p.nombre)}</option>`).join('')}</select></div>
+    <div class="field"><label for="iai-con">Qué debe conservarse (opcional)</label><input type="text" id="iai-con" maxlength="300" value="${esc(I.conservar)}" placeholder="Por ejemplo: la silueta del guardián"></div></div>
+    <div class="field"><label for="iai-prob">Problema o bloqueo</label><textarea id="iai-prob" maxlength="1500" placeholder="Por ejemplo: el altar del templo se ve genérico y no sé qué lo haría propio" style="min-height:70px">${esc(I.problema)}</textarea></div>
+    <div class="prow"><button class="btn pri" data-act="ia-ideas" ${I.busy||!listo?'disabled':''}>${I.busy?'Pensando… puede tardar un minuto':'Dame 3 direcciones'}</button>${a&&!I.busy?'<button class="btn" data-act="ia-ideas-otra">Otra tanda</button>':''}${iaIdeasSemilla()?`<span class="hint">Semilla de la ruleta: ${esc(iaIdeasSemilla())}</span>`:''}</div>
+    <p class="mesa-err" role="alert">${esc(I.err)}</p>
+    <details class="iai-man" ${listo?'':'open'}><summary class="lbl" style="cursor:pointer">Sin llave: hazlo con tu Claude (copiar y pegar)</summary>
+      <p class="hint">1. Copia la petición: ya lleva tu proyecto (o tu estilo), el estándar de estudio y el formato de respuesta. 2. Pégala en claude.ai. 3. Pega aquí la respuesta completa.</p>
+      <div class="prow"><button class="btn sm pri" data-act="ia-man-copia">Copiar la petición</button></div>
+      <textarea id="iai-resp" placeholder="Pega aquí la respuesta de Claude (JSON)" style="min-height:90px">${esc(I.resp||'')}</textarea>
+      <div class="prow"><button class="btn sm" data-act="ia-man-usa">Usar respuesta</button></div></details>
+    ${a?iaDireccionesHTML(a):''}</div>`}
+function iaDireccionesHTML(a){const r=a.resultado,I=iaIdeasEstado(),lis=L=>`<ul>${(L||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<div class="iai-res"><p class="lbl">${esc(fecha(a.ts))} · ${a.origen==='manual'?'respuesta pegada a mano':esc(a.modelo||'')}${a.uso&&a.uso.usd!=null?' · ≈ $'+a.uso.usd+' (estimado)':''}${I.reuso?' · repetida: no se cobró otra vez':''}</p>
+    <p><b>Lo que realmente te traba:</b> ${esc(r.lectura_del_bloqueo)}</p><p><b>Pregunta clave:</b> ${esc(r.pregunta_clave)}</p>
+    <div class="iai-dirs">${r.direcciones.map((d,i)=>`<article class="iai-dir"><h4><span>${i+1}</span> ${esc(d.titulo)}</h4><p>${esc(d.concepto)}</p><p class="muted"><b>Intención:</b> ${esc(d.intencion)}</p>
+      <details><summary>Características, qué conservar y qué cambiar</summary><h5>Características visuales</h5>${lis(d.caracteristicas_visuales)}<h5>Conservar</h5>${lis(d.conservar)}<h5>Modificar</h5>${lis(d.modificar)}<h5>Ventajas</h5>${lis(d.ventajas)}<h5>Desventajas</h5>${lis(d.desventajas)}</details>
+      <details><summary>Referencias a buscar y ejercicios</summary><h5>Referencias a buscar</h5>${lis((d.referencias_a_buscar||[]).map(x=>x.buscar+' — '+x.para_que))}<h5>Ejercicios</h5>${lis((d.ejercicios||[]).map(x=>x.instrucciones+' ('+x.minutos+' min)'))}</details>
+      <div class="prow"><button class="btn sm pri" data-act="ia-guarda-dir" data-i="${i}" ${I.pid&&S.P[I.pid]?'':'disabled title="Elige un proyecto arriba para guardarla"'}>Guardar como entregable</button><button class="btn sm ghost" data-act="ia-copia-dir" data-i="${i}">Copiar</button></div></article>`).join('')}</div>
+    <p><b>Cómo elegir:</b> ${esc(r.como_elegir)}</p><p class="hint">Cada análisis queda guardado en tu servidor, ligado a ${a.pid==='general'?'tu perfil':'el proyecto'}.</p></div>`}
+async function iaIdeasCorre(forzar){const I=iaIdeasEstado();if(I.busy)return;
+  const prob=(document.getElementById('iai-prob')?.value||I.problema).trim();I.problema=prob;I.pid=document.getElementById('iai-pid')?.value??I.pid;I.conservar=document.getElementById('iai-con')?.value??I.conservar;
+  if(!prob){I.err='Describe el problema o bloqueo.';renderMain();return}
+  if(I.pid&&S.dirty){try{await guardar()}catch{}}
+  I.busy=true;I.err='';I.reuso=false;renderMain();
+  try{const r=await window.PC_SHIM.director({accion:'analizar',tarea:'desatorar',proyectoId:I.pid||'',problema:prob,conservar:I.conservar,semilla:iaIdeasSemilla(),forzar:!!forzar});
+    I.res=r.analisis;I.reuso=!!r.reutilizado;I.est=null;I.cargaEst=false}
+  catch(e){I.err=e.code==='sin_llave'?'Falta conectar Claude (arriba).':e.code==='limite'||e.code==='limite_api'?e.message:iaSinServicio({code:e.code,message:e.message})?'El servicio del Director de Arte no está activo en tu servidor.':e.message||'No se pudo generar. Intenta de nuevo.';if(e.code==='sin_llave'){I.est=null;I.cargaEst=false}}
+  I.busy=false;renderMain()}
+function iaManualPeticion(){const I=iaIdeasEstado(),p=I.pid&&S.P[I.pid],prob=(document.getElementById('iai-prob')?.value||I.problema||'').trim();
+  const ctx=p?IA.contextoProyecto(p):IA.contextoGeneral(S.ajustes),no=p&&p.director&&p.director.noModificar||'';
+  const pet=IA.peticion({tarea:'desatorar',contexto:ctx,problema:prob,conservar:I.conservar,semilla:iaIdeasSemilla(),noModificar:no});
+  return IA.instrucciones({tarea:'desatorar'})+'\n\n'+pet+'\n\nResponde ÚNICAMENTE con un JSON válido (sin texto antes ni después) que cumpla este esquema. Las listas son arreglos; "direcciones" tiene exactamente 3 elementos:\n'+JSON.stringify(IA.esquemaDe('desatorar'))}
+function iaManualUsa(){const I=iaIdeasEstado(),txt=(document.getElementById('iai-resp')?.value||'').trim();I.resp=txt;I.err='';
+  if(txt.length<40){I.err='Pega primero la respuesta de Claude.';renderMain();return}
+  let r=null;for(const c of [txt,(/```(?:json)?\s*([\s\S]*?)```/.exec(txt)||[])[1],txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1)]){if(!c)continue;try{r=JSON.parse(c);break}catch{}}
+  if(!r){I.err='No pude leer un JSON en lo que pegaste. Pídele a Claude: «Responde solo con el JSON del formato pedido».';renderMain();return}
+  const mal=IA.validarResultado('desatorar',r);if(mal){I.err='La respuesta no cumple el formato: '+mal+'. Pídele a Claude que la corrija.';renderMain();return}
+  const p=I.pid&&S.P[I.pid],a={id:uid(),pid:I.pid||'general',proyecto:p?p.nombre:'',ts:Date.now(),tarea:'desatorar',origen:'manual',modelo:'claude.ai (pegado a mano)',problema:I.problema,conservar:I.conservar,semilla:iaIdeasSemilla(),version:IA.IA_VERSION,resultado:r,marcas:{}};
+  I.res=a;I.reuso=false;I.resp='';if(S.db)S.db.collection('ia_analisis').doc(a.id).set(clone(a)).catch(()=>{});toast('Respuesta aceptada y guardada');renderMain()}
+function iaIdeasAccion(a,ds){const I=iaIdeasEstado();
+  if(a==='ia-man-copia'){if(typeof IA==='undefined'){toast('No disponible en esta versión');return}copiarTexto(iaManualPeticion(),'Petición copiada: pégala en claude.ai');return}
+  if(a==='ia-man-usa'){iaManualUsa();return}
+  if(a==='ia-ideas'){iaIdeasCorre(false);return}
+  if(a==='ia-ideas-otra'){iaIdeasCorre(true);return}
+  if(a==='ia-estado'){I.est=null;I.cargaEst=false;renderMain();return}
+  const d=I.res&&I.res.resultado.direcciones[+ds.i];if(!d)return;
+  if(a==='ia-copia-dir'){copiarTexto([d.titulo,'',d.concepto,'','Intención: '+d.intencion,'','Conservar: '+d.conservar.join('; '),'Modificar: '+d.modificar.join('; '),'Ejercicios: '+d.ejercicios.map(x=>x.instrucciones+' ('+x.minutos+' min)').join(' / ')].join('\n'),'Dirección copiada');return}
+  if(a==='ia-guarda-dir'){const p=S.P[I.pid];if(!p){toast('Elige un proyecto para guardarla');return}
+    const x=entNuevo(p,'exploracion','',d.titulo);if(!x){toast('La dirección no tiene título');return}
+    x.nota='Intención: '+d.intencion+'\n\n'+d.concepto+'\n\nConservar: '+d.conservar.join('; ')+'\nModificar: '+d.modificar.join('; ')+'\nPrimer ejercicio: '+(d.ejercicios[0]?d.ejercicios[0].instrucciones+' ('+d.ejercicios[0].minutos+' min)':'—');x.hist.push({ts:Date.now(),t:'Viene de «Ideas con criterio» ('+fecha(I.res.ts)+')'});
+    marcarPid(I.pid);toast('Guardada en «'+p.nombre+'» · Exploración')}}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const I=iaIdeasEstado();if(t.id==='iai-resp')I.resp=t.value;else if(t.id==='iai-prob')I.problema=t.value;else if(t.id==='iai-con')I.conservar=t.value});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='iai-pid'){iaIdeasEstado().pid=e.target.value;renderMain()}});
 function vGenerador(compacto){
   const g=GIS();if(!g.slots)gGira();const fa=gFechaActiva(),prox=vtLista().filter(x=>GI_FECHA[x.f.k]).slice(0,6),I=g.idea||(g.idea=gIdea()),pr=S.ajustes.giPropias||[];
   const sl=(k,n)=>{const v=g.slots[k],ocultar=(k==='prod'&&g.modo!=='vender');if(ocultar)return '';return `<div class="gi-sl ${g.lock[k]?'lock':''}"><span class="lbl">${n}</span><b>${esc(k==='prod'?GI_PROD[v]?.n||v:gTexto(v))}</b><div class="prow"><button class="btn xs" data-gi="gira" data-k="${k}" title="Cambiar solo esta">🎲</button><button class="btn xs ${g.lock[k]?'pri':''}" data-gi="lock" data-k="${k}" title="Bloquear">${g.lock[k]?'🔒':'🔓'}</button></div></div>`};
-  return `<div class="box gi-box" style="border-top:3px solid var(--accent)"><div class="prow" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Generador de ideas por palabras</h3><div class="prow"><button class="ch xs ${g.modo==='vender'?'on':''}" data-gi="modo" data-v="vender">Para vender</button><button class="ch xs ${g.modo==='dibujar'?'on':''}" data-gi="modo" data-v="dibujar">Para dibujar</button></div></div>
+  return (compacto?'':iaIdeasHTML())+`<div class="box gi-box"><div class="prow" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">Generador al azar por palabras</h3><div class="prow"><button class="ch xs ${g.modo==='vender'?'on':''}" data-gi="modo" data-v="vender">Para vender</button><button class="ch xs ${g.modo==='dibujar'?'on':''}" data-gi="modo" data-v="dibujar">Para dibujar</button></div></div>
    <p class="hint" style="margin:4px 0 8px">Gira la ruleta, bloquea las palabras que te gusten y vuelve a girar. De ahí sale una idea completa${g.modo==='vender'?' con producto, precio de partida, por qué se vende y gancho para publicar':' con su primer paso de 10 minutos'}.</p>
    <div class="chips"><span class="lbl">Fecha</span><button class="ch xs ${g.fecha==='auto'?'on':''}" data-gi="fecha" data-v="auto">Automática${fa&&g.fecha==='auto'?': '+esc(fa.f.n):''}</button><button class="ch xs ${g.fecha==='libre'?'on':''}" data-gi="fecha" data-v="libre">Sin fecha</button>${prox.map(x=>`<button class="ch xs ${g.fecha===x.f.k?'on':''}" data-gi="fecha" data-v="${x.f.k}">${x.f.ico} ${esc(x.f.n.split(' (')[0])} <small>${x.p.enCurso?'ahora':x.p.dias+' d'}</small></button>`).join('')}</div>
    ${fa?`<p class="muted" style="margin:4px 0 0">${fa.f.ico} <b>${esc(fa.f.n)}</b> ${fa.p.enCurso?'ocurre ahora':'es en '+fa.p.dias+' días'}. Las ideas usan símbolos, paletas y productos de esa fecha.</p>`:''}
@@ -17372,6 +17448,7 @@ async function accionBase(a,el){
   if(a.startsWith('pdfp-')){pdfpAccion(a,ds);return}
   if(a.startsWith('mesa-')){mesaAccion(a,ds);return}
   if(INI_ACC.has(a)){estudioAccion(a,ds);return}
+  if(IAI_ACC.has(a)){iaIdeasAccion(a,ds);return}
   switch(a){
     case 'herr':herrAbre(ds.t);break;
     case 'comp-abrir':C.pend={pid:S.cur,lista:'piezas',id:ds.id};herrAbre('comp');break;

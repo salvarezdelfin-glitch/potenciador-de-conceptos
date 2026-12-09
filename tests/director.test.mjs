@@ -181,3 +181,14 @@ test('el contexto no incluye referencias como si se hubieran visto, y exporta a 
   const md = aMarkdown(r.analisis);
   for (const parte of ['## Resumen', '## Problemas', '## Orden de prioridades', '## Veredicto', 'No se pudo confirmar']) assert.ok(md.includes(parte), parte);
 });
+
+test('ideas sin proyecto: usa gustos y estilo, la semilla va como inspiración y no viaja ningún dato de contacto', async () => {
+  const m = mundo(); m.tablas.set(m.k('ajustes', 'principios'), { gusto: 'Luz cálida contra oscuridad', principios: ['Que se lea a 2 cm'], debiles: ['perspectiva'], cv: { email: 'yo@ejemplo.test', whatsapp: '+52 55 0000 0000' } });
+  const r = await analizar(m.deps, { tarea: 'desatorar', problema: 'Quiero un prop para el templo', semilla: 'incienso, obsidiana, umbral' });
+  const texto = m.enviado[0].pet.messages[0].content.at(-1).text;
+  for (const dato of ['Luz cálida contra oscuridad', 'Que se lea a 2 cm', 'perspectiva', 'incienso, obsidiana, umbral', 'solo inspiración']) assert.ok(texto.includes(dato), dato);
+  assert.ok(!texto.includes('yo@ejemplo.test') && !texto.includes('+52 55'), 'sin datos de contacto');
+  assert.ok(m.enviado[0].pet.system.includes('Disney'), 'lleva el estándar profesional');
+  assert.equal(r.analisis.pid, 'general'); assert.equal(r.analisis.resultado.direcciones.length, 3);
+  assert.equal(m.enviado[0].pet.messages[0].content.filter((b) => b.type === 'image').length, 0);
+});

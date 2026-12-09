@@ -9,6 +9,10 @@ const src = fs.readFileSync(dentro, 'utf8');
 { const n = new Map(); for (const m of src.matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)\s*\(/gm)) n.set(m[1], (n.get(m[1]) || 0) + 1);
   const rep = [...n].filter(([, c]) => c > 1).map(([k]) => k); if (rep.length) { console.error('Funciones duplicadas: ' + rep.join(', ')); process.exit(1); } }
 const shim = fs.readFileSync(path.join(__dirname, 'src', 'shim.js'), 'utf8');
+// Núcleo del Director de Arte: misma fuente que usa la Edge Function; aquí va en su propio ámbito.
+const nucleo = fs.readFileSync(path.join(__dirname, 'ia', 'nucleo.js'), 'utf8').replace(/^export /gm, '');
+const nombresNucleo = [...nucleo.matchAll(/^(?:const|function) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]).filter((n) => n.length > 2);
+const iaScript = '<script>\nconst IA = (() => {\n' + nucleo + '\nreturn { ' + nombresNucleo.join(', ') + ' };\n})();\n</script>\n';
 const v = Date.now().toString(36);
 
 const head = `<!doctype html>
@@ -39,7 +43,7 @@ ${shim}
 `;
 const marker = '<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/';
 if (!src.includes(marker)) throw new Error('No encontré el script de JSZip en la fuente');
-let out = head + src.replace(marker, libs + marker);
+let out = head + src.replace(marker, libs + iaScript + marker);
 // el <title> y <style> de la fuente van dentro del head: cerramos head después del primer </style>
 out = out.replace('</style>\n\n<div class="app">', '</style>\n</head>\n<body>\n<div class="app">');
 if (!out.includes('</head>')) throw new Error('No pude cerrar <head>');

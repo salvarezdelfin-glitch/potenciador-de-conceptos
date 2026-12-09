@@ -249,7 +249,20 @@
     const out=await r.json().catch(()=>({}));if(!r.ok)throw out;return out;
   }
 
+  /* Director de Arte: la función puede tardar minutos y manda espacios como latido; el resultado o el error llegan al final */
+  async function director(cuerpo){
+    const {data:{session}}=await sb.auth.getSession();let r;
+    try{r=await fetch(`${SUPA_URL}/functions/v1/pc-director`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA_KEY,Authorization:'Bearer '+session?.access_token},body:JSON.stringify(cuerpo||{})})}
+    catch(e){throw{code:'sin_servicio',message:'Failed to fetch'}}
+    const txt=(await r.text()).trim();let out={};try{out=txt?JSON.parse(txt):{}}catch{out={code:'respuesta_invalida',message:'La respuesta del servidor no se pudo leer.'}}
+    if(r.status===404)throw{code:'sin_servicio',message:'Function not found'};
+    if(!r.ok)throw out.code?out:{code:'error',message:'Error '+r.status};
+    if(out.error)throw out.error;
+    return out;
+  }
+
   window.PC_SHIM={
+    director,
     vacantes,
     async hasSecret(n){const {data}=await sb.rpc('pc_has_named_secret',{p_name:n});return data===true},
     async setSecret(n,v){const {error}=await sb.rpc('pc_set_named_secret',{p_name:n,p_value:v});if(error)throw error},
