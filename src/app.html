@@ -16129,7 +16129,6 @@ const V3_OBJ_CATS=[['edif','Edificios',[['f:casa','Casa'],['f:casagrande','Casa 
   ['nat','Naturaleza',[['f:pino','Pino'],['f:arbol','Árbol'],['f:arbusto','Arbusto'],['f:roca','Roca'],['f:tronco','Tronco caído'],['f:cactus','Cactus']]],
   ['urb','Ciudad y lugares',[['f:farola','Farola'],['f:valla','Valla'],['f:fuente','Fuente'],['f:tienda','Tienda de campaña'],['f:columna','Columna'],['f:arco','Arco'],['f:lapida','Lápida']]]];
 const V3_RAD={'f:casa':4.5,'f:casagrande':7,'f:edificio':6,'f:torre':3,'f:castillo':15,'f:muralla':7,'f:puente':6,'f:ruina':4.5,'f:pino':1.8,'f:arbol':2.2,'f:arbusto':1,'f:roca':1.2,'f:tronco':2,'f:cactus':.8,'f:farola':.6,'f:valla':2.5,'f:fuente':2.6,'f:tienda':2.6,'f:columna':.9,'f:arco':3.2,'f:lapida':.6};
-const V3_LUGARES=[['ciudad','🏙 Ciudad','Edificios de distinta altura con farolas, alineados a tus puntos de fuga.'],['pueblo','🏘 Pueblo','Casas, una casa grande, torre, fuente, vallas y árboles.'],['bosque','🌲 Bosque','Pinos, árboles, arbustos, rocas y troncos.'],['fortaleza','🏰 Fortaleza','Castillo al fondo, muralla, torres, casas y pinos.'],['campamento','⛺ Campamento','Tiendas, troncos, rocas y bosque alrededor.'],['ruinas','🏛 Ruinas','Columnas, arcos, muros rotos, rocas y arbustos.'],['cementerio','🪦 Cementerio','Lápidas, vallas, un arco y árboles.'],['desierto','🏜 Desierto','Rocas, cactus, ruinas y columnas.'],['plaza','⛲ Plaza','Fuente al centro rodeada de casas, torres, farolas y árboles.']];
 const V3_PROP_NOM=(()=>{const m={};V3_PROPS_FORMAS.forEach(([k,n])=>m[k]=n);V3_OBJ_CATS.forEach(([,,L])=>L.forEach(([k,n])=>m[k]=n));return m})();
 const v3dPropCat=k=>{for(const [c,,L] of V3_OBJ_CATS)if(L.some(x=>x[0]===k))return c;return k.startsWith('f:')?'formas':'mueb'};
 const V3_CAT_NOM={edif:'Edificios',nat:'Naturaleza',urb:'Ciudad y lugares',mueb:'Muebles y armas',formas:'Formas'};
@@ -16164,29 +16163,13 @@ function v3dPropDosManos(o,p){const T=V3.T,en=V3.figs?.[Math.min(p.fig||0,V3.fig
 function v3dLugarCtx(){const S3=S.v3d,P=S3.persp,ext=S3.lugarCfg?.ext||1,R=(a,b)=>a+Math.random()*(b-a),Rp=a=>a[Math.floor(Math.random()*a.length)],out=[],ocu=(S3.props||[]).filter(q=>!q.mano).map(q=>[q.x||0,q.z||0,(V3_RAD[q.k]||1)*(q.e||1)*.8]);
   let B=0,U=[1,0],W=[0,1];if(P&&P.modo!=='1'){B=Math.round(Math.atan2(P.d1[1],P.d1[0])*180/Math.PI);U=[P.d1[0],-P.d1[1]];W=[P.d2[0],-P.d2[1]]}
   const zona=P?{x0:-40*ext,x1:40*ext,z0:-13,z1:-13-56*ext}:{x0:-26*ext,x1:26*ext,z0:-26*ext,z1:26*ext},
-    libre=(x,z,r)=>Math.hypot(x,z)>=4+r*.2&&ocu.every(o=>Math.hypot(o[0]-x,o[1]-z)>=o[2]+r),
+    libre=(x,z,r)=>Math.hypot(x,z)>=6+r*.3&&(P||z<-1||Math.abs(x)>7+r*.3)&&ocu.every(o=>Math.hypot(o[0]-x,o[1]-z)>=o[2]+r),
     add=(k,x,z,o={})=>{const q={id:uid(),k,x,z,y:0,ry:o.ry||0,e:o.e??1,mano:'',fig:0,grp:o.grp||''};for(const a of ['sx','sy','sz'])if(o[a])q[a]=o[a];out.push(q);ocu.push([x,z,(V3_RAD[k]||1)*q.e*.8]);return q},
     pon=(k,o={},grp)=>{const r=(V3_RAD[k]||1)*(o.e??1)*.8;for(let i=0;i<50;i++){const x=R(zona.x0,zona.x1),z=R(Math.min(zona.z0,zona.z1),Math.max(zona.z0,zona.z1));if(libre(x,z,r)){add(k,x,z,{...o,grp});return true}}return false},
     varia=k=>{const c=v3dPropCat(k);if(k==='f:edificio')return {ry:B,sx:R(.8,1.15),sz:R(.8,1.15),sy:R(.5,2.2)};if(k==='f:casa'||k==='f:casagrande')return {e:R(.85,1.2),ry:B+Rp([0,0,90,90,Math.round(R(-20,20))])};
       if(k==='f:roca')return {e:R(.5,2.3),sx:R(.8,1.3),sy:R(.7,1.3),sz:R(.8,1.3),ry:R(0,360)};if(c==='nat')return {e:R(.7,1.5),ry:R(0,360)};if(k==='f:valla'||k==='f:muralla'||k==='f:puente')return {ry:B+Rp([0,90])};if(k==='f:lapida')return {ry:B+R(-8,8)};return {e:R(.9,1.15),ry:B+Rp([0,90])}},
     rej=(a,b)=>[a*U[0]+b*W[0],a*U[1]+b*W[1]],visible=(x,z)=>P?(z<-12&&z>-72&&Math.abs(x)<(8-z)*.85):(Math.abs(x)<ext*28&&Math.abs(z)<ext*28&&Math.hypot(x,z)>5);
   return {out,pon,add,varia,R,Rp,B,rej,visible,P,ext}}
-const V3_LUGAR_GEN={
-  ciudad:(c,N)=>{const sp=15/Math.sqrt(N);for(let a=-90;a<=90;a+=sp)for(let b=-90;b<=90;b+=sp){if(Math.random()<.1)continue;const [x,z]=c.rej(a+c.R(-1.5,1.5),b+c.R(-1.5,1.5));if(!c.visible(x,z))continue;c.add('f:edificio',x,z,{ry:c.B,sx:c.R(.8,1.15),sz:c.R(.8,1.15),sy:c.R(.5,2.2)*(Math.hypot(x,z)<30?.5:1),grp:'ciudad'})}
-    for(let i=0;i<Math.round(14*N);i++)c.pon('f:farola',{},'ciudad')},
-  pueblo:(c,N)=>{for(let i=0;i<Math.round(14*N);i++)c.pon('f:casa',c.varia('f:casa'),'pueblo');c.pon('f:casagrande',c.varia('f:casagrande'),'pueblo');c.pon('f:torre',{e:c.R(.8,1)},'pueblo');c.pon('f:fuente',{},'pueblo');
-    for(let i=0;i<Math.round(8*N);i++)c.pon('f:valla',c.varia('f:valla'),'pueblo');for(let i=0;i<Math.round(10*N);i++){const k=c.Rp(['f:arbol','f:pino']);c.pon(k,c.varia(k),'pueblo')}for(let i=0;i<Math.round(8*N);i++)c.pon('f:arbusto',c.varia('f:arbusto'),'pueblo')},
-  bosque:(c,N)=>{const m=(k,n)=>{for(let i=0;i<Math.round(n*N);i++)c.pon(k,c.varia(k),'bosque')};m('f:pino',50);m('f:arbol',25);m('f:arbusto',25);m('f:roca',10);m('f:tronco',4)},
-  fortaleza:(c,N)=>{c.add('f:castillo',0,c.P?-52:-18,{e:1,grp:'fortaleza',ry:c.B});const m=(k,n)=>{for(let i=0;i<Math.round(n*N);i++)c.pon(k,c.varia(k),'fortaleza')};m('f:muralla',8);m('f:torre',4);m('f:casa',6);m('f:pino',15)},
-  campamento:(c,N)=>{const m=(k,n)=>{for(let i=0;i<Math.round(n*N);i++)c.pon(k,c.varia(k),'campamento')};m('f:tienda',6);m('f:tronco',6);m('f:roca',6);m('f:pino',20);m('f:arbusto',10)},
-  ruinas:(c,N)=>{const m=(k,n)=>{for(let i=0;i<Math.round(n*N);i++)c.pon(k,c.varia(k),'ruinas')};m('f:columna',12);m('f:arco',4);m('f:ruina',8);m('f:roca',10);m('f:arbusto',10)},
-  cementerio:(c,N)=>{const m=(k,n)=>{for(let i=0;i<Math.round(n*N);i++)c.pon(k,c.varia(k),'cementerio')};m('f:lapida',30);m('f:valla',10);m('f:arco',1);m('f:arbol',6)},
-  desierto:(c,N)=>{const m=(k,n)=>{for(let i=0;i<Math.round(n*N);i++)c.pon(k,c.varia(k),'desierto')};m('f:roca',25);m('f:cactus',18);m('f:ruina',3);m('f:columna',4)},
-  plaza:(c,N)=>{c.add('f:fuente',0,c.P?-22:10,{e:1.4,grp:'plaza'});const m=(k,n)=>{for(let i=0;i<Math.round(n*N);i++)c.pon(k,c.varia(k),'plaza')};m('f:casagrande',6);m('f:torre',2);m('f:farola',8);m('f:arbol',6)}};
-function v3dLugarArma(k){const S3=S.v3d,cfg=S3.lugarCfg||(S3.lugarCfg={n:1,ext:1});if(S3.lugarReemp!==false)S3.props=(S3.props||[]).filter(p=>!p.grp);else S3.props=S3.props||[];
-  const c=v3dLugarCtx();V3_LUGAR_GEN[k](c,cfg.n||1);S3.props.push(...c.out);S3.propSel=c.out[0]?.id||null;S3.objSec='escena';v3dPropsMonta();v3dFigsRecoloca();
-  if(!S3.persp&&V3.camera){const e=cfg.ext||1;V3.camera.position.set(0,6*e+4,22*e+8);if(V3.controls){V3.controls.target.set(0,3,-4*e);V3.controls.update()}}
-  v3dPanel();toast(c.out.length+' objetos: '+(V3_LUGARES.find(x=>x[0]===k)?.[1]||k).replace(/^\S+\s/,''))}
 /* sombra: cubre lo que hay en la escena (con muchos objetos, un poco más suave) */
 function v3dSombraAjusta(){const K=V3.key;if(!K||!S.v3d)return;const P=S.v3d.persp,L=(S.v3d.props||[]).filter(p=>!p.mano);let m=0;for(const p of L)m=Math.max(m,Math.abs(p.x||0)+4,Math.abs((p.z||0)+(P?8:0))+4);
   const base=P?9:3,h=Math.round(Math.min(32,Math.max(base,m>base?Math.min(m,32):base))),cz=P&&h>9?-8:0,sc=K.shadow.camera,D=Math.max(6,h*1.5),key=h+'/'+cz;
@@ -16298,24 +16281,16 @@ async function v3dPropAgrega(k,suma){const S3=S.v3d;S3.props=S3.props||[];if(sum
 function v3dFigsRecoloca(){for(const e of V3.figs||[])if(e.model&&e.f)v3dColoca(e.model,e.f);V3.dirty=true}
 function v3dPropSienta(){const S3=S.v3d,p=(S3.props||[]).find(x=>x.id===S3.propSel),f=S3.figs?.[S3.sel||0];if(!p||!f)return;f.pose={...V3_POSES['Sentado erguido']};S3.pose={...f.pose};S3.preset='Sentado erguido';f.px=p.x||0;f.pz=(p.z||0)+.04;f.py=0;f.giro={x:0,y:p.ry||0,z:0};S3.giro={...f.giro};v3dCargaSel();v3dPose();f.sentadoEn=p.id;v3dAsienta(S3.sel||0,p.id);v3dPanel()}
 /* panel de objetos: lugares enteros, edificios, naturaleza, ciudad, muebles, formas y la lista de lo que hay en la escena (para quitar o editar) */
-function v3dPropsHTML(s){const L=s.props||[],n=L.length,sec=s.objSec||'lugares',p=L.find(x=>x.id===s.propSel),nom=k=>V3_PROP_NOM[k]||k,
+function v3dPropsHTML(s){const L=s.props||[],n=L.length,sec=s.objSec&&['mano','mueb','formas','escena'].includes(s.objSec)?s.objSec:'mano',p=L.find(x=>x.id===s.propSel),nom=k=>V3_PROP_NOM[k]||k,
     sl=(l,k,mn,mx,st,v,u)=>`<label class="v3-s"><span>${l} <b id="v3p-${k}">${Math.round(v*100)/100}${u||''}</b></span><input type="range" data-v3p="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`,
-    sl2=(l,k,mn,mx,st,v,u)=>`<label class="v3-s"><span>${l} <b id="v3lg-${k}">${Math.round(v*100)/100}${u||''}</b></span><input type="range" data-v3lg="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`,
-    secs=[['lugares','Lugares'],['edif','Edificios'],['nat','Naturaleza'],['urb','Ciudad y más'],['mano','En la mano'],['mueb','Muebles y armas'],['formas','Formas'],['escena','En la escena'+(n?` (${n})`:'')]],
-    add=(k,suma)=>`<button class="ch xs" data-act="v3d-prop-add" data-k="${k}" ${suma?'data-suma="1"':''}>${esc(nom(k)===k?k:nom(k))}</button>`,cfg=s.lugarCfg||{n:1,ext:1};
-  let h=`<div class="v3-g"><b>Objetos y lugares</b><div class="chips">${secs.map(([k,t])=>`<button class="ch xs ${sec===k?'on':''}" data-act="v3d-obj-sec" data-k="${k}">${t}</button>`).join('')}</div>`;
-  if(sec==='lugares'){h+=`<p class="hint" style="margin:0">Arma un lugar entero de un clic. ${s.persp?'Queda delante de tu cámara y alineado con tus puntos de fuga.':'Queda alrededor del personaje; gira la cámara para verlo.'} Después quitas o mueves lo que quieras desde «En la escena».</p>
-      ${sl2('Cantidad (más o menos objetos)','n',.4,2.2,.1,cfg.n||1,'×')}${sl2('Extensión (qué tan grande es el lugar)','ext',.6,1.8,.1,cfg.ext||1,'×')}
-      <label class="chk"><input type="checkbox" data-v3lgc="reemp" ${s.lugarReemp!==false?'checked':''}><span>Reemplazar el lugar anterior (si no, se suma)</span></label>
-      <div class="v3-lug">${V3_LUGARES.map(([k,t,d])=>`<button class="v3-lg" data-act="v3d-lugar" data-k="${k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>${L.some(x=>x.grp)?'<div class="prow"><button class="btn sm ghost danger" data-act="v3d-prop-grp">Quitar todo lo que armó un lugar</button></div>':''}`}
-  else if(['edif','nat','urb'].includes(sec)){const C=V3_OBJ_CATS.find(c=>c[0]===sec);h+=`<p class="hint" style="margin:0">${sec==='edif'?'Casas, torres, castillo, muralla…':sec==='nat'?'Árboles, arbustos, rocas…':'Farolas, vallas, fuente, tiendas, columnas…'} Cada clic <b>agrega</b> el objeto en un lugar libre; elige cuántos de una vez.</p>
-      <div class="chips"><span class="lbl">Agregar de a</span>${[1,5,10,25].map(c=>`<button class="ch xs ${(s.objN||1)===c?'on':''}" data-act="v3d-obj-n" data-k="${c}">${c}</button>`).join('')}</div>
-      <div class="chips">${C[2].map(([k,t])=>add(k,1)).join('')}</div>`}
-  else if(sec==='mano'){h+=`<p class="hint" style="margin:0">Armas y cosas que se agarran: se ponen en la mano del personaje elegido (la derecha; el escudo y el arco en la izquierda) y <b>se vuelven a acomodar solas cuando cambias la pose</b>. En «En la escena» puedes pasarlas a la otra mano o a las dos (lanza, bastón, martillo).</p>${v3dPropModoHTML(s,L)}<div class="chips">${V3_MANO_LISTA.map(k=>add(k,0)).join('')}</div>`}
+    secs=[['mano','En la mano'],['mueb','Muebles y armas'],['formas','Formas'],['escena','En la escena'+(n?` (${n})`:'')]],
+    add=(k,suma)=>`<button class="ch xs" data-act="v3d-prop-add" data-k="${k}" ${suma?'data-suma="1"':''}>${esc(nom(k)===k?k:nom(k))}</button>`;
+  let h=`<div class="v3-g"><b>Objetos de apoyo para la pose</b><div class="chips">${secs.map(([k,t])=>`<button class="ch xs ${sec===k?'on':''}" data-act="v3d-obj-sec" data-k="${k}">${t}</button>`).join('')}</div>`;
+  if(sec==='mano'){h+=`<p class="hint" style="margin:0">Armas y cosas que se agarran: se ponen en la mano del personaje elegido (la derecha; el escudo y el arco en la izquierda) y <b>se vuelven a acomodar solas cuando cambias la pose</b>. En «En la escena» puedes pasarlas a la otra mano o a las dos (lanza, bastón, martillo).</p>${v3dPropModoHTML(s,L)}<div class="chips">${V3_MANO_LISTA.map(k=>add(k,0)).join('')}</div>`}
   else if(sec==='mueb'){h+=`<p class="hint" style="margin:0">Muebles y armas. Arrástralos con el mouse. Las armas se pueden poner en la mano del personaje seleccionado.</p>${v3dPropModoHTML(s,L)}<div class="chips">${V3_PROPS_N.map(k=>add(k,0)).join('')}</div>`}
   else if(sec==='formas'){h+=`<p class="hint" style="margin:0">Formas simples para dar escala y apoyo.</p>${v3dPropModoHTML(s,L)}<div class="chips">${V3_PROPS_FORMAS.map(([k])=>add(k,0)).join('')}</div>`}
   else{/* en la escena */
-    if(!n)h+='<p class="hint" style="margin:0">Todavía no hay objetos. Arma un lugar en «Lugares» o agrega desde las otras secciones.</p>';
+    if(!n)h+='<p class="hint" style="margin:0">Todavía no hay objetos. Agrega un arma o un mueble desde las otras secciones.</p>';
     else{const por={};L.forEach(x=>por[x.k]=(por[x.k]||0)+1);const cats={};L.forEach(x=>{const c=v3dPropCat(x.k);cats[c]=(cats[c]||0)+1});
       h+=`<div class="chips"><span class="lbl">Quitar por tipo</span>${Object.entries(por).map(([k,c])=>`<button class="ch xs" data-act="v3d-prop-tipo" data-k="${k}" title="Quita todos los de este tipo">${esc(nom(k))} ×${c} ✕</button>`).join('')}</div>
       <div class="chips"><span class="lbl">Quitar por grupo</span>${Object.entries(cats).map(([c,m])=>`<button class="ch xs" data-act="v3d-prop-cat" data-k="${c}">${V3_CAT_NOM[c]||c} (${m}) ✕</button>`).join('')}<button class="ch xs danger" data-act="v3d-prop-todos">Quitar todo</button></div>`;
@@ -16328,8 +16303,6 @@ function v3dPropsHTML(s){const L=s.props||[],n=L.length,sec=s.objSec||'lugares',
   return h+'</div>'}
 function v3dPropModoHTML(s,L){return `<div class="chips"><span class="lbl">Al elegir otro objeto</span><button class="ch xs ${s.propModo!=='suma'?'on':''}" data-act="v3d-prop-modo" data-k="reemplaza" title="El objeto elegido cambia por el nuevo">Cambia el elegido</button><button class="ch xs ${s.propModo==='suma'?'on':''}" data-act="v3d-prop-modo" data-k="suma" title="Se queda y se agrega otro">Agrega otro</button></div>`}
 /* ajustes del armado de lugares */
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.v3lg;if(!k||!t.closest?.('#v3d'))return;const S3=S.v3d;S3.lugarCfg=S3.lugarCfg||{n:1,ext:1};S3.lugarCfg[k]=+t.value;const b=$('#v3lg-'+k);if(b)b.textContent=Math.round(+t.value*100)/100+'×'});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.v3lgc==='reemp'&&S.v3d)S.v3d.lugarReemp=t.checked});
 /* guías de perspectiva de la cámara libre: horizonte, puntos de fuga de la cuadrícula (PF1 y PF2) y de las verticales (PF3), con sus líneas hacia el cielo */
 function v3dCieloDibuja(g,W,H,k){const cam=V3.camera,T=V3.T,s=S.v3d;if(!cam||!T||!s||s.persp)return;cam.updateMatrixWorld(true);const vm=cam.matrixWorldInverse,pm=cam.projectionMatrix,
     cl=(x,y,z)=>new T.Vector4(x,y,z,0).applyMatrix4(vm).applyMatrix4(pm),pt=v=>[(v.x/v.w*.5+.5)*W,(1-(v.y/v.w*.5+.5))*H],dir=new T.Vector3();cam.getWorldDirection(dir);
@@ -16914,7 +16887,7 @@ async function v3dExporta(k){const p=S.P[S.cur],s=S.v3d;if(!V3.renderer||!V3.mod
   }catch(e){console.error(e);toast('No se pudo exportar (necesita internet la primera vez): '+(e?.message||'error'))}}
 const v3dTabCuerpo=s=>s.modelo==='animal'?v3dTabAnimalCuerpo(s):s.modelo==='maniqui'?v3dCuerpoHTML(s):'<p class="hint">La complexión, las manos, los tonos de piel y la anatomía son para el cuerpo posable. Cambia a «Cuerpo» en la pestaña Modelo.</p>';
 const v3dTabObjetos=s=>v3dPropsHTML(s);
-const V3_TABS={escena:s=>v3dSec('esc-luz','Luz',v3dTabLuz(s),true)+v3dSec('esc-cam','Cámara, lente y fondo',v3dTabCamara(s),true),persp:v3dTabPersp,modelo:v3dTabModelo,pose:s=>(s.modelo==='maniqui'?v3dMovHTML(s):'')+v3dTabPose(s),cuerpo:v3dTabCuerpo,objetos:v3dTabObjetos,luz:v3dTabLuz,camara:v3dTabCamara,poses:s=>v3dEscenasHTML()+v3dTabPoses(s),guardar:s=>v3dEscenasHTML()+v3dTabGuardar(s)};
+const V3_TABS={escena:s=>v3dSec('esc-luz','Luz',v3dTabLuz(s),true)+v3dSec('esc-cam','Cámara, lente y fondo',v3dTabCamara(s),false),persp:v3dTabPersp,modelo:v3dTabModelo,pose:s=>(s.modelo==='maniqui'?v3dMovHTML(s):'')+v3dTabPose(s),cuerpo:v3dTabCuerpo,objetos:v3dTabObjetos,luz:v3dTabLuz,camara:v3dTabCamara,poses:s=>v3dEscenasHTML()+v3dTabPoses(s),guardar:s=>v3dEscenasHTML()+v3dTabGuardar(s)};
 function v3dNovedades(){let v=false;try{v=localStorage.getItem('cdc.v3dnov5')==='1'}catch{}if(v)return '';return `<div class="v3-nov"><b>Novedades del visor</b><ul><li><b>Modelo:</b> hasta 4 personajes, escenas y escenas con palabras.</li><li><b>Pose:</b> 100+ poses con buscador, desde foto o boceto, y arrastrar articulaciones.</li><li><b>Cuerpo:</b> <b>guías de proporción</b> (ojos, nariz, boca, medio del cuerpo, 8 cabezas), complexión, piel, manos y pies, esqueleto y volúmenes.</li><li><b>Cámara:</b> <b>perspectiva dramática</b> (exagera el escorzo sin cambiar el tamaño de la figura) y lente de 10 a 200 mm.</li><li><b>Luz:</b> <b>hoja de 8 luces</b> del mismo modelo, también en 3 valores.</li><li><b>Manos y pies:</b> 21 gestos, separar dedos, variar la mano y pies rápidos.</li><li><b>Objetos:</b> muebles, armas y formas (también en la pestaña Modelo).</li><li><b>Escenas:</b> 62 escenas de partida por tipo.</li><li><b>Luz:</b> 3 luces. <b>Cámara:</b> fondos y modo ligero para celular. <b>Poses:</b> tu biblioteca de fotos, que ahora se guarda en tu cuenta.</li></ul><button class="btn sm pri" data-act="v3d-nov">Entendido</button></div>`}
 /* pintar el modelo con la paleta: el color de tu paleta (del proyecto o de una pieza) se aplica al personaje elegido, o al modelo si es uno solo, en la pose que tienes */
 function v3dPalPintar(p,s){const f=s?.palFuente||'proy',x=f!=='proy'?p?.paletasPieza?.[f]:null;return (x?x.pal.map(z=>z.hex):(p?.mood?.paleta||[])).filter(Boolean).slice(0,8)}
@@ -16926,9 +16899,22 @@ function v3dPintaHTML(s,p){const pal=v3dPalPintar(p,s),f=s.modelo==='maniqui'?s.
     <span class="v3-sw">${pal.map(h=>`<button class="v3-c ${act===h.toLowerCase()?'on':''}" style="background:${esc(h)}" data-act="v3d-pinta" data-c="${esc(h)}" title="${esc(h)}" aria-label="Pintar con ${esc(h)}"></button>`).join('')}</span>
     <div class="prow">${multi?'<button class="btn xs" data-act="v3d-pinta-todo" title="Cada personaje recibe un color distinto de la paleta">Repartir la paleta entre los personajes</button>':''}<button class="btn ghost xs" data-act="v3d-pinta-quita">Quitar el color</button></div></details>`}
 function v3dPintaRefresca(){const s=S.v3d;s.arcilla=true;if(s.modelo!=='maniqui'||!s.figs?.length)v3dMaterial();v3dArcilla();v3dPanel();V3.dirty=true}
-function v3dPanelHTML(){const s=S.v3d;return v3dNovedades()+v3dPasoHTML(s)+v3dBarra()+v3dEstiloHTML()+v3dPintaHTML(s,S.P[S.cur])+(V3_TABS[s.tab]||v3dTabGuardar)(s,S.P[S.cur])}
+function v3dPanelHTML(){const s=S.v3d,p=S.P[S.cur];return v3dNovedades()+v3dPasoHTML(s)+(V3_TABS[s.tab]||v3dTabGuardar)(s,p)+v3dBarra()+v3dSec('extras','Estilo de valores y pintar el modelo con tu paleta',v3dEstiloHTML()+v3dPintaHTML(s,p),false)}
 function v3dPorque(){const s=S.v3d,n=s.modelo==='maniqui'?(s.figs?.length>1?`Escena 3D con ${s.figs.length} personajes${s.figs.some(f=>f.nom)?' ('+s.figs.map(f=>f.nom).filter(Boolean).join(', ')+')':''}`:`Pose 3D: ${s.preset}`):s.modelo==='loomis'?'Cabeza de Loomis con luz':s.modelo==='animal'?`Maniquí de animal: ${V3_AN_SP[s.animal?.sp]?.n||''}${s.animal?.preset?' · '+s.animal.preset:''}`:s.modelo==='formas'?`Estudio de luz sobre ${s.forma}`:'Estudio 3D de '+(s.mioNombre||'modelo');return `${n} · luz ${s.luzN||'a mano'}`}
-function v3dPanel(){const s=S.v3d;$('#v3d-panel').innerHTML=v3dPanelHTML();$('#v3d-tabs').innerHTML=[...(s.persp?[['persp','Perspectiva']]:[]),['modelo','1 · Modelo'],['cuerpo','2 · Cuerpo'],['pose','3 · Pose'],['objetos','4 · Objetos'],['escena','5 · Luz y cámara'],['guardar','6 · Guardar'],['poses','★ Poses']].map(([k,n])=>`<button class="${v3dPasoKey(s)===k?'on':''}" data-act="v3d-tab" data-k="${k}">${n}</button>`).join('')}
+/* Cada paso del visor 3D mostraba TODOS sus bloques abiertos a la vez (el de Pose medía más de 7 000 px y el de Modelo, 6 400). Aquí los bloques grandes se pliegan
+   en secciones con su título y su número de botones, y solo se abre la primera. Lo que abras o cierres tú se recuerda (S.v3d.sec), como en el resto de secciones. */
+function v3dPlegar(){const pan=document.getElementById('v3d-panel');if(!pan||!S.v3d)return;const M=(S.v3d.sec=S.v3d.sec||{});let abierta=false;
+  for(const c of [...pan.children]){
+    if(c.classList.contains('v3-paso')||c.classList.contains('v3-nov')||['extras','barra','pinta'].includes(c.dataset.sec))continue;
+    const alto=c.getBoundingClientRect().height;
+    if(c.tagName==='DETAILS'){const id=c.dataset.sec;if(id&&id in M){if(M[id])abierta=true;continue}
+      if(c.open){if(!abierta&&alto<900)abierta=true;else c.open=false}continue}
+    if(alto<280||['INPUT','P','LABEL'].includes(c.tagName))continue;
+    const te=c.querySelector(':scope>b,:scope>.lbl,:scope>h3,:scope>h4,:scope>strong,:scope>summary'),t=te?te.textContent.trim().replace(/\s+/g,' ').slice(0,70):'';if(!t)continue;
+    const id='auto-'+t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40),d=document.createElement('details'),abre=id in M?!!M[id]:!abierta;
+    if(abre)abierta=true;d.className='v3-d v3-sec';d.dataset.sec=id;const sm=document.createElement('summary'),nb=c.querySelectorAll('button').length;sm.textContent=t+(nb>3?' ('+nb+')':'');
+    c.before(d);d.append(sm,c);d.open=abre}}
+function v3dPanel(){const s=S.v3d;$('#v3d-panel').innerHTML=v3dPanelHTML();v3dPlegar();$('#v3d-tabs').innerHTML=[...(s.persp?[['persp','Perspectiva']]:[]),['modelo','1 · Modelo'],['cuerpo','2 · Cuerpo'],['pose','3 · Pose'],['objetos','4 · Objetos'],['escena','5 · Luz y cámara'],['guardar','6 · Guardar'],['poses','★ Poses']].map(([k,n])=>`<button class="${v3dPasoKey(s)===k?'on':''}" data-act="v3d-tab" data-k="${k}">${n}</button>`).join('')}
 async function v3dAbrir(modo,tab){if(V3.open)return;v3dPoseLibMejora();v3dPosesLogicas();S.v3d=S.v3d||v3dRestaura()||v3Def();if(modo)S.v3d.modelo=modo;if(tab)S.v3d.tab=tab;
   const ov=$('#overlay');ov.innerHTML=`<div class="v3d" id="v3d"><div class="v3d-top"><span class="v3d-hint">Arrastra para girar · rueda para acercar · clic derecho para mover</span><button class="btn sm" data-act="v3d-cerrar">✕ Cerrar</button></div><div class="v3d-cv" id="v3d-cv"><div class="v3d-carga" id="v3d-carga">Cargando el motor 3D…</div></div><div class="v3d-panel" id="v3d-panel"></div><nav class="v3d-tabs" id="v3d-tabs"></nav><input type="file" id="v3d-file" accept=".glb,.gltf,.obj,.fbx,.stl" hidden></div>`;
   V3.open=true;const tk=V3.tk=(V3.tk||0)+1;
@@ -17696,11 +17682,8 @@ async function accionBase(a,el){
     case 'v3d-pz-add':case 'v3d-pz-sel':case 'v3d-pz-del':case 'v3d-pz-dup':case 'v3d-pz-hueso':case 'v3d-pz-col':case 'v3d-pz-sim':case 'v3d-pz-estilo':case 'v3d-pz-centra':case 'v3d-gz-modo':v3dPzAccion(a,ds);break;
     case 'v3d-prop-add':v3dPropAgrega(ds.k,ds.suma==='1');break;
     case 'v3d-obj-sec':{S.v3d.objSec=ds.k;v3dPanel();break}
-    case 'v3d-obj-n':{S.v3d.objN=+ds.k;v3dPanel();break}
-    case 'v3d-lugar':v3dLugarArma(ds.k);break;
     case 'v3d-prop-tipo':{const n=v3dPropsQuitaSi(x=>x.k===ds.k);toast('Quitados: '+n);break}
     case 'v3d-prop-cat':{const n=v3dPropsQuitaSi(x=>v3dPropCat(x.k)===ds.k);toast('Quitados: '+n);break}
-    case 'v3d-prop-grp':{const n=v3dPropsQuitaSi(x=>x.grp);toast('Quitados: '+n);break}
     case 'v3d-prop-nav':{const S3=S.v3d,p=(S3.props||[]).find(x=>x.id===S3.propSel);if(p){const L=S3.props.filter(x=>x.k===p.k),i=(L.findIndex(x=>x.id===p.id)+(+ds.d)+L.length)%L.length;S3.propSel=L[i].id;v3dPropsPos();v3dPanel()}break}
     case 'v3d-esc-rapido':v3dEscenaGuarda('',false);break;
     case 'v3d-esc-guarda':v3dEscenaGuarda('',false);break;
@@ -17727,7 +17710,7 @@ async function accionBase(a,el){
     case 'v3d-guia-todo':{v3dEncuadra();V3.dirty=true;break}
     case 'v3d-capa':{S.v3d.capa=ds.k;v3dMaterial();v3dArcilla();v3dAnatConstruye();v3dPanel();break}
     case 'v3d-cuerpo-del':v3dCuerpoQuita(ds.k);break;
-    case 'v3d-nov':{try{localStorage.setItem('cdc.v3dnov4','1')}catch{}v3dPanel();break}
+    case 'v3d-nov':{try{localStorage.setItem('cdc.v3dnov5','1')}catch{}v3dPanel();break}
     case 'v3d-prop-reor':{const p=(S.v3d.props||[]).find(x=>x.id===S.v3d.propSel);if(p){p.q=null;p.rx=p.ry=p.rz=0;v3dPropsPos();v3dPanel()}break}
     case 'v3d-prop-dup':{const S3=S.v3d,p=(S3.props||[]).find(x=>x.id===S3.propSel);if(p){const n={...p,id:uid(),x:clamp((p.x||0)+.5,-3.2,3.2)};S3.props.push(n);S3.propSel=n.id;v3dPropsMonta();v3dPanel()}break}
     case 'v3d-cx':{const f=S.v3d.figs?.[S.v3d.sel||0],c=V3_COMPLEXION[ds.k]||V3_MONSTRUO[ds.k];if(f&&c){const {esc,...r}=c;f.cx={...r};f.esc=esc;const en=V3.figs?.[S.v3d.sel||0];if(en){v3dColoca(en.model,f);v3dAnillo()}v3dPanel()}break}
