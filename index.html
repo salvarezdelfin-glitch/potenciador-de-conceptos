@@ -885,6 +885,7 @@ input[type=text],input[type=email],input[type=number],input[type=search],textare
 .asp-cuerpo{display:grid;gap:14px;min-width:0}.asp-cuerpo h2{margin:0;font-family:var(--display);font-size:clamp(26px,3vw,34px);text-transform:uppercase}.asp-cuerpo h3{margin:6px 0 0;font-size:15px}.asp-cuerpo textarea,.asp-cuerpo input[type=text],.asp-cuerpo input[type=date],.asp-cuerpo select{width:100%}.asp-ej{color:var(--ink3);font-style:italic}.asp-prod{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}.asp-pc{display:grid;gap:6px;align-content:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:inherit;cursor:pointer}.asp-pc b{font-size:15px}.asp-pc span{font-size:12.5px;line-height:1.45;color:var(--ink2)}.asp-pc.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .asp-pil{display:grid;gap:8px;border-left:2px solid var(--line2);padding-left:14px}.asp-et{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}.asp-et h3 small{font:500 11px var(--mono);color:var(--ink3);margin-left:6px}.asp-ent{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.asp-ent input{margin-top:4px}.asp-ent span{display:grid;gap:2px;min-width:0}.asp-ent b{font-weight:500;font-size:14px}.asp-ent small{color:var(--ink3);font-size:12.5px;line-height:1.45}.asp-mas{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}.asp-mas .prow input{flex:1}
 .asp-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px}.asp-f .hint{flex:1 1 240px;margin:0}.asp-ia{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.asp-ia-res{display:grid;gap:4px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:13px}.asp-ia-res h5{margin:6px 0 0;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.pal-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.pal-top select{max-width:260px}.pal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}.pal-c{display:grid;gap:5px;justify-items:center;text-align:center;min-width:0}.pal-c canvas{width:104px;height:104px}.pal-c b{font-size:13.5px;overflow-wrap:anywhere}.pal-h{font:500 11px var(--mono);color:var(--ink3)}.pal-r{display:flex;width:100%;height:18px;border-radius:4px;overflow:hidden}.pal-r i{flex:1}.pal-val ul{margin:6px 0}
 /* ===== consistencia entre pantallas y menú legible ===== */
 :root{--railw:252px}
 .main{max-width:1440px!important;padding:32px clamp(18px,3vw,44px) 110px!important}
@@ -1429,7 +1430,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxfozhad').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxhwwf41').catch(()=>{}))}</script>
 <script>
 const IA = (() => {
 // Núcleo del Director de Arte: rúbricas, modos, esquemas de respuesta, contexto del proyecto e instrucciones.
@@ -2223,7 +2224,7 @@ function estudioDatos(){const activos=ordenados().filter(([,p])=>p.estado!=='Arc
   fechas.sort((a,b)=>a.fecha.localeCompare(b.fecha));pend.sort((a,b)=>orden[a.x.estado]-orden[b.x.estado]||(b.x.cambiado||b.x.creado)-(a.x.cambiado||a.x.creado));wip.sort((a,b)=>b.ts-a.ts);actividad.sort((a,b)=>b.ts-a.ts);
   const tareas=(S.ajustes.tareas||[]).filter(t=>!t.hecha&&t.estado!=='Hecha'&&!(t.reqs&&t.reqs.length&&t.reqs.every(r=>r.ok)));
   return {activos,fechas,pend,notas,tareas,wip,actividad:actividad.slice(0,6)}}
-const EST_ATAJOS=[['ahora','target','Dibujar 20 min','vista'],['ir-persp','map','Perspectiva','accion'],['luzcolor','spark','Luz y color','herr'],['valores','frame','Grises y color','vista'],['fnd-3d','users','Poses 3D','accion'],['ir-taller','eye','Analizar diseño','accion'],['siluetas','grid','Siluetas','vista'],['biblioteca','book','Referencias','vista'],['pdfport','doc','Portafolio PDF','vista']];
+const EST_ATAJOS=[['ahora','target','Dibujar 20 min','vista'],['ir-persp','map','Perspectiva','accion'],['luzcolor','spark','Luz y color','herr'],['paleta','frame','Paleta y valores','vista'],['fnd-3d','users','Poses 3D','accion'],['ir-taller','eye','Analizar diseño','accion'],['siluetas','grid','Siluetas','vista'],['biblioteca','book','Referencias','vista'],['pdfport','doc','Portafolio PDF','vista']];
 function vEstudio(){const D=estudioDatos(),u=ultimoTrabajo(),f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}),hoy=hoyKey(),H=estHechas(),
   abre=(id,etapa,ent)=>`data-act="est-abre" data-id="${esc(id)}"${etapa?` data-k="${etapa}"`:''}${ent?` data-e="${ent}"`:''}`,
   tabN=t=>(TABS.find(x=>x[0]===t)||[0,'Etapas'])[1],
@@ -2351,16 +2352,10 @@ function renderMainInner(){
   if(S.vista==='estudios'){m.innerHTML=pqHTML('estudios')+vEstudios();return}
   if(S.vista==='ahora'){m.innerHTML=pqHTML('ahora')+vAhora();return}
   if(S.vista==='brief'){m.innerHTML=vBriefGen();return}
-  if(S.vista==='colorscript'){m.innerHTML=vColorScript();cnPintaVista();return}
-  if(S.vista==='encuadre'){m.innerHTML=vEncuadre();cnPintaVista();return}
-  if(S.vista==='blockout'){m.innerHTML=vBlockout();cnPintaVista();return}
-  if(S.vista==='valores'){m.innerHTML=vValores();cnPintaVista2();return}
-  if(S.vista==='iter'){m.innerHTML=vIter();cnPintaVista2();return}
-  if(S.vista==='entrega'){m.innerHTML=vEntrega();cnPintaVista2();return}
-  if(S.vista==='kit'){m.innerHTML=vKit();cnPintaVista2();return}
-  if(S.vista==='shots'){m.innerHTML=vShots();cnPintaVista2();return}
+  if(['colorscript','encuadre','blockout','iter','entrega','kit','shots'].includes(S.vista))S.vista='paleta';
+  if(S.vista==='valores'){S.vista='paleta';cnPa().tab='grises'}
   if(S.vista==='uso'){m.innerHTML=vUso();return}
-  if(S.vista==='paleta'){m.innerHTML=vPaleta();return}
+  if(S.vista==='paleta'){m.innerHTML=vPaleta();palPost();return}
   if(S.vista==='tema'){m.innerHTML=vTema();return}
   if(S.vista==='generador'){m.innerHTML=pqHTML('generador')+`<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Generador de ideas</h1><p class="intro">Cuando no sabes qué dibujar o qué vender, gira la ruleta: mezcla palabras de tu mundo con giros, estilos y productos, y te devuelve una idea completa. Con una fecha cerca (Halloween, Día de Muertos, San Valentín, Navidad…) las ideas se vuelven productos para esa temporada.</p>`+vGenerador();return}
   if(S.vista==='maestros'){m.innerHTML=pqHTML('maestros')+vMaestros();return}
@@ -4989,11 +4984,8 @@ const CN_HERR=[
 const CN_AD=/Thumbnail|Silueta|Color|Luz y mood|Render|Presentaci/i;   // etapas donde un director de arte aprueba antes de seguir
 function cnEtapa(p){const pipe=pipeDe(p),pr=p.prod||{},et=Math.min(pr.etapa||0,pipe.length-1),e=pipe[et],hechos=e.check.filter((c,j)=>pr.hechos?.[et+'-'+j]).length;
  const herr=(CN_HERR.find(([re])=>re.test(e.n))||[0,[]])[1],lista=pipe.map((s,i)=>s.check.every((c,j)=>pr.hechos?.[i+'-'+j]));return {pipe,et,e,hechos,total:e.check.length,listo:hechos===e.check.length,herr,ad:CN_AD.test(e.n),hecha:lista.filter(Boolean).length}}
-function cnVinculos(p,e){const id=S.cur,L=[];if(/Luz|mood|Color/i.test(e.n))cnD().scripts.filter(s=>s.pid===S.cur).forEach(s=>L.push(['colorscript',s.id,'Color script · '+s.nombre+' · '+s.beats.length+' beats']));
- if(/Blockout|perspectiva/i.test(e.n))cnD().blockouts.filter(b=>b.pid===S.cur).forEach(b=>L.push(['blockout',b.id,'Blockout · '+b.nombre]));
- if(/Blockout|perspectiva/i.test(e.n))cnKits().filter(k=>k.pid===id).forEach(k=>L.push(['kit',k.id,'Kit · '+k.nombre+' · '+k.piezas.length+' piezas']));
- if(/Silueta|Thumbnail|Variaci|Luz|mood|Color/i.test(e.n))(cnD().valores||[]).filter(v=>v.pid===id).slice(0,3).forEach(v=>L.push(['valores',v.id,'Escala aprobada · '+v.nombre]));
- if(/Composici|cámara/i.test(e.n))cnShotsL().filter(s=>s.pid===id).forEach(s=>L.push(['shots',s.id,'Shot list · '+s.nombre+' · '+s.items.length+' planos']));return L}
+function cnVinculos(p,e){const id=S.cur,L=[];
+ if(/Silueta|Thumbnail|Variaci|Luz|mood|Color/i.test(e.n))(cnD().valores||[]).filter(v=>v.pid===id).slice(0,3).forEach(v=>L.push(['valores',v.id,'Escala aprobada · '+v.nombre]));return L}
 function cnBotonHerr(go,txt,pid){return go.startsWith('vista:')?`<button class="btn sm" data-cn="ir" data-v="${go.slice(6)}" data-pid="${esc(pid||'')}">${esc(txt)}</button>`:`<button class="btn sm ${go.startsWith('timer')?'ghost':''}" data-act="des-go" data-go="${esc(go)}">${esc(txt)}</button>`}
 function etapaBarraHTML(p){const E=cnEtapa(p),pr=p.prod||{},{pipe,et,e}=E,vin=cnVinculos(p,e);
  return `<div class="box cn-etapa"><div class="prow" style="justify-content:space-between;align-items:baseline"><span class="lbl" style="color:var(--accent)">Pipeline · etapa ${et+1} de ${pipe.length}</span><span class="muted" style="font-size:12px">${E.hecha} de ${pipe.length} etapas completas</span></div>
@@ -5016,19 +5008,13 @@ function cnContinuarHTML(){const ps=ordenados();
   <div class="prow" style="flex-wrap:wrap"><button class="btn pri" data-cn="abre" data-id="${esc(id)}">Seguir con esta etapa</button>${E.herr.slice(0,2).map(([g,t])=>cnBotonHerr(g,t,id)).join('')}</div></div>`}
 /* ---------- 3a) Color script (cine y juegos): el arco de color y emoción de una historia o una zona ---------- */
 const CN_EMO={calma:['Calma',[215,.30,.14],[205,.28,.38],[190,.30,.78]],asombro:['Asombro',[240,.40,.12],[185,.50,.36],[48,.90,.75]],tension:['Tensión',[200,.35,.10],[28,.40,.30],[36,.70,.58]],peligro:['Peligro',[355,.50,.10],[2,.60,.30],[14,.85,.55]],tristeza:['Tristeza',[220,.18,.12],[215,.14,.34],[210,.12,.66]],triunfo:['Triunfo',[18,.50,.16],[40,.75,.44],[50,.95,.80]],misterio:['Misterio',[265,.40,.10],[250,.35,.28],[172,.55,.55]],esperanza:['Esperanza',[230,.30,.16],[25,.55,.50],[44,.90,.82]],calidez:['Calidez',[20,.45,.18],[32,.65,.48],[46,.85,.78]],vacio:['Vacío',[190,.10,.12],[170,.08,.34],[150,.06,.70]]};
-const CN_PLANT={tres:{n:'Cine · tres actos',b:[['Mundo ordinario','calma',2],['Llamado','asombro',3],['Umbral','tension',3],['Pruebas','peligro',4],['Crisis','tristeza',4],['Clímax','peligro',5],['Resolución','esperanza',2]]},juego:{n:'Juego · una zona',b:[['Entrada','calma',1],['Exploración','asombro',2],['Tensión','tension',3],['Combate','peligro',5],['Recompensa','triunfo',3],['Salida','esperanza',1]]},corto:{n:'Corto · 30 segundos',b:[['Planteo','calma',1],['Giro','misterio',3],['Pico','peligro',5],['Cierre','esperanza',2]]}};
+
 function cnHsl(h,s,l){h=((h%360)+360)%360;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
 function cnHex2Hsl(x){const r=parseInt(x.slice(1,3),16)/255,g=parseInt(x.slice(3,5),16)/255,b=parseInt(x.slice(5,7),16)/255,M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,s,l]}
 function cnPal(k){const e=CN_EMO[k]||CN_EMO.calma,j=()=>(Math.random()-.5)*10,c=(x)=>Math.max(.04,Math.min(.96,x));return [e[1],e[2],e[3]].map(([h,s,l])=>cnHsl(h+j(),c(s+(Math.random()-.5)*.08),c(l+(Math.random()-.5)*.06)))}
-function cnCsNuevo(pl){const T=CN_PLANT[pl]||CN_PLANT.tres,sc={id:uid(),nombre:T.n,pid:cnS().pid||'',beats:T.b.map(([t,emo,int])=>({t,emo,int,cols:cnPal(emo),luz:''}))};cnD().scripts.push(sc);cnS().cs=sc.id;marcarAj();return sc}
-function cnCsActual(){const L=cnD().scripts,id=cnS().cs;return L.find(s=>s.id===id)||L.find(s=>!cnS().pid||s.pid===cnS().pid)||L[0]||null}
-function cnCsChecks(sc){const out=[],B=sc.beats;if(B.length<3)return [{t:'warn',x:'Con menos de 3 beats no hay arco: agrega más.'}];
- const dist=(a,b)=>{const A=cnHex2Hsl(a.cols[1]),C=cnHex2Hsl(b.cols[1]),dh=Math.min(Math.abs(A[0]-C[0]),360-Math.abs(A[0]-C[0]))/180;return dh*.5+Math.abs(A[2]-C[2])*1.2+Math.abs(A[1]-C[1])*.4};
- for(let i=1;i<B.length;i++)if(dist(B[i-1],B[i])<.14)out.push({t:'warn',x:`«${B[i-1].t}» y «${B[i].t}» se parecen: cambia temperatura o valor para que el color también cuente el cambio.`});
- const punch=b=>{const h=b.cols.map(cnHex2Hsl);return Math.max(...h.map(x=>x[1]))*(h[2][2]-h[0][2])},mx=Math.max(...B.map(b=>b.int)),pk=B.find(b=>b.int===mx),otros=B.filter(b=>b!==pk);
- if(otros.length&&punch(pk)<otros.reduce((a,b)=>a+punch(b),0)/otros.length)out.push({t:'warn',x:`El pico («${pk.t}», intensidad ${mx}) no es el beat de más contraste y saturación. Reserva tu mayor contraste para el clímax.`});else out.push({t:'ok',x:`El pico («${pk.t}») es el de más fuerza visual.`});
- if(B[0].int<=2&&B[B.length-1].int<=3&&mx>=4)out.push({t:'ok',x:'Hay arco: empieza tranquilo, sube y resuelve.'});else out.push({t:'warn',x:'Revisa el arco: lo normal es empezar en calma (1–2), llegar a un pico (4–5) y resolver.'});
- if(new Set(B.map(b=>b.emo)).size<3)out.push({t:'warn',x:'Usa al menos 3 emociones distintas para que el color script no sea monótono.'});else out.push({t:'ok',x:'Variedad de emociones suficiente.'});return out}
+
+
+
 function cnDibujaCS(cv,sc,esc2){const g=cv.getContext('2d'),B=sc.beats,W=cv.width,H=cv.height,pad=Math.round(W*.02),top=Math.round(H*.30),colW=(W-pad*2)/B.length,bh=Math.round(H*.46);
  g.fillStyle='#0c0e12';g.fillRect(0,0,W,H);g.fillStyle='#e8ebf2';g.font=`700 ${Math.round(W*.03)}px system-ui,sans-serif`;g.textBaseline='top';g.fillText(sc.nombre,pad,pad*.7);
  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;for(let i=1;i<=5;i++){const y=top-(i/5)*(top-pad*3.2);g.beginPath();g.moveTo(pad,y);g.lineTo(W-pad,y);g.stroke()}
@@ -5036,99 +5022,24 @@ function cnDibujaCS(cv,sc,esc2){const g=cv.getContext('2d'),B=sc.beats,W=cv.widt
  B.forEach((b,i)=>{const x=pad+colW*i,w=colW-pad*.5,gr=g.createLinearGradient(0,top+8,0,top+8+bh);gr.addColorStop(0,b.cols[2]);gr.addColorStop(.5,b.cols[1]);gr.addColorStop(1,b.cols[0]);g.fillStyle=gr;g.fillRect(x,top+8,w,bh);
   g.fillStyle='#e8ebf2';g.font=`700 ${Math.round(W*.0215)}px system-ui,sans-serif`;g.textAlign='center';g.fillText(b.t,x+w/2,top+bh+H*.022,w-6);g.fillStyle='#8b93a6';g.font=`${Math.round(W*.018)}px system-ui,sans-serif`;g.fillText((CN_EMO[b.emo]||['',0])[0],x+w/2,top+bh+H*.078,w-6);
   b.cols.forEach((c,k)=>{g.fillStyle=c;g.fillRect(x+k*(w/3),top+bh+H*.115,w/3,H*.04)})});g.textAlign='left'}
-function vColorScript(){const L=cnD().scripts,sc=cnCsActual(),pid=cnS().pid,P=pid&&S.P[pid];
- return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Color script</h1>
- <p class="intro">El color script es la herramienta de cine y animación para decidir el color y la emoción de cada momento <b>antes</b> de pintar nada: un beat por momento clave, con su emoción, su intensidad y su paleta. Sirve igual para una zona de juego. Se hace en la etapa de «Luz y mood keys».</p>
- ${P?`<div class="prow"><span class="tagp free">Proyecto: ${esc(P.nombre)}</span><button class="btn ghost sm" data-cn="quita-pid">Quitar</button></div>`:''}
- <div class="box"><div class="chips"><span class="lbl">Nuevo desde plantilla</span>${Object.entries(CN_PLANT).map(([k,t])=>`<button class="ch" data-cn="cs-nuevo" data-v="${k}">${t.n}</button>`).join('')}</div>
-  ${L.length?`<div class="chips"><span class="lbl">Mis color scripts</span>${L.map(s=>`<button class="ch ${sc&&s.id===sc.id?'on':''}" data-cn="cs-abre" data-id="${s.id}">${esc(s.nombre)}</button>`).join('')}</div>`:''}</div>
- ${sc?`<div class="box"><canvas id="cn-cs" width="1600" height="640" class="cn-cv"></canvas>
-  <div class="prow" style="flex-wrap:wrap"><input type="text" data-cn-in="cs-nombre" value="${esc(sc.nombre)}" style="flex:1 1 220px"><button class="btn" data-cn="cs-png">⬇ Descargar PNG</button><button class="btn ghost" data-cn="cs-copia">Copiar texto</button><button class="btn ghost danger" data-cn="cs-borra">Borrar</button></div></div>
-  <div class="box"><span class="lbl">Revisión</span><ul class="why-l">${cnCsChecks(sc).map(c=>`<li>${c.t==='ok'?'✓':'⚠'} ${esc(c.x)}</li>`).join('')}</ul></div>
-  <div class="box"><span class="lbl">Beats</span>${sc.beats.map((b,i)=>`<div class="cn-beat"><div class="cn-beat-h"><b>${i+1}</b><input type="text" data-cn-in="bt-t" data-i="${i}" value="${esc(b.t)}" aria-label="Título del beat"><select data-cn-in="bt-emo" data-i="${i}">${Object.entries(CN_EMO).map(([k,e])=>`<option value="${k}" ${b.emo===k?'selected':''}>${e[0]}</option>`).join('')}</select><select data-cn-in="bt-int" data-i="${i}" title="Intensidad">${[1,2,3,4,5].map(n=>`<option ${b.int===n?'selected':''}>${n}</option>`).join('')}</select></div>
-   <div class="cn-beat-c">${b.cols.map((c,k)=>`<input type="color" data-cn-in="bt-col" data-i="${i}" data-k="${k}" value="${c}" aria-label="Color ${k+1}">`).join('')}<button class="btn xs" data-cn="bt-pal" data-i="${i}" title="Nueva paleta para esta emoción">🎲 paleta</button><input type="text" data-cn-in="bt-luz" data-i="${i}" value="${esc(b.luz||'')}" placeholder="luz de este momento (ej. contraluz frío)"><button class="btn xs ghost" data-cn="bt-sube" data-i="${i}" aria-label="Subir">↑</button><button class="btn xs ghost" data-cn="bt-baja" data-i="${i}" aria-label="Bajar">↓</button><button class="btn xs ghost danger" data-cn="bt-del" data-i="${i}" aria-label="Quitar">✕</button></div></div>`).join('')}
-   <div class="prow"><button class="btn" data-cn="bt-add">+ Agregar beat</button></div></div>`:`<div class="empty box"><p style="margin:0">Elige una plantilla arriba para crear tu primer color script.</p></div>`}`}
-function cnCsPinta(){const cv=document.getElementById('cn-cs'),sc=cnCsActual();if(cv&&sc)cnDibujaCS(cv,sc)}
+
 /* ---------- 3b) Encuadres y lectura: la imagen en los formatos reales de cine, juego y redes, y cómo se lee de lejos ---------- */
-const CN_FMT=[['239','2.39:1 · Cine panorámico',2.39,'Épico y horizontal: paisajes, ciudades, tensión abierta.'],['200','2:1 · Univisium',2,'Entre cine y TV; muy usado en series.'],['185','1.85:1 · Cine estándar',1.85,'Diálogo y planos más cerrados.'],['169','16:9 · TV y juegos',16/9,'Pantalla de juego, cinemáticas y video.'],['43','4:3',4/3,'Clásico; cómodo para bocetar.'],['11','1:1 · Cuadrado',1,'Miniaturas y redes.'],['45','4:5 · Instagram',.8,'Feed vertical.'],['916','9:16 · Móvil',9/16,'Historias y pantalla de teléfono.']];
-const CN_MODOS=[['color','Color'],['gris','Grises'],['tres','3 valores'],['mini','Miniatura'],['ojos','Entrecerrar']];
-function cnEncGeom(iw,ih,ar,pos){let w,h,x,y;if(ar>=iw/ih){w=iw;h=iw/ar;x=0;y=(ih-h)*pos/100}else{h=ih;w=ih*ar;y=0;x=(iw-w)*pos/100}return {x,y,w,h}}
-function cnEncPinta(){const E=cnS().enc,cv=document.getElementById('cn-enc');if(!cv||!E||!E.img)return;const im=E.img,k=Math.min(1000/im.naturalWidth,640/im.naturalHeight,1),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k);cv.width=W;cv.height=H;const g=cv.getContext('2d');
- if(E.modo==='mini'||E.modo==='ojos'){const sw=E.modo==='mini'?48:20,sh=Math.max(2,Math.round(sw*H/W)),t=document.createElement('canvas');t.width=sw;t.height=sh;const tg=t.getContext('2d');tg.drawImage(im,0,0,sw,sh);g.imageSmoothingEnabled=E.modo==='ojos';g.drawImage(t,0,0,W,H);g.imageSmoothingEnabled=true}else g.drawImage(im,0,0,W,H);
- if(E.modo!=='color'){const d=g.getImageData(0,0,W,H),a=d.data,lum=new Uint8Array(W*H);for(let i=0;i<W*H;i++)lum[i]=.299*a[i*4]+.587*a[i*4+1]+.114*a[i*4+2];let t1=85,t2=170;if(E.modo==='tres'){const hist=new Uint32Array(256);lum.forEach(v=>hist[v]++);let c=0,n=W*H;t1=t2=255;for(let v=0;v<256;v++){c+=hist[v];if(c>=n/3&&t1===255)t1=v;if(c>=n*2/3){t2=v;break}}}
-  for(let i=0;i<W*H;i++){let v=lum[i];if(E.modo==='tres')v=v<=t1?35:v<=t2?128:225;a[i*4]=a[i*4+1]=a[i*4+2]=v}g.putImageData(d,0,0)}
- const f=CN_FMT.find(x=>x[0]===E.fmt)||CN_FMT[3],r=cnEncGeom(W,H,f[2],E.pos);g.fillStyle='rgba(8,9,12,.62)';g.beginPath();g.rect(0,0,W,H);g.rect(r.x,r.y,r.w,r.h);g.fill('evenodd');g.strokeStyle='#ff6a3d';g.lineWidth=3;g.strokeRect(r.x,r.y,r.w,r.h);
- g.save();g.beginPath();g.rect(r.x,r.y,r.w,r.h);g.clip();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;const ln=(x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
- if(E.ov.t){[1,2].forEach(i=>{ln(r.x+r.w*i/3,r.y,r.x+r.w*i/3,r.y+r.h);ln(r.x,r.y+r.h*i/3,r.x+r.w,r.y+r.h*i/3)})}
- if(E.ov.d){ln(r.x,r.y,r.x+r.w,r.y+r.h);ln(r.x+r.w,r.y,r.x,r.y+r.h)}
- if(E.ov.c){ln(r.x+r.w/2,r.y,r.x+r.w/2,r.y+r.h);ln(r.x,r.y+r.h/2,r.x+r.w,r.y+r.h/2)}
- if(E.ov.s){g.setLineDash([6,5]);g.strokeStyle='#4cc9f0';g.strokeRect(r.x+r.w*.05,r.y+r.h*.05,r.w*.9,r.h*.9);g.strokeStyle='#ffd166';g.strokeRect(r.x+r.w*.1,r.y+r.h*.1,r.w*.8,r.h*.8);g.setLineDash([])}
- if(E.ov.h){g.fillStyle='rgba(255,106,61,.28)';g.strokeStyle='#ff6a3d';[[.03,.04,.22,.08],[.75,.04,.22,.22],[.03,.86,.94,.1]].forEach(([a,b,c,d])=>{g.fillRect(r.x+r.w*a,r.y+r.h*b,r.w*c,r.h*d);g.strokeRect(r.x+r.w*a,r.y+r.h*b,r.w*c,r.h*d)})}
- g.restore()}
-function cnEncCorta(fmt,pos){const E=cnS().enc,im=E.img,f=CN_FMT.find(x=>x[0]===fmt),r=cnEncGeom(im.naturalWidth,im.naturalHeight,f[2],pos),c=document.createElement('canvas');c.width=Math.round(r.w);c.height=Math.round(r.h);c.getContext('2d').drawImage(im,r.x,r.y,r.w,r.h,0,0,c.width,c.height);return c}
+
+
+
+
+
 /* hoja de thumbnails lista para imprimir o importar a Photoshop/Procreate */
-function cnHojaThumbs(n,fmt){const f=CN_FMT.find(x=>x[0]===fmt)||CN_FMT[3],cols=n<=6?3:n<=12?4:5,rows=Math.ceil(n/cols),W=2400,m=90,gap=50,cw=Math.floor((W-m*2-gap*(cols-1))/cols),ch=Math.round(cw/f[2]),H=m+150+rows*(ch+gap+36)+120,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- const pp=cnPapel(),osc=pp.c==='negro',ink=osc?'#f2efe6':'#14161b';cnPapelPinta(g,W,H,pp.c,pp.t);g.fillStyle=ink;g.font='700 46px system-ui,sans-serif';g.textBaseline='top';g.fillText('Thumbnails · '+f[1],m,m*.55);g.font='28px system-ui,sans-serif';g.fillStyle=osc?'#a9a49a':'#666';g.fillText('Rápidos, sin borrar, solo masas en 3 valores. Elige las 3 mejores y pide crítica.',m,m*.55+60);
- for(let i=0;i<n;i++){const x=m+(i%cols)*(cw+gap),y=m+130+Math.floor(i/cols)*(ch+gap+36);g.fillStyle=osc?'rgba(255,255,255,.05)':'rgba(255,255,255,.35)';g.fillRect(x,y,cw,ch);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(x,y,cw,ch);g.fillStyle=ink;g.font='700 30px system-ui,sans-serif';g.fillText(String(i+1),x+4,y+ch+6)}
- const sy=H-100;g.fillStyle=osc?'#a9a49a':'#666';g.font='26px system-ui,sans-serif';g.fillText('Tus 3 valores:',m,sy+8);[['#14161b'],['#8a8f99'],['#f3f1ea']].forEach(([cl],i)=>{g.fillStyle=cl;g.fillRect(m+240+i*110,sy,100,56);g.strokeStyle='#14161b';g.lineWidth=2;g.strokeRect(m+240+i*110,sy,100,56)});return c}
-function vEncuadre(){const E=cnS().enc=cnS().enc||{fmt:'169',ov:{t:1,s:0,h:0,d:0,c:0},modo:'color',pos:50,img:null},f=CN_FMT.find(x=>x[0]===E.fmt)||CN_FMT[3],P=cnS().pid&&S.P[cnS().pid];
- return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Encuadres y lectura</h1>
- <p class="intro">Dos preguntas que se hacen en toda producción: ¿en qué formato real vive esta imagen (cine, pantalla de juego, redes) y se lee desde lejos? Sube un boceto o una pieza, elige el formato, mueve el encuadre y mírala en grises, en 3 valores, en miniatura o entrecerrando los ojos. Va en las etapas de composición y thumbnails.</p>
- ${P?`<div class="prow"><span class="tagp free">Proyecto: ${esc(P.nombre)}</span><button class="btn ghost sm" data-cn="quita-pid">Quitar</button></div>`:''}
- <div class="box"><span class="lbl">Hoja de thumbnails</span><p class="muted" style="margin:2px 0 8px">Para la etapa de thumbnails: una hoja con los cuadros en el formato elegido, lista para imprimir o abrir en Procreate o Photoshop.</p><div class="chips"><span class="lbl">Cuántos</span>${[6,8,12,20].map(n=>`<button class="ch xs ${(cnS().th||12)===n?'on':''}" data-cn="th-n" data-v="${n}">${n}</button>`).join('')}</div><div class="chips"><span class="lbl">Papel</span>${Object.entries(CN_PAPEL_C).map(([k,a])=>`<button class="ch xs ${cnPapel().c===k?'on':''}" data-cn="th-pc" data-v="${k}"><i class="cn-dotp" style="background:${a[1]}"></i>${a[0]}</button>`).join('')}</div><div class="chips"><span class="lbl">Textura</span>${Object.entries(CN_PAPEL_T).map(([k,n])=>`<button class="ch xs ${cnPapel().t===k?'on':''}" data-cn="th-pt" data-v="${k}">${n}</button>`).join('')}</div><div class="prow"><button class="btn" data-cn="th-png">⬇ Descargar hoja (formato ${esc(f[1])})</button></div></div>
- <div class="box"><label class="btn pri" style="cursor:pointer">Elegir imagen<input type="file" accept="image/*" data-cn-in="enc-img" hidden></label> <span class="muted">${E.img?`${E.img.naturalWidth}×${E.img.naturalHeight} px`:'Una imagen de tu computadora o teléfono. No se sube a ningún lado.'}</span></div>
- ${E.img?`<div class="box"><div class="chips"><span class="lbl">Formato</span>${CN_FMT.map(x=>`<button class="ch xs ${E.fmt===x[0]?'on':''}" data-cn="enc-fmt" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><p class="muted" style="margin:0 0 6px">${esc(f[3])}</p>
-  <div class="chips"><span class="lbl">Guías</span>${[['t','Tercios'],['d','Diagonales'],['c','Centro'],['s','Zona segura'],['h','HUD de juego']].map(([k,n])=>`<button class="ch xs ${E.ov[k]?'on':''}" data-cn="enc-ov" data-k="${k}">${n}</button>`).join('')}</div>
-  <div class="chips"><span class="lbl">Ver como</span>${CN_MODOS.map(([k,n])=>`<button class="ch xs ${E.modo===k?'on':''}" data-cn="enc-modo" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="field"><label for="cn-pos">Mover el encuadre</label><input type="range" id="cn-pos" min="0" max="100" value="${E.pos}" data-cn-in="enc-pos"></div>
-  <canvas id="cn-enc" class="cn-cv"></canvas>
-  <p class="muted" style="margin:6px 0 0">Líneas azul y amarilla = zonas segura de acción (90 %) y de título (80 %). En «HUD de juego» las zonas naranjas son vida, minimapa y barra inferior: no pongas ahí lo importante.</p>
-  <div class="prow" style="flex-wrap:wrap"><button class="btn" data-cn="enc-png">⬇ Descargar este formato</button><button class="btn ghost" data-cn="enc-zip">⬇ Todos los formatos (ZIP)</button></div></div>`:''}`}
-/* ---------- 3c) Blockout cenital (juegos): la planta del espacio, la ruta del jugador y qué se ve desde dónde ---------- */
-const CN_GW=40,CN_GH=26,CN_PX=25;
-const CN_BO_T=[['muro','Muro'],['cob','Cobertura'],['ruta','Ruta del jugador'],['poi','Punto de interés'],['ent','Entrada'],['sal','Salida'],['pel','Peligro'],['cam','Cámara'],['bor','Borrar']];
-const CN_BO_PLANT={pasillo:{n:'Pasillo con cuello de botella',s:[{k:'muro',x:0,y:0,w:40,h:6},{k:'muro',x:0,y:20,w:40,h:6},{k:'muro',x:14,y:6,w:3,h:6},{k:'muro',x:14,y:14,w:3,h:6},{k:'ent',x:2,y:13},{k:'poi',x:37,y:13},{k:'ruta',pts:[[2,13],[15.5,13],[37,13]]},{k:'cam',x:2,y:13,a:0,fov:70}]},
- arena:{n:'Arena de jefe',s:[{k:'muro',x:6,y:3,w:28,h:1},{k:'muro',x:6,y:22,w:28,h:1},{k:'muro',x:6,y:3,w:1,h:20},{k:'muro',x:33,y:3,w:1,h:20},{k:'cob',x:12,y:8,w:2,h:2},{k:'cob',x:26,y:8,w:2,h:2},{k:'cob',x:12,y:16,w:2,h:2},{k:'cob',x:26,y:16,w:2,h:2},{k:'pel',x:20,y:13},{k:'ent',x:20,y:21},{k:'poi',x:20,y:6},{k:'cam',x:20,y:21,a:-90,fov:80}]},
- cruz:{n:'Ciudad en cruz con landmark',s:[{k:'muro',x:2,y:2,w:14,h:8},{k:'muro',x:24,y:2,w:14,h:8},{k:'muro',x:2,y:16,w:14,h:8},{k:'muro',x:24,y:16,w:14,h:8},{k:'ent',x:20,y:25},{k:'poi',x:20,y:4},{k:'ruta',pts:[[20,25],[20,13],[20,4]]},{k:'cam',x:20,y:25,a:-90,fov:60}]}};
-function cnBoNuevo(pl){const T=CN_BO_PLANT[pl],bo={id:uid(),nombre:T?T.n:'Blockout sin nombre',pid:cnS().pid||'',celda:2,shapes:T?JSON.parse(JSON.stringify(T.s)):[]};cnD().blockouts.push(bo);cnS().bo=bo.id;marcarAj();return bo}
-function cnBoActual(){const L=cnD().blockouts,id=cnS().bo;return L.find(b=>b.id===id)||L.find(b=>!cnS().pid||b.pid===cnS().pid)||L[0]||null}
-function cnSegRect(a,b,r){let t0=0,t1=1;const dx=b[0]-a[0],dy=b[1]-a[1],p=[-dx,dx,-dy,dy],q=[a[0]-r.x,r.x+r.w-a[0],a[1]-r.y,r.y+r.h-a[1]];for(let i=0;i<4;i++){if(p[i]===0){if(q[i]<0)return false}else{const t=q[i]/p[i];if(p[i]<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return true}
-const cnDist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function cnBoChecks(bo){const S0=bo.shapes,m=bo.celda||2,out=[],muros=S0.filter(s=>s.k==='muro'),ent=S0.filter(s=>s.k==='ent'),poi=S0.filter(s=>s.k==='poi'),cams=S0.filter(s=>s.k==='cam'),rutas=S0.filter(s=>s.k==='ruta'&&s.pts.length>1);
- const libre=(a,b)=>!muros.some(r=>cnSegRect(a,b,r));
- if(!muros.length)out.push({t:'warn',x:'Aún no hay muros: dibújalos para ver qué se bloquea.'});
- if(!ent.length)out.push({t:'warn',x:'Falta la entrada: de ahí sale la primera mirada del jugador.'});
- if(!poi.length)out.push({t:'warn',x:'Falta el punto de interés (el landmark que atrae al jugador).'});
- ent.forEach((e,i)=>poi.forEach((p,j)=>{const d=Math.round(cnDist([e.x,e.y],[p.x,p.y])*m);out.push(libre([e.x,e.y],[p.x,p.y])?{t:'ok',x:`Desde la entrada ${ent.length>1?i+1+' ':''}se ve el punto de interés ${poi.length>1?j+1+' ':''}(a ${d} m).`}:{t:'warn',x:`Un muro tapa el punto de interés ${poi.length>1?j+1+' ':''}desde la entrada ${ent.length>1?i+1+' ':''}. Si quieres que lo vea desde ahí, abre un hueco o mueve el landmark; si no, dale otra pista visual.`})}));
- cams.forEach((c,i)=>poi.forEach((p,j)=>{const ang=Math.atan2(p.y-c.y,p.x-c.x)*180/Math.PI,df=Math.abs(((ang-c.a+540)%360)-180);const dentro=df<=c.fov/2,vis=libre([c.x,c.y],[p.x,p.y]);out.push(dentro&&vis?{t:'ok',x:`La cámara ${i+1} encuadra el punto de interés ${poi.length>1?j+1:''}.`.replace(' .','.')}:{t:'warn',x:`La cámara ${i+1} ${!dentro?'no apunta al punto de interés (fuera del cono)':'lo tiene tapado por un muro'}.`})}));
- rutas.forEach((r,i)=>{let L=0;for(let k=1;k<r.pts.length;k++)L+=cnDist(r.pts[k-1],r.pts[k]);L*=m;out.push({t:'ok',x:`Ruta ${rutas.length>1?i+1+' ':''}de ${Math.round(L)} m: ≈ ${Math.round(L/2)} s caminando y ≈ ${Math.round(L/5)} s corriendo.`})});
- return out}
-function cnBoPinta(){const cv=document.getElementById('cn-bo'),bo=cnBoActual();if(!cv||!bo)return;const g=cv.getContext('2d'),P=CN_PX,tmp=cnS().tmp,all=tmp?bo.shapes.concat([tmp]):bo.shapes;
- g.fillStyle='#12151b';g.fillRect(0,0,cv.width,cv.height);for(let i=0;i<=CN_GW;i++){g.strokeStyle=i%5?'rgba(255,255,255,.05)':'rgba(255,255,255,.12)';g.beginPath();g.moveTo(i*P,0);g.lineTo(i*P,cv.height);g.stroke()}for(let j=0;j<=CN_GH;j++){g.strokeStyle=j%5?'rgba(255,255,255,.05)':'rgba(255,255,255,.12)';g.beginPath();g.moveTo(0,j*P);g.lineTo(cv.width,j*P);g.stroke()}
- all.filter(s=>s.k==='muro'||s.k==='cob').forEach(s=>{g.fillStyle=s.k==='muro'?'#3a4150':'#6b5a3a';g.strokeStyle=s.k==='muro'?'#7d879c':'#b79a5a';g.lineWidth=2;g.fillRect(s.x*P,s.y*P,s.w*P,s.h*P);g.strokeRect(s.x*P,s.y*P,s.w*P,s.h*P)});
- all.filter(s=>s.k==='cam').forEach(s=>{const r=10*P,a1=(s.a-s.fov/2)*Math.PI/180,a2=(s.a+s.fov/2)*Math.PI/180;g.fillStyle='rgba(76,201,240,.16)';g.strokeStyle='rgba(76,201,240,.7)';g.lineWidth=1.5;g.beginPath();g.moveTo(s.x*P,s.y*P);g.arc(s.x*P,s.y*P,r,a1,a2);g.closePath();g.fill();g.stroke();g.fillStyle='#4cc9f0';g.beginPath();g.arc(s.x*P,s.y*P,6,0,7);g.fill()});
- all.filter(s=>s.k==='ruta').forEach(s=>{g.strokeStyle='#ff6a3d';g.lineWidth=4;g.beginPath();s.pts.forEach(([x,y],i)=>i?g.lineTo(x*P,y*P):g.moveTo(x*P,y*P));g.stroke();s.pts.forEach(([x,y])=>{g.fillStyle='#ff6a3d';g.beginPath();g.arc(x*P,y*P,5,0,7);g.fill()});if(s.pts.length>1){const a=s.pts[s.pts.length-2],b=s.pts[s.pts.length-1],an=Math.atan2(b[1]-a[1],b[0]-a[0]);g.fillStyle='#ff6a3d';g.beginPath();g.moveTo(b[0]*P+Math.cos(an)*12,b[1]*P+Math.sin(an)*12);g.lineTo(b[0]*P+Math.cos(an+2.5)*12,b[1]*P+Math.sin(an+2.5)*12);g.lineTo(b[0]*P+Math.cos(an-2.5)*12,b[1]*P+Math.sin(an-2.5)*12);g.fill()}});
- const lab=(t,x,y,c)=>{g.fillStyle=c;g.font='700 15px system-ui,sans-serif';g.textAlign='center';g.fillText(t,x,y);g.textAlign='left'};
- all.forEach(s=>{const x=s.x*P,y=s.y*P;if(s.k==='poi'){g.fillStyle='#ffd166';g.beginPath();for(let i=0;i<10;i++){const r=i%2?7:16,a=-Math.PI/2+i*Math.PI/5;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fill();lab('PdI',x,y+30,'#ffd166')}
-  else if(s.k==='ent'){g.fillStyle='#5fd08a';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.strokeStyle='#14161b';g.lineWidth=3;g.stroke();lab('E',x,y+5,'#14161b');const rp=.45/(bo.celda||2)*P;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x+22,y,Math.max(3,rp),0,7);g.stroke()}
-  else if(s.k==='sal'){g.fillStyle='#7c8cff';g.fillRect(x-12,y-12,24,24);lab('S',x,y+5,'#14161b')}
-  else if(s.k==='pel'){g.strokeStyle='#ff5a5a';g.lineWidth=4;g.beginPath();g.moveTo(x-11,y-11);g.lineTo(x+11,y+11);g.moveTo(x+11,y-11);g.lineTo(x-11,y+11);g.stroke();g.beginPath();g.arc(x,y,17,0,7);g.stroke()}});
- const m=bo.celda||2,lx=14,ly=cv.height-16;g.strokeStyle='#e8ebf2';g.lineWidth=3;g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+5*P,ly);g.stroke();g.fillStyle='#e8ebf2';g.font='600 14px system-ui,sans-serif';g.fillText(`${5*m} m`,lx+5*P+8,ly+5)}
-function cnBoChecksHTML(bo){return `<ul class="why-l">${cnBoChecks(bo).map(c=>`<li>${c.t==='ok'?'✓':'⚠'} ${esc(c.x)}</li>`).join('')}</ul>`}
-function cnBoRefrescaChecks(){const bo=cnBoActual(),el=document.getElementById('cn-bo-checks');if(bo&&el)el.innerHTML=cnBoChecksHTML(bo)}
-function vBlockout(){const L=cnD().blockouts,bo=cnBoActual(),pid=cnS().pid,P=pid&&S.P[pid],t=cnS().boT||'muro';
- return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Blockout cenital</h1>
- <p class="intro">Antes de pintar un entorno de videojuego se resuelve la <b>planta</b>: dónde entra el jugador, hacia dónde mira, qué landmark lo atrae y qué se tapa. Dibuja muros, la ruta y la cámara y la app te dice si el punto de interés se ve desde la entrada y cuánto tarda el recorrido. Va en la etapa de blockout y perspectiva.</p>
- ${P?`<div class="prow"><span class="tagp free">Proyecto: ${esc(P.nombre)}</span><button class="btn ghost sm" data-cn="quita-pid">Quitar</button></div>`:''}
- <div class="box"><div class="chips"><span class="lbl">Nuevo</span><button class="ch" data-cn="bo-nuevo" data-v="">En blanco</button>${Object.entries(CN_BO_PLANT).map(([k,p])=>`<button class="ch" data-cn="bo-nuevo" data-v="${k}">${p.n}</button>`).join('')}</div>
-  ${L.length?`<div class="chips"><span class="lbl">Mis blockouts</span>${L.map(b=>`<button class="ch ${bo&&b.id===bo.id?'on':''}" data-cn="bo-abre" data-id="${b.id}">${esc(b.nombre)}</button>`).join('')}</div>`:''}</div>
- ${bo?`<div class="box"><div class="chips"><span class="lbl">Herramienta</span>${CN_BO_T.map(([k,n])=>`<button class="ch xs ${t===k?'on':''}" data-cn="bo-tool" data-v="${k}">${n}</button>`).join('')}</div>
-  <canvas id="cn-bo" width="${CN_GW*CN_PX}" height="${CN_GH*CN_PX}" class="cn-cv"></canvas>
-  <p class="muted" style="margin:6px 0">${t==='ruta'?'Toca puntos para trazar la ruta y «Terminar ruta» para cerrarla.':t==='cam'?'Arrastra desde la cámara hacia donde mira.':t==='muro'||t==='cob'?'Arrastra para dibujar un rectángulo.':t==='bor'?'Toca una forma para borrarla.':'Toca para colocarlo.'} Un cuadro = ${bo.celda} m; el círculo blanco junto a la entrada es el jugador (0.9 m de ancho).</p>
-  <div class="prow" style="flex-wrap:wrap"><button class="btn sm" data-cn="bo-ruta-fin">Terminar ruta</button><button class="btn sm ghost" data-cn="bo-undo">Deshacer</button><button class="btn sm ghost danger" data-cn="bo-clear">Vaciar</button><label class="muted" style="display:flex;gap:6px;align-items:center">Cuadro de <select data-cn-in="bo-celda">${[1,2,4].map(n=>`<option ${bo.celda===n?'selected':''}>${n}</option>`).join('')}</select> m</label><input type="text" data-cn-in="bo-nombre" value="${esc(bo.nombre)}" style="flex:1 1 200px"><button class="btn" data-cn="bo-png">⬇ PNG</button><button class="btn ghost danger" data-cn="bo-borra">Borrar blockout</button></div></div>
-  <div class="box"><span class="lbl">Revisión de lectura</span><div id="cn-bo-checks">${cnBoChecksHTML(bo)}</div></div>`:`<div class="box"><p style="margin:0">Elige una plantilla para empezar.</p></div>`}`}
-/* ---------- eventos del módulo ---------- */
-function cnPintaVista(){setTimeout(()=>{cnCsPinta();cnEncPinta();cnBoPinta()},0)}
+
+
+
+
+
+
+
+
+
+
 async function cnPng(cv,nombre){const b=await new Promise(r=>cv.toBlob(r,'image/png'));if(b)bajarBlob(nombre,b)}
 const cnSlug=s=>String(s||'pieza').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'pieza';
 function cnClick(a,t){const d=t.dataset,C=cnS();
@@ -5142,56 +5053,50 @@ function cnClick(a,t){const d=t.dataset,C=cnS();
   case 'br-otro':{brNuevo({});renderMain();return}
   case 'br-crea':{brCrearProyecto();return}
   case 'br-copia':{const x=brTexto(C.br||brNuevo());try{navigator.clipboard.writeText(x);toast('Brief copiado')}catch{toast('No se pudo copiar')}return}
-  case 'cs-nuevo':{cnCsNuevo(d.v);renderMain();return}
-  case 'cs-abre':{C.cs=d.id;renderMain();return}
-  case 'cs-png':{const sc=cnCsActual();if(!sc)return;const cv=document.createElement('canvas');cv.width=2400;cv.height=960;cnDibujaCS(cv,sc);cnPng(cv,'color-script-'+cnSlug(sc.nombre)+'.png');return}
-  case 'cs-copia':{const sc=cnCsActual();if(!sc)return;const x=[sc.nombre,...sc.beats.map((b,i)=>`${i+1}. ${b.t} · ${(CN_EMO[b.emo]||['?'])[0]} · intensidad ${b.int} · ${b.cols.join(' ')}${b.luz?' · '+b.luz:''}`)].join('\n');try{navigator.clipboard.writeText(x);toast('Copiado')}catch{toast('No se pudo copiar')}return}
-  case 'cs-borra':{const sc=cnCsActual();if(!sc||!confirm('¿Borrar este color script?'))return;cnD().scripts=cnD().scripts.filter(s=>s!==sc);C.cs=null;marcarAj();renderMain();return}
-  case 'bt-pal':{const sc=cnCsActual(),b=sc&&sc.beats[+d.i];if(!b)return;b.cols=cnPal(b.emo);marcarAj();renderMain();return}
-  case 'bt-sube':case 'bt-baja':{const sc=cnCsActual(),i=+d.i,j=a==='bt-sube'?i-1:i+1;if(!sc||j<0||j>=sc.beats.length)return;[sc.beats[i],sc.beats[j]]=[sc.beats[j],sc.beats[i]];marcarAj();renderMain();return}
-  case 'bt-del':{const sc=cnCsActual();if(!sc||sc.beats.length<=2)return;sc.beats.splice(+d.i,1);marcarAj();renderMain();return}
-  case 'bt-add':{const sc=cnCsActual();if(!sc)return;sc.beats.push({t:'Nuevo beat',emo:'calma',int:2,cols:cnPal('calma'),luz:''});marcarAj();renderMain();return}
-  case 'th-n':{C.th=+d.v;renderMain();return}
-  case 'th-png':{cnPng(cnHojaThumbs(C.th||12,C.enc.fmt),'thumbnails-'+C.enc.fmt+'-'+(C.th||12)+'.png');return}
-  case 'enc-fmt':{C.enc.fmt=d.v;renderMain();return}
-  case 'enc-ov':{C.enc.ov[d.k]=C.enc.ov[d.k]?0:1;renderMain();return}
-  case 'enc-modo':{C.enc.modo=d.v;renderMain();return}
-  case 'enc-png':{if(!C.enc.img)return;cnPng(cnEncCorta(C.enc.fmt,C.enc.pos),'encuadre-'+C.enc.fmt+'.png');return}
-  case 'enc-zip':{if(!C.enc.img)return;if(!window.JSZip){toast('No cargó el empaquetador. Recarga la página.');return}(async()=>{const z=new JSZip();for(const f of CN_FMT){const cv=cnEncCorta(f[0],C.enc.pos),b=await new Promise(r=>cv.toBlob(r,'image/png'));z.file('encuadre-'+f[0]+'.png',b)}bajarBlob('encuadres.zip',await z.generateAsync({type:'blob'}))})();return}
-  case 'bo-nuevo':{cnBoNuevo(d.v);renderMain();return}
-  case 'bo-abre':{C.bo=d.id;renderMain();return}
-  case 'bo-tool':{C.boT=d.v;C.rutaAbierta=false;renderMain();return}
-  case 'bo-ruta-fin':{C.rutaAbierta=false;toast('Ruta cerrada');return}
-  case 'bo-undo':{const bo=cnBoActual();if(!bo)return;bo.shapes.pop();C.rutaAbierta=false;marcarAj();cnBoPinta();cnBoRefrescaChecks();return}
-  case 'bo-clear':{const bo=cnBoActual();if(!bo||!bo.shapes.length||!confirm('¿Vaciar este blockout?'))return;bo.shapes=[];C.rutaAbierta=false;marcarAj();cnBoPinta();cnBoRefrescaChecks();return}
-  case 'bo-png':{const cv=document.getElementById('cn-bo'),bo=cnBoActual();if(cv&&bo)cnPng(cv,'blockout-'+cnSlug(bo.nombre)+'.png');return}
-  case 'bo-borra':{const bo=cnBoActual();if(!bo||!confirm('¿Borrar este blockout?'))return;cnD().blockouts=cnD().blockouts.filter(b=>b!==bo);C.bo=null;marcarAj();renderMain();return}}}
-function cnInput(a,t,e){const C=cnS(),d=t.dataset,i=+d.i,sc=cnCsActual();
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  }}
+function cnInput(a,t,e){const C=cnS(),d=t.dataset,i=+d.i;
  switch(a){
-  case 'cs-nombre':if(sc){sc.nombre=t.value;marcarAj();cnCsPinta()}return;
-  case 'bt-t':if(sc){sc.beats[i].t=t.value;marcarAj();cnCsPinta()}return;
-  case 'bt-luz':if(sc){sc.beats[i].luz=t.value;marcarAj()}return;
-  case 'bt-int':if(sc){sc.beats[i].int=+t.value;marcarAj();cnCsPinta()}return;
-  case 'bt-emo':if(sc){sc.beats[i].emo=t.value;sc.beats[i].cols=cnPal(t.value);marcarAj();renderMain()}return;
-  case 'bt-col':if(sc){sc.beats[i].cols[+d.k]=t.value;marcarAj();cnCsPinta()}return;
-  case 'enc-pos':if(C.enc){C.enc.pos=+t.value;cnEncPinta()}return;
-  case 'bo-celda':{const bo=cnBoActual();if(bo){bo.celda=+t.value;marcarAj();cnBoPinta();cnBoRefrescaChecks()}return}
-  case 'bo-nombre':{const bo=cnBoActual();if(bo){bo.nombre=t.value;marcarAj()}return}}}
+  
+  
+  
+  
+  
+  
+  
+  
+  }}
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-cn]');if(t)cnClick(t.dataset.cn,t,e)});
 document.addEventListener('input',e=>{const t=e.target;if(t?.dataset?.cnIn&&t.dataset.cnIn!=='enc-img')cnInput(t.dataset.cnIn,t,e)});
 document.addEventListener('change',e=>{const t=e.target;if(t?.dataset?.cnIn!=='enc-img')return;const f=t.files&&t.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{cnS().enc.img=im;renderMain()};im.onerror=()=>toast('No pude abrir esa imagen');im.src=u});
 /* dibujar sobre el blockout con el dedo o el mouse */
-function cnBoPt(e){const cv=document.getElementById('cn-bo'),r=cv.getBoundingClientRect();return [Math.max(0,Math.min(CN_GW,Math.round((e.clientX-r.left)/r.width*CN_GW*2)/2)),Math.max(0,Math.min(CN_GH,Math.round((e.clientY-r.top)/r.height*CN_GH*2)/2))]}
-function cnBoHit(s,p){if(s.k==='muro'||s.k==='cob')return p[0]>=s.x&&p[0]<=s.x+s.w&&p[1]>=s.y&&p[1]<=s.y+s.h;if(s.k==='ruta')return s.pts.some((q,i)=>i&&((a,b)=>{const l=cnDist(a,b)||1e-6,t=Math.max(0,Math.min(1,((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/(l*l)));return cnDist(p,[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])<.9})(s.pts[i-1],q));return cnDist(p,[s.x,s.y])<1.2}
-document.addEventListener('pointerdown',e=>{const cv=e.target;if(!cv||cv.id!=='cn-bo')return;const bo=cnBoActual(),C=cnS(),t=C.boT||'muro';if(!bo)return;e.preventDefault();cv.setPointerCapture?.(e.pointerId);const p=cnBoPt(e);
- if(t==='muro'||t==='cob'){C.tmp={k:t,x:p[0],y:p[1],w:0,h:0,x0:p[0],y0:p[1]}}
- else if(t==='cam'){C.tmp={k:'cam',x:p[0],y:p[1],a:0,fov:70}}
- else if(t==='ruta'){let r=C.rutaAbierta&&bo.shapes.filter(s=>s.k==='ruta').pop();if(!r){r={k:'ruta',pts:[]};bo.shapes.push(r);C.rutaAbierta=true}r.pts.push(p);marcarAj();cnBoRefrescaChecks()}
- else if(t==='bor'){for(let i=bo.shapes.length-1;i>=0;i--)if(cnBoHit(bo.shapes[i],p)){bo.shapes.splice(i,1);break}marcarAj();cnBoRefrescaChecks()}
- else{bo.shapes.push({k:t,x:p[0],y:p[1]});marcarAj();cnBoRefrescaChecks()}
- cnBoPinta()});
-document.addEventListener('pointermove',e=>{const C=cnS();if(!C.tmp||!document.getElementById('cn-bo'))return;const p=cnBoPt(e),m=C.tmp;if(m.k==='cam'){m.a=Math.round(Math.atan2(p[1]-m.y,p[0]-m.x)*180/Math.PI/5)*5}else{m.x=Math.min(m.x0,p[0]);m.y=Math.min(m.y0,p[1]);m.w=Math.abs(p[0]-m.x0);m.h=Math.abs(p[1]-m.y0)}cnBoPinta()});
-document.addEventListener('pointerup',e=>{const C=cnS(),m=C.tmp;if(!m)return;C.tmp=null;const bo=cnBoActual();if(!bo)return;if(m.k==='cam'||(m.w>=.5&&m.h>=.5)){delete m.x0;delete m.y0;bo.shapes.push(m);marcarAj();cnBoRefrescaChecks()}cnBoPinta()});
+
+
+
+
+
 /* ============ ESCALA DE GRISES → COLOR ============
    Hojas de varios personajes (lineup): detecto cada personaje por separado.
    · Imagen pintada: mido su escala de grises y la empujo (contraste, fondo, viñeta de foco por personaje).
@@ -5353,112 +5258,22 @@ function vValores(){const V=cnVa(),P=cnS().pid&&S.P[cnS().pid],pz=P?(P.piezas||[
   <span class="lbl">Qué paleta funciona mejor con estos valores</span><div class="cn-va-vars">${L.map((p,i)=>`<button class="cn-va-v" data-cn="va-pal" data-i="${i}"><canvas class="cn-va-var cn-cv" data-i="${i}"></canvas><small></small></button>`).join('')}</div>
   <div class="prow" style="flex-wrap:wrap"><button class="btn" data-cn="va-png">⬇ Descargar color</button><button class="btn pri" data-cn="va-guarda">Guardar en el proyecto (etapa Color)</button></div></div>`:''}`}
 /* ============ ITERACIONES: comparar versiones y anotar encima ============ */
-const cnIt=()=>cnS().it=cnS().it||{A:null,B:null,idA:'',idB:'',modo:'lado',pos:50,op:50,ops:[],tool:'lapiz',col:'#ff3b3b',tmp:null};
-function cnItSize(){const I=cnIt(),a=I.A;if(!a)return {w:1000,h:560};const k=Math.min(1,(I.modo==='lado'||I.modo==='gris'?500:1000)/a.naturalWidth),w=Math.round(a.naturalWidth*k),h=Math.round(a.naturalHeight*k);return {w,h}}
-function cnItPinta(){const I=cnIt(),cv=document.getElementById('cn-it');if(!cv||!I.A)return;const {w,h}=cnItSize(),dos=I.modo==='lado'||I.modo==='gris',W=dos?w*2+8:w;cv.width=W;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#0c0e12';g.fillRect(0,0,W,h);
- const dib=(im,x)=>{if(!im)return;const k=Math.min(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;g.drawImage(im,x+(w-iw)/2,(h-ih)/2,iw,ih)};
- if(I.modo==='lado'){dib(I.A,0);dib(I.B,w+8)}
- else if(I.modo==='cortina'){dib(I.A,0);if(I.B){g.save();g.beginPath();g.rect(w*I.pos/100,0,w,h);g.clip();dib(I.B,0);g.restore();g.fillStyle='#ff6a3d';g.fillRect(w*I.pos/100-1,0,3,h)}}
- else if(I.modo==='sobre'){dib(I.A,0);if(I.B){g.globalAlpha=I.op/100;dib(I.B,0);g.globalAlpha=1}}
- else if(I.modo==='dif'&&I.B){const c1=document.createElement('canvas'),c2=document.createElement('canvas');[c1,c2].forEach(c=>{c.width=w;c.height=h});const g1=c1.getContext('2d'),g2=c2.getContext('2d'),k=im=>Math.min(w/im.naturalWidth,h/im.naturalHeight);g1.drawImage(I.A,(w-I.A.naturalWidth*k(I.A))/2,(h-I.A.naturalHeight*k(I.A))/2,I.A.naturalWidth*k(I.A),I.A.naturalHeight*k(I.A));g2.drawImage(I.B,(w-I.B.naturalWidth*k(I.B))/2,(h-I.B.naturalHeight*k(I.B))/2,I.B.naturalWidth*k(I.B),I.B.naturalHeight*k(I.B));const d1=g1.getImageData(0,0,w,h),d2=g2.getImageData(0,0,w,h);for(let i=0;i<d1.data.length;i+=4){const v=Math.min(255,(Math.abs(d1.data[i]-d2.data[i])+Math.abs(d1.data[i+1]-d2.data[i+1])+Math.abs(d1.data[i+2]-d2.data[i+2]))*1.2);d1.data[i]=d1.data[i+1]=d1.data[i+2]=v;d1.data[i+3]=255}g.putImageData(d1,0,0)}
- else if(I.modo==='gris'){dib(I.A,0);dib(I.B,w+8);const d=g.getImageData(0,0,W,h);for(let i=0;i<d.data.length;i+=4){const v=.2126*d.data[i]+.7152*d.data[i+1]+.0722*d.data[i+2];d.data[i]=d.data[i+1]=d.data[i+2]=v}g.putImageData(d,0,0)}
- else dib(I.A,0);
- const P=([x,y])=>[x*W,y*h];g.lineCap='round';g.lineJoin='round';g.font='700 22px system-ui,sans-serif';g.textBaseline='top';
- (I.tmp?I.ops.concat([I.tmp]):I.ops).forEach(o=>{g.strokeStyle=g.fillStyle=o.c;g.lineWidth=4;if(o.k==='lapiz'){g.beginPath();o.pts.forEach((p,i)=>{const q=P(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke()}
-  else if(o.k==='flecha'){const a=P(o.a),b=P(o.b),an=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-16*Math.cos(an-.45),b[1]-16*Math.sin(an-.45));g.lineTo(b[0]-16*Math.cos(an+.45),b[1]-16*Math.sin(an+.45));g.closePath();g.fill()}
-  else if(o.k==='circ'){const a=P(o.a),b=P(o.b);g.beginPath();g.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2+1,Math.abs(b[1]-a[1])/2+1,0,0,7);g.stroke()}
-  else if(o.k==='txt'){const p=P(o.p),tw=g.measureText(o.t).width;g.fillStyle='rgba(12,14,18,.8)';g.fillRect(p[0]-4,p[1]-3,tw+8,30);g.fillStyle=o.c;g.fillText(o.t,p[0],p[1])}})}
-function vIter(){const I=cnIt(),P=(cnS().pid&&S.P[cnS().pid])||S.P[S.cur],pz=P&&!P.libre?(P.piezas||[]).filter(x=>x.asset||x.src).slice().reverse():[];
- return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Comparar y anotar</h1>
- <p class="intro">En producción cada versión se compara con la anterior y se anota encima: es lo que hace un director en las revisiones. Elige dos versiones (A y B) de las piezas de tu proyecto o sube las que quieras, míralas lado a lado, con cortina, superpuestas, en diferencia o en grises, dibuja tus notas encima y conviértelas en una ronda de feedback.</p>
- ${P&&!P.libre?`<div class="prow"><span class="tagp free">Proyecto: ${esc(P.nombre)}</span></div>`:''}
- ${pz.length?`<div class="box"><span class="lbl">Línea de versiones de este proyecto</span><div class="cn-tl">${pz.map(x=>`<div class="cn-tl-i ${I.idA===x.id?'a':''} ${I.idB===x.id?'b':''}"><img ${imgAttrs(x)} alt="" loading="lazy"><small>${esc(x.etapa||'')} · ${esc(fecha(x.creado))}</small><div><button class="btn xs" data-cn="it-set" data-w="A" data-id="${esc(x.id)}">A</button><button class="btn xs" data-cn="it-set" data-w="B" data-id="${esc(x.id)}">B</button></div></div>`).join('')}</div></div>`:''}
- <div class="box"><div class="prow" style="flex-wrap:wrap"><label class="btn" style="cursor:pointer">Subir A<input type="file" accept="image/*" data-cn-in="it-fa" hidden></label><label class="btn" style="cursor:pointer">Subir B<input type="file" accept="image/*" data-cn-in="it-fb" hidden></label>
-  <span class="chips">${[['lado','Lado a lado'],['cortina','Cortina'],['sobre','Superponer'],['dif','Diferencia'],['gris','Grises']].map(([k,n])=>`<button class="ch xs ${I.modo===k?'on':''}" data-cn="it-modo" data-v="${k}">${n}</button>`).join('')}</span></div>
-  ${I.modo==='cortina'?`<div class="field"><label>Cortina</label><input type="range" min="0" max="100" value="${I.pos}" data-cn-in="it-pos"></div>`:''}${I.modo==='sobre'?`<div class="field"><label>Opacidad de B</label><input type="range" min="0" max="100" value="${I.op}" data-cn-in="it-op"></div>`:''}
-  ${I.A?`<canvas id="cn-it" class="cn-cv"></canvas>
-  <div class="chips"><span class="lbl">Anotar</span>${[['lapiz','Lápiz'],['flecha','Flecha'],['circ','Círculo'],['txt','Nota']].map(([k,n])=>`<button class="ch xs ${I.tool===k?'on':''}" data-cn="it-tool" data-v="${k}">${n}</button>`).join('')}<input type="color" value="${I.col}" data-cn-in="it-col" aria-label="Color"><button class="btn xs ghost" data-cn="it-undo">Deshacer</button><button class="btn xs ghost danger" data-cn="it-clear">Limpiar</button></div>
-  <div class="prow" style="flex-wrap:wrap"><button class="btn" data-cn="it-png">⬇ Descargar con notas</button><button class="btn pri" data-cn="it-ronda">Notas → ronda de feedback</button></div>
-  <p class="muted" style="margin:6px 0 0">${I.ops.filter(o=>o.k==='txt').length} nota${I.ops.filter(o=>o.k==='txt').length===1?'':'s'} de texto lista${I.ops.filter(o=>o.k==='txt').length===1?'':'s'} para convertir en tareas. Las flechas y círculos se quedan en la imagen.</p>`:'<p class="muted" style="margin:8px 0 0">Elige la versión A para empezar.</p>'}</div>`}
-/* ============ HOJA DE ENTREGA A 3D ============ */
-const CN_ENT_V={personaje:['Frente','Perfil','Espalda'],criatura:['Frente','Perfil','Espalda','Tres cuartos'],prop:['Frente','Lateral','Arriba'],vehiculo:['Frente','Lateral','Arriba','Atrás']};
-const CN_ENT_CH=['Los ortogonales están alineados con las guías horizontales','Las proporciones son iguales en todas las vistas','La escala real (en metros) está indicada','Cada material tiene su callout: color base, rugosidad y metal','Los detalles pequeños están ampliados','Las piezas móviles y articulaciones están marcadas','La paleta tiene sus códigos hex','Hay referencias de material adjuntas','Los nombres de las piezas coinciden con los del modelo 3D'];
-const cnEnt=()=>{const d=cnD();d.entregas=d.entregas||{};const k=cnS().pid||'libre';return d.entregas[k]=d.entregas[k]||{tipo:'personaje',alto:1.8,nombre:'',call:[],chk:{}}};
-function cnEntPinta(cv,esc2){const E=cnEnt(),V=CN_ENT_V[E.tipo],k=esc2||1,W=1920*k,H=1080*k,g=cv.getContext('2d');cv.width=W;cv.height=H;g.fillStyle='#0f1116';g.fillRect(0,0,W,H);g.scale(k,k);
- const w=1920,h=1080,mx=120,top=130,bot=70,ph=h-top-bot,pw=(w-mx-560)/V.length;g.font='700 34px system-ui,sans-serif';g.fillStyle='#e8ebf2';g.textBaseline='top';g.fillText((E.nombre||'Hoja de entrega')+' · '+({personaje:'Personaje',criatura:'Criatura',prop:'Prop',vehiculo:'Vehículo'})[E.tipo],mx,40);g.font='22px system-ui,sans-serif';g.fillStyle='#8b93a6';g.fillText('Altura real: '+E.alto+' m · ortogonales para modelado 3D · '+new Date().toLocaleDateString('es-MX'),mx,86);
- const ln=E.tipo==='personaje'||E.tipo==='criatura'?[[0,'Corona'],[.125,'Barbilla'],[.19,'Hombros'],[.25,'Pecho'],[.375,'Cintura y codos'],[.5,'Entrepierna'],[.72,'Rodillas'],[1,'Suelo']]:[[0,'Tope'],[.25,'¼'],[.5,'½'],[.75,'¾'],[1,'Suelo']];
- g.lineWidth=1.5;ln.forEach(([f,n])=>{const y=top+f*ph;g.strokeStyle=f===1?'#ff6a3d':'rgba(76,201,240,.55)';g.setLineDash(f===1?[]:[10,8]);g.beginPath();g.moveTo(mx-20,y);g.lineTo(mx+pw*V.length,y);g.stroke();g.setLineDash([]);g.fillStyle='#4cc9f0';g.font='18px system-ui,sans-serif';g.textAlign='right';g.fillText(n,mx-28,y-9);g.textAlign='left'});
- for(let i=0;i<=5;i++){const m=E.alto*i/5,y=top+ph-ph*i/5;g.strokeStyle='#e8ebf2';g.beginPath();g.moveTo(24,y);g.lineTo(54,y);g.stroke();g.fillStyle='#e8ebf2';g.font='18px system-ui,sans-serif';g.fillText(m.toFixed(2)+' m',60,y-9)}
- V.forEach((n,i)=>{const x=mx+i*pw;g.strokeStyle='rgba(255,255,255,.18)';g.strokeRect(x+10,top,pw-20,ph);g.strokeStyle='rgba(255,106,61,.6)';g.setLineDash([14,10]);g.beginPath();g.moveTo(x+pw/2,top-10);g.lineTo(x+pw/2,top+ph+10);g.stroke();g.setLineDash([]);g.fillStyle='#e8ebf2';g.font='700 24px system-ui,sans-serif';g.textAlign='center';g.fillText(n,x+pw/2,top+ph+16);g.textAlign='left'});
- const px=mx+pw*V.length+40;g.fillStyle='#e8ebf2';g.font='700 28px system-ui,sans-serif';g.fillText('Materiales y callouts',px,top);E.call.slice(0,12).forEach((c,i)=>{const y=top+54+i*58;g.fillStyle=c.hex||'#666';g.fillRect(px,y,44,44);g.strokeStyle='#e8ebf2';g.lineWidth=1;g.strokeRect(px,y,44,44);g.fillStyle='#e8ebf2';g.font='700 21px system-ui,sans-serif';g.fillText((c.pieza||'Pieza').slice(0,26),px+58,y);g.fillStyle='#8b93a6';g.font='18px system-ui,sans-serif';g.fillText(((c.mat||'')+(c.acab?' · '+c.acab:'')+(c.hex?' · '+c.hex:'')).slice(0,40),px+58,y+24)});
- if(!E.call.length){g.fillStyle='#6f7683';g.font='20px system-ui,sans-serif';g.fillText('Agrega tus materiales en la app',px,top+54)}}
-function vEntrega(){const E=cnEnt(),P=cnS().pid&&S.P[cnS().pid],hechos=CN_ENT_CH.filter((c,i)=>E.chk[i]).length;
- return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Entrega a 3D</h1>
- <p class="intro">La pregunta de la etapa es: ¿un modelador podría construirlo sin preguntarte nada? Aquí tienes la hoja con las guías de un turnaround (proporciones, alturas, escala en metros), los callouts de materiales con su color y una lista para revisar antes de entregar. Dibuja tus vistas sobre la hoja en Procreate o Photoshop.</p>
- ${P?`<div class="prow"><span class="tagp free">Proyecto: ${esc(P.nombre)}</span><button class="btn ghost sm" data-cn="quita-pid">Quitar</button></div>`:''}
- <div class="box"><div class="chips"><span class="lbl">Pieza</span>${Object.entries({personaje:'Personaje',criatura:'Criatura',prop:'Prop',vehiculo:'Vehículo'}).map(([k,n])=>`<button class="ch xs ${E.tipo===k?'on':''}" data-cn="en-tipo" data-v="${k}">${n}</button>`).join('')}</div>
-  <div class="prow" style="flex-wrap:wrap"><input type="text" data-cn-in="en-nombre" value="${esc(E.nombre)}" placeholder="Nombre de la pieza" style="flex:1 1 220px"><label class="muted">Altura real (m) <input type="number" step="0.05" min="0.1" max="30" value="${E.alto}" data-cn-in="en-alto" style="width:90px"></label></div>
-  <canvas id="cn-en" class="cn-cv"></canvas><div class="prow"><button class="btn pri" data-cn="en-png">⬇ Descargar hoja (4K)</button></div></div>
- <div class="box"><span class="lbl">Callouts de materiales</span>${E.call.map((c,i)=>`<div class="cn-call"><input type="text" data-cn-in="en-c-pieza" data-i="${i}" value="${esc(c.pieza)}" placeholder="Pieza"><input type="text" data-cn-in="en-c-mat" data-i="${i}" value="${esc(c.mat)}" placeholder="Material"><input type="text" data-cn-in="en-c-acab" data-i="${i}" value="${esc(c.acab)}" placeholder="Acabado (mate, pulido…)"><input type="color" data-cn-in="en-c-hex" data-i="${i}" value="${c.hex||'#888888'}"><button class="btn xs ghost danger" data-cn="en-c-del" data-i="${i}" aria-label="Quitar">✕</button></div>`).join('')}<div class="prow"><button class="btn" data-cn="en-c-add">+ Agregar material</button></div></div>
- <div class="box"><span class="lbl">Antes de entregar · ${hechos} de ${CN_ENT_CH.length}</span><div class="checks">${CN_ENT_CH.map((c,i)=>`<label class="chk"><input type="checkbox" data-cn-in="en-chk" data-i="${i}" ${E.chk[i]?'checked':''}><span><b>${esc(c)}</b></span></label>`).join('')}</div></div>`}
-/* ============ KIT MODULAR (entornos de juego) ============ */
-const CN_KIT_TIPOS=['Suelo','Muro','Columna','Techo','Escalera','Prop','Decoración','Vegetación'];
-const CN_KIT_PL={templo:{n:'Templo mesoamericano',g:2,p:[['Plataforma','Suelo',4,1,4,3,6],['Escalinata','Escalera',4,2,2,3,3],['Muro de piedra','Muro',4,4,1,4,10],['Columna','Columna',1,5,1,3,6],['Dintel','Techo',4,1,1,2,4],['Techo plano','Techo',4,1,4,2,3],['Brasero','Prop',1,1,1,2,4],['Relieve tallado','Decoración',2,2,.3,4,6]]},
- scifi:{n:'Pasillo sci-fi',g:2,p:[['Panel de suelo','Suelo',2,.2,2,4,20],['Panel de muro','Muro',2,4,.4,5,24],['Puerta','Muro',2,4,.6,2,4],['Techo con ductos','Techo',2,.6,2,3,10],['Pilar','Columna',.6,4,.6,2,4],['Consola','Prop',1,1.2,.6,3,5],['Cables','Decoración',.2,2,.2,4,12]]},
- cripta:{n:'Cripta',g:2,p:[['Losa','Suelo',2,.3,2,3,16],['Muro de ladrillo','Muro',2,3,.5,4,14],['Arco','Techo',2,3,.5,2,6],['Sarcófago','Prop',2,1,1,2,3],['Telaraña','Decoración',1,1,.1,3,8],['Raíces','Vegetación',1,2,.3,3,6]]}};
-const cnKits=()=>cnD().kits=cnD().kits||[];
-function cnKitAct(){const L=cnKits(),id=cnS().kit;return L.find(k=>k.id===id)||L.find(k=>!cnS().pid||k.pid===cnS().pid)||L[0]||null}
-function cnKitChecks(k){const o=[],P=k.piezas,g=k.g||2,mal=P.filter(p=>[p.w,p.d].some(v=>Math.abs(v/g-Math.round(v/g))>.01&&v>=g)||(p.tipo==='Muro'||p.tipo==='Suelo')&&p.w%g!==0);
- if(!P.length)return [{t:'warn',x:'Agrega piezas al kit.'}];
- o.push(mal.length?{t:'warn',x:`Piezas que no encajan en la cuadrícula de ${g} m: ${mal.slice(0,4).map(p=>p.n).join(', ')}. Los módulos deben medir múltiplos de ${g} m para ensamblar sin huecos.`}:{t:'ok',x:`Todo mide múltiplos de la cuadrícula (${g} m): se ensambla sin huecos.`});
- const poca=P.filter(p=>(p.tipo==='Muro'||p.tipo==='Suelo'||p.tipo==='Decoración')&&p.v<3);o.push(poca.length?{t:'warn',x:`Pocas variantes en ${poca.slice(0,3).map(p=>p.n).join(', ')}: si se repite una sola, se nota. Apunta a 3 o más.`}:{t:'ok',x:'Las piezas que más se repiten tienen variantes suficientes.'});
- const u=P.reduce((a,p)=>a+(+p.u||0),0),r=P.length?u/P.length:0;o.push(r>=4?{t:'ok',x:`Cada pieza se reutiliza ≈ ${r.toFixed(1)} veces: un kit eficiente.`}:{t:'warn',x:`Cada pieza se reutiliza solo ≈ ${r.toFixed(1)} veces: casi todo es único. Un kit modular busca 4 o más usos por pieza.`});
- o.push(P.length>=6&&P.length<=24?{t:'ok',x:`${P.length} piezas: un tamaño manejable.`}:{t:'warn',x:P.length<6?'Con menos de 6 piezas no alcanza para armar escenas distintas.':'Más de 24 piezas ya no es un kit: simplifica o divídelo.'});
- const tipos=new Set(P.map(p=>p.tipo));o.push(['Suelo','Muro','Techo'].every(t=>tipos.has(t))?{t:'ok',x:'Tiene suelo, muro y techo: con eso se cierra un espacio.'}:{t:'warn',x:'Faltan suelo, muro o techo para cerrar un espacio.'});return o}
-function cnKitPinta(){const cv=document.getElementById('cn-kit'),k=cnKitAct();if(!cv||!k)return;const g=cv.getContext('2d'),W=1000,pad=20,s=36;let x=pad,y=pad,rowH=0;const pos=[];k.piezas.forEach(p=>{const w=Math.max(18,p.w*s),h=Math.max(14,p.h*s);if(x+w+pad>W){x=pad;y+=rowH+46;rowH=0}pos.push([x,y,w,h,p]);x+=w+pad;rowH=Math.max(rowH,h)});cv.width=W;cv.height=Math.max(260,y+rowH+60);g.fillStyle='#12151b';g.fillRect(0,0,W,cv.height);
- pos.forEach(([x,y,w,h,p])=>{const gy=cv.height;g.fillStyle=({Suelo:'#4a4f5c',Muro:'#5c6475',Columna:'#6b6a72',Techo:'#3d4452',Escalera:'#55606f',Prop:'#7a6a4a',Decoración:'#6a4a5a',Vegetación:'#3f6a4a'})[p.tipo]||'#555';g.fillRect(x,y,w,h);g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1;for(let a=k.g*s;a<w;a+=k.g*s){g.beginPath();g.moveTo(x+a,y);g.lineTo(x+a,y+h);g.stroke()}for(let b=k.g*s;b<h;b+=k.g*s){g.beginPath();g.moveTo(x,y+b);g.lineTo(x+w,y+b);g.stroke()}g.strokeStyle='#e8ebf2';g.lineWidth=2;g.strokeRect(x,y,w,h);g.fillStyle='#e8ebf2';g.font='700 14px system-ui,sans-serif';g.textBaseline='top';g.fillText(p.n.slice(0,22),x,y+h+6);g.fillStyle='#8b93a6';g.font='12px system-ui,sans-serif';g.fillText(`${p.w}×${p.h}×${p.d} m · ${p.v} var. · ×${p.u}`,x,y+h+23)})}
-function vKit(){const k=cnKitAct(),L=cnKits(),P=cnS().pid&&S.P[cnS().pid];
- return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Kit modular</h1>
- <p class="intro">Los entornos de videojuego no se pintan una vez: se arman con piezas que se repiten. Define tu kit (suelo, muros, columnas, techos, props) con sus medidas y variantes y la app revisa si ensambla, si se reutiliza lo suficiente y si se va a notar la repetición. Va en la etapa de blockout.</p>
- ${P?`<div class="prow"><span class="tagp free">Proyecto: ${esc(P.nombre)}</span><button class="btn ghost sm" data-cn="quita-pid">Quitar</button></div>`:''}
- <div class="box"><div class="chips"><span class="lbl">Nuevo</span><button class="ch" data-cn="kit-nuevo" data-v="">En blanco</button>${Object.entries(CN_KIT_PL).map(([id,t])=>`<button class="ch" data-cn="kit-nuevo" data-v="${id}">${t.n}</button>`).join('')}</div>${L.length?`<div class="chips"><span class="lbl">Mis kits</span>${L.map(x=>`<button class="ch ${k&&x.id===k.id?'on':''}" data-cn="kit-abre" data-id="${x.id}">${esc(x.nombre)}</button>`).join('')}</div>`:''}</div>
- ${k?`<div class="box"><canvas id="cn-kit" class="cn-cv"></canvas><div class="prow" style="flex-wrap:wrap"><input type="text" data-cn-in="kit-nombre" value="${esc(k.nombre)}" style="flex:1 1 200px"><label class="muted">Cuadrícula <select data-cn-in="kit-g">${[1,2,4].map(n=>`<option ${k.g===n?'selected':''}>${n}</option>`).join('')}</select> m</label><button class="btn" data-cn="kit-png">⬇ PNG</button><button class="btn ghost danger" data-cn="kit-borra">Borrar kit</button></div></div>
-  <div class="box"><span class="lbl">Revisión del kit</span><div id="cn-kit-ch"><ul class="why-l">${cnKitChecks(k).map(c=>`<li>${c.t==='ok'?'✓':'⚠'} ${esc(c.x)}</li>`).join('')}</ul></div></div>
-  <div class="box"><span class="lbl">Piezas</span><div class="cn-kit-t"><small>Nombre</small><small>Tipo</small><small>Ancho</small><small>Alto</small><small>Fondo</small><small>Variantes</small><small>Usos</small><small></small>${k.piezas.map((p,i)=>`<input type="text" data-cn-in="kp-n" data-i="${i}" value="${esc(p.n)}"><select data-cn-in="kp-tipo" data-i="${i}">${CN_KIT_TIPOS.map(t=>`<option ${p.tipo===t?'selected':''}>${t}</option>`).join('')}</select>${['w','h','d','v','u'].map(c=>`<input type="number" step="0.1" min="0" data-cn-in="kp-${c}" data-i="${i}" value="${p[c]}">`).join('')}<button class="btn xs ghost danger" data-cn="kp-del" data-i="${i}" aria-label="Quitar">✕</button>`).join('')}</div><div class="prow"><button class="btn" data-cn="kp-add">+ Agregar pieza</button></div></div>`:'<div class="box"><p style="margin:0">Elige una plantilla para empezar.</p></div>'}`}
-/* ============ SHOT LIST Y STORYBOARD-LITE (cine) ============ */
-const CN_PL=[['gpg','Gran plano general',.1],['pg','Plano general',.28],['pa','Plano americano',.62],['pm','Plano medio',1.2],['pp','Primer plano',2.2],['det','Detalle',0]];
-const CN_ANG=[['nivel','A nivel'],['contra','Contrapicado'],['picado','Picado'],['cenital','Cenital'],['holandes','Holandés']];
-const CN_MOV=['Fijo','Paneo','Travelling','Dolly in','Dolly out','Grúa','Cámara en mano'];
-const cnShotsL=()=>cnD().shots=cnD().shots||[];
-function cnShotAct(){const L=cnShotsL(),id=cnS().sh;return L.find(s=>s.id===id)||L.find(s=>!cnS().pid||s.pid===cnS().pid)||L[0]||null}
-function cnShotNuevo(desdeCS){const sc=desdeCS?cnCsActual():null,it=sc?sc.beats.map(b=>({pl:['gpg','pg','pm','pp','det'][Math.max(0,Math.min(4,b.int-1))],ang:b.int>=4&&['peligro','tension'].includes(b.emo)?'contra':'nivel',lente:b.int<=2?24:b.int>=5?85:35,mov:b.int>=4?'Dolly in':'Fijo',dur:b.int>=4?3:5,beat:b.t,nota:''})):[{pl:'gpg',ang:'nivel',lente:24,mov:'Fijo',dur:5,beat:'',nota:''},{pl:'pm',ang:'nivel',lente:35,mov:'Fijo',dur:4,beat:'',nota:''}];
- const s={id:uid(),pid:cnS().pid||'',nombre:sc?'Shot list · '+sc.nombre:'Shot list',fmt:'239',items:it};cnShotsL().push(s);cnS().sh=s.id;marcarAj();return s}
-function cnShotChecks(s){const o=[],I=s.items;if(I.length<3)return [{t:'warn',x:'Agrega al menos 3 planos para ver el ritmo.'}];
- o.push(['gpg','pg'].includes(I[0].pl)?{t:'ok',x:'Abre con un plano de establecimiento: el espectador sabe dónde está.'}:{t:'warn',x:'El primer plano no establece el lugar. Empieza con un plano general para ubicar al espectador.'});
- let r=1,mx=1;for(let i=1;i<I.length;i++){r=I[i].pl===I[i-1].pl?r+1:1;mx=Math.max(mx,r)}o.push(mx>=3?{t:'warn',x:`Hay ${mx} planos seguidos del mismo tamaño: el ritmo se vuelve monótono. Alterna general, medio y primer plano.`}:{t:'ok',x:'No se repite el mismo tamaño de plano tres veces seguidas.'});
- o.push(new Set(I.map(x=>x.pl)).size>=3?{t:'ok',x:'Usa al menos 3 tamaños de plano distintos.'}:{t:'warn',x:'Usa solo 1 o 2 tamaños de plano: varía para guiar la atención.'});
- const ang=I.filter(x=>x.ang!=='nivel').length;o.push(ang>0&&ang<=Math.ceil(I.length*.4)?{t:'ok',x:'Los ángulos especiales se reservan para momentos clave.'}:ang?{t:'warn',x:'Demasiados ángulos especiales: pierden fuerza. Resérvalos para el clímax.'}:{t:'warn',x:'Todo está a nivel: un contrapicado o un picado en el momento justo cuenta mucho.'});
- const t=I.reduce((a,x)=>a+(+x.dur||0),0);o.push({t:'ok',x:`Duración total ≈ ${t} s (${Math.floor(t/60)} min ${t%60} s).`});return o}
-function cnShotDib(g,x,y,w,h,s){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#1a1e27';g.fillRect(x,y,w,h);const cx=x+w/2;if(s.ang==='holandes'){g.translate(cx,y+h/2);g.rotate(-.2);g.translate(-cx,-(y+h/2))}
- const hor=s.ang==='contra'?y+h*.82:s.ang==='picado'?y+h*.15:s.ang==='cenital'?y-999:y+h*.55;g.fillStyle='#262b36';g.fillRect(x-w,hor,w*3,h*2);g.strokeStyle='rgba(255,106,61,.7)';g.lineWidth=2;g.beginPath();g.moveTo(x-w,hor);g.lineTo(x+w*2,hor);g.stroke();
- const sc=(CN_PL.find(p=>p[0]===s.pl)||CN_PL[3])[2];g.fillStyle='#e8d9a8';g.strokeStyle='#e8d9a8';
- if(s.pl==='det'){g.beginPath();g.ellipse(cx,y+h/2,w*.3,h*.2,0,0,7);g.fillStyle='#f4efe2';g.fill();g.fillStyle='#4a6a8a';g.beginPath();g.arc(cx,y+h/2,h*.14,0,7);g.fill();g.fillStyle='#0b0c0f';g.beginPath();g.arc(cx,y+h/2,h*.06,0,7);g.fill()}
- else{const th=h*sc,hr=th*.065,hy=sc<1?y+h/2-th/2+hr:y+h*.3,sh=th*.12;g.beginPath();g.arc(cx,hy,hr,0,7);g.fill();g.fillRect(cx-th*.13,hy+hr*1.4,th*.26,th*.3);g.lineWidth=Math.max(2,th*.045);g.beginPath();g.moveTo(cx-th*.06,hy+hr*1.4+th*.3);g.lineTo(cx-th*.07,hy+th*.93);g.moveTo(cx+th*.06,hy+hr*1.4+th*.3);g.lineTo(cx+th*.07,hy+th*.93);g.moveTo(cx-th*.13,hy+hr*1.8);g.lineTo(cx-th*.2,hy+th*.42);g.moveTo(cx+th*.13,hy+hr*1.8);g.lineTo(cx+th*.2,hy+th*.42);g.stroke()}
- g.restore();g.strokeStyle='#3b4254';g.lineWidth=2;g.strokeRect(x,y,w,h)}
-function cnShotPng(s){const f=CN_FMT.find(x=>x[0]===s.fmt)||CN_FMT[0],cols=3,W=2400,m=70,gap=40,cw=Math.floor((W-m*2-gap*(cols-1))/cols),ch=Math.round(cw/f[2]),rows=Math.ceil(s.items.length/cols),H=m+110+rows*(ch+gap+110)+30,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#0f1116';g.fillRect(0,0,W,H);g.fillStyle='#e8ebf2';g.font='700 44px system-ui,sans-serif';g.textBaseline='top';g.fillText(s.nombre+' · '+f[1],m,m*.5);
- s.items.forEach((it,i)=>{const x=m+(i%cols)*(cw+gap),y=m+110+Math.floor(i/cols)*(ch+gap+110);cnShotDib(g,x,y,cw,ch,it);g.fillStyle='#ff6a3d';g.font='700 30px system-ui,sans-serif';g.fillText(String(i+1),x+10,y+8);g.fillStyle='#e8ebf2';g.font='700 26px system-ui,sans-serif';g.fillText(`${(CN_PL.find(p=>p[0]===it.pl)||[0,''])[1]} · ${(CN_ANG.find(a=>a[0]===it.ang)||[0,''])[1]}`,x,y+ch+10);g.fillStyle='#8b93a6';g.font='22px system-ui,sans-serif';g.fillText(`${it.lente} mm · ${it.mov} · ${it.dur} s${it.beat?' · '+it.beat:''}`,x,y+ch+44);if(it.nota)g.fillText(it.nota.slice(0,60),x,y+ch+72)});return c}
-function cnShotPinta(){const s=cnShotAct(),f=s&&(CN_FMT.find(x=>x[0]===s.fmt)||CN_FMT[0]);document.querySelectorAll('.cn-sh-cv').forEach(cv=>{const it=s&&s.items[+cv.dataset.i];if(!it)return;cv.width=360;cv.height=Math.round(360/f[2]);cnShotDib(cv.getContext('2d'),0,0,cv.width,cv.height,it)})}
-function vShots(){const s=cnShotAct(),L=cnShotsL(),P=cnS().pid&&S.P[cnS().pid],cs=cnCsActual();
- return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Shot list</h1>
- <p class="intro">En cine y animación, después del color script viene la shot list: cada plano con su tamaño, ángulo, lente, movimiento y duración. Aquí la armas, ves un storyboard rápido con pictogramas y la app revisa el ritmo. Puedes generarla desde tu color script: los beats más intensos piden planos más cerrados.</p>
- ${P?`<div class="prow"><span class="tagp free">Proyecto: ${esc(P.nombre)}</span><button class="btn ghost sm" data-cn="quita-pid">Quitar</button></div>`:''}
- <div class="box"><div class="chips"><span class="lbl">Nueva</span><button class="ch" data-cn="sh-nuevo" data-v="">En blanco</button>${cs?`<button class="ch" data-cn="sh-nuevo" data-v="cs">Desde el color script «${esc(cs.nombre)}»</button>`:''}</div>${L.length?`<div class="chips"><span class="lbl">Mis shot lists</span>${L.map(x=>`<button class="ch ${s&&x.id===s.id?'on':''}" data-cn="sh-abre" data-id="${x.id}">${esc(x.nombre)}</button>`).join('')}</div>`:''}</div>
- ${s?`<div class="box"><div class="prow" style="flex-wrap:wrap"><input type="text" data-cn-in="sh-nombre" value="${esc(s.nombre)}" style="flex:1 1 200px"><select data-cn-in="sh-fmt">${CN_FMT.slice(0,6).map(f=>`<option value="${f[0]}" ${s.fmt===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select><button class="btn" data-cn="sh-png">⬇ Storyboard PNG</button><button class="btn ghost" data-cn="sh-copia">Copiar lista</button><button class="btn ghost danger" data-cn="sh-borra">Borrar</button></div></div>
-  <div class="box"><span class="lbl">Revisión del ritmo</span><div id="cn-sh-ch"><ul class="why-l">${cnShotChecks(s).map(c=>`<li>${c.t==='ok'?'✓':'⚠'} ${esc(c.x)}</li>`).join('')}</ul></div></div>
-  <div class="cn-sh">${s.items.map((it,i)=>`<div class="cn-sh-c"><canvas class="cn-sh-cv cn-cv" data-i="${i}"></canvas><div class="cn-sh-f"><b>${i+1}</b><select data-cn-in="si-pl" data-i="${i}">${CN_PL.map(p=>`<option value="${p[0]}" ${it.pl===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select><select data-cn-in="si-ang" data-i="${i}">${CN_ANG.map(a=>`<option value="${a[0]}" ${it.ang===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></div>
-   <div class="cn-sh-f"><select data-cn-in="si-lente" data-i="${i}">${[14,24,35,50,85,135].map(n=>`<option ${+it.lente===n?'selected':''}>${n}</option>`).join('')}</select><span class="muted">mm</span><select data-cn-in="si-mov" data-i="${i}">${CN_MOV.map(m=>`<option ${it.mov===m?'selected':''}>${m}</option>`).join('')}</select><input type="number" min="1" max="60" data-cn-in="si-dur" data-i="${i}" value="${it.dur}" style="width:62px"><span class="muted">s</span></div>
-   <input type="text" data-cn-in="si-nota" data-i="${i}" value="${esc(it.nota||'')}" placeholder="${esc(it.beat||'acción del plano')}"><div class="prow"><button class="btn xs ghost" data-cn="si-sube" data-i="${i}" aria-label="Subir">↑</button><button class="btn xs ghost" data-cn="si-baja" data-i="${i}" aria-label="Bajar">↓</button><button class="btn xs ghost danger" data-cn="si-del" data-i="${i}" aria-label="Quitar">✕</button></div></div>`).join('')}</div><div class="prow"><button class="btn" data-cn="si-add">+ Agregar plano</button></div>`:'<div class="box"><p style="margin:0">Crea una shot list en blanco o desde tu color script.</p></div>'}`}
-/* ============ APROBACIÓN DEL DIRECTOR POR ETAPA Y RESUMEN DE RONDAS ============ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function cnAprobHTML(p,E){if(!E.ad)return '';const ap=(p.prod&&p.prod.aprob||{})[E.et]||'',R=p.rondas||[],N=R.flatMap(r=>r.notas),pend=N.filter(n=>n.estado==='Pendiente'),cerr=N.length-pend.length;
  return `<div class="cn-ap"><div class="prow" style="justify-content:space-between;flex-wrap:wrap"><span class="lbl">Resumen de rondas</span>${ap==='ok'?'<span class="tagp free">Aprobada por el director ✓</span>':ap==='cambios'?'<span class="tagp">Con cambios pedidos</span>':'<span class="tagp">Sin aprobar</span>'}</div>
   <p class="muted" style="margin:4px 0">${N.length?`${R.length} ronda${R.length===1?'':'s'}: ${cerr} de ${N.length} notas cerradas · <b>${pend.length} pendiente${pend.length===1?'':'s'}</b>.`:'Aún no hay rondas: compara dos versiones y convierte tus notas en una ronda.'}${pend.slice(0,3).map(n=>`<br>• ${esc(corto(n.t,90))}`).join('')}</p>
@@ -5475,9 +5290,9 @@ function vUso(){const u=cnUso(),corte=new Date(Date.now()-30*864e5).toISOString(
   <div class="box"><span class="lbl">No abriste en 30 días (${sin.length})</span><p class="muted" style="margin:4px 0">${sin.map(v=>esc(nom(v).split(' · ').pop())).join(' · ')||'Todo se usó al menos una vez.'}</p><p style="margin:8px 0 0">${sin.length>8?'Tienes muchas pantallas sin usar: son candidatas a esconderse o moverse a «Más».':'Buen uso general.'}</p></div>`:'<div class="box"><p style="margin:0">Todavía no hay datos. Usa la app unos días y vuelve aquí.</p></div>'}
  <div class="prow"><button class="btn ghost danger" data-cn="uso-borra">Borrar contadores</button></div>`}
 /* ---------- eventos de las herramientas de valores, iteraciones, entrega, kit, shots, aprobaciones y uso ---------- */
-function cnPintaVista2(){setTimeout(()=>{cnVaPinta();cnItPinta();cnKitPinta();cnShotPinta();const c=document.getElementById('cn-en');if(c)cnEntPinta(c)},0)}
+function cnPintaVista2(){setTimeout(()=>{cnVaPinta()},0)}
 const cnProy=()=>S.P[cnS().pid]||S.P[S.cur];
-function cnClick2(a,t){const d=t.dataset,C=cnS(),V=cnVa(),I=cnIt(),i=+d.i;
+function cnClick2(a,t){const d=t.dataset,C=cnS(),V=cnVa(),i=+d.i;
  switch(a){
   case 'va-elige':return cnVaElige(d.id);
   case 'va-n':V.n=+d.v;V.regOv={};V.brush=-1;renderMain();cnPintaVista2();return;
@@ -5497,71 +5312,67 @@ function cnClick2(a,t){const d=t.dataset,C=cnS(),V=cnVa(),I=cnIt(),i=+d.i;
   case 'va-pal':cnVaPal(i);renderMain();return;
   case 'va-png':{const cv=document.getElementById('cn-va-c');if(cv)cnPng(cv,'color-sobre-valores.png');return}
   case 'va-guarda':{const p=cnProy(),cv=document.getElementById('cn-va-c');if(!p||p.libre||!cv){toast('Abre esta herramienta desde un proyecto para guardar ahí');return}cv.toBlob(async b=>{try{const img=await guardarImagen(new File([b],'color-sobre-valores.png',{type:'image/png'}));p.piezas.push({id:uid(),etapa:'Color',grupo:'',nota:`Color sobre valores aprobados (${V.score} % de los valores)`,nombre:'Color sobre valores',creado:Date.now(),...img});marcar();toast('Guardado en el proyecto: etapa Color')}catch{toast('No se pudo guardar')}});return}
-  case 'it-set':{const p=cnProy(),x=p&&(p.piezas||[]).find(z=>z.id===d.id);if(!x)return;cnImgDe(x).then(im=>{if(d.w==='A'){I.A=im;I.idA=x.id}else{I.B=im;I.idB=x.id}renderMain();cnPintaVista2()});return}
-  case 'it-modo':I.modo=d.v;renderMain();cnPintaVista2();return;
-  case 'it-tool':I.tool=d.v;renderMain();cnPintaVista2();return;
-  case 'it-undo':I.ops.pop();cnItPinta();return;
-  case 'it-clear':if(I.ops.length&&confirm('¿Quitar todas las anotaciones?')){I.ops=[];cnItPinta()}return;
-  case 'it-png':{const cv=document.getElementById('cn-it');if(cv)cnPng(cv,'comparacion.png');return}
-  case 'it-ronda':{const p=cnProy(),tx=I.ops.filter(o=>o.k==='txt').map(o=>o.t);if(!p||p.libre){toast('Abre esto desde un proyecto para crear la ronda');return}if(!tx.length){toast('Escribe al menos una nota de texto');return}const r=nuevaRonda(p,'Comparación · '+fecha(Date.now()),tx,I.idA);r.v2=I.idB||'';marcar();renderMain();toast('Ronda creada con '+tx.length+' nota'+(tx.length===1?'':'s'));return}
-  case 'en-tipo':cnEnt().tipo=d.v;marcarAj();renderMain();cnPintaVista2();return;
-  case 'en-png':{const cv=document.createElement('canvas');cnEntPinta(cv,2);cnPng(cv,'entrega-3d-'+cnSlug(cnEnt().nombre||cnEnt().tipo)+'.png');return}
-  case 'en-c-add':cnEnt().call.push({pieza:'',mat:'',acab:'',hex:'#888888'});marcarAj();renderMain();cnPintaVista2();return;
-  case 'en-c-del':cnEnt().call.splice(i,1);marcarAj();renderMain();cnPintaVista2();return;
-  case 'kit-nuevo':{const T=CN_KIT_PL[d.v],k={id:uid(),pid:C.pid||'',nombre:T?T.n:'Kit sin nombre',g:T?T.g:2,piezas:T?T.p.map(([n,tipo,w,h,dd,v,u])=>({n,tipo,w,h,d:dd,v,u})):[]};cnKits().push(k);C.kit=k.id;marcarAj();renderMain();cnPintaVista2();return}
-  case 'kit-abre':C.kit=d.id;renderMain();cnPintaVista2();return;
-  case 'kit-png':{const cv=document.getElementById('cn-kit'),k=cnKitAct();if(cv&&k)cnPng(cv,'kit-'+cnSlug(k.nombre)+'.png');return}
-  case 'kit-borra':{const k=cnKitAct();if(!k||!confirm('¿Borrar este kit?'))return;cnD().kits=cnKits().filter(x=>x!==k);C.kit=null;marcarAj();renderMain();cnPintaVista2();return}
-  case 'kp-add':{const k=cnKitAct();if(!k)return;k.piezas.push({n:'Pieza nueva',tipo:'Muro',w:2,h:3,d:.5,v:3,u:4});marcarAj();renderMain();cnPintaVista2();return}
-  case 'kp-del':{const k=cnKitAct();if(!k)return;k.piezas.splice(i,1);marcarAj();renderMain();cnPintaVista2();return}
-  case 'sh-nuevo':cnShotNuevo(d.v==='cs');renderMain();cnPintaVista2();return;
-  case 'sh-abre':C.sh=d.id;renderMain();cnPintaVista2();return;
-  case 'sh-png':{const s=cnShotAct();if(s)cnPng(cnShotPng(s),'storyboard-'+cnSlug(s.nombre)+'.png');return}
-  case 'sh-copia':{const s=cnShotAct();if(!s)return;const x=[s.nombre,...s.items.map((it,k)=>`${k+1}. ${(CN_PL.find(p=>p[0]===it.pl)||[0,''])[1]} · ${(CN_ANG.find(q=>q[0]===it.ang)||[0,''])[1]} · ${it.lente} mm · ${it.mov} · ${it.dur} s${it.beat?' · '+it.beat:''}${it.nota?' · '+it.nota:''}`)].join('\n');try{navigator.clipboard.writeText(x);toast('Copiada')}catch{toast('No se pudo copiar')}return}
-  case 'sh-borra':{const s=cnShotAct();if(!s||!confirm('¿Borrar esta shot list?'))return;cnD().shots=cnShotsL().filter(x=>x!==s);C.sh=null;marcarAj();renderMain();cnPintaVista2();return}
-  case 'si-add':{const s=cnShotAct();if(!s)return;s.items.push({pl:'pm',ang:'nivel',lente:35,mov:'Fijo',dur:4,beat:'',nota:''});marcarAj();renderMain();cnPintaVista2();return}
-  case 'si-del':{const s=cnShotAct();if(!s)return;s.items.splice(i,1);marcarAj();renderMain();cnPintaVista2();return}
-  case 'si-sube':case 'si-baja':{const s=cnShotAct(),j=a==='si-sube'?i-1:i+1;if(!s||j<0||j>=s.items.length)return;[s.items[i],s.items[j]]=[s.items[j],s.items[i]];marcarAj();renderMain();cnPintaVista2();return}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   case 'ap':{const p=S.P[S.cur];if(!p)return;p.prod=p.prod||{};p.prod.aprob=p.prod.aprob||{};const E=cnEtapa(p);if(d.v)p.prod.aprob[E.et]=d.v;else delete p.prod.aprob[E.et];marcar();renderMain();return}
   case 'uso-borra':if(confirm('¿Borrar los contadores de uso?')){S.ajustes.uso={d:{}};marcarAj();renderMain()}return}}
-function cnInput2(a,t,e){const d=t.dataset,V=cnVa(),I=cnIt(),i=+d.i,E=cnEnt(),k=cnKitAct(),s=cnShotAct(),num=v=>+v||0;
+function cnInput2(a,t,e){const d=t.dataset,V=cnVa(),i=+d.i,num=v=>+v||0;
  switch(a){
   case 'va-con':case 'va-fon':case 'va-foc':V[a.slice(3)]=+t.value;if(V.linea&&V.regV)cnVaRegAuto();cnVaPinta();return;
   case 'va-pal':cnVaPal(+t.value);cnVaPinta();return;
   case 'va-palpj':V.palPj[i]=+t.value;cnVaPinta();return;
-  case 'it-pos':I.pos=+t.value;cnItPinta();return;
-  case 'it-op':I.op=+t.value;cnItPinta();return;
-  case 'it-col':I.col=t.value;return;
-  case 'en-nombre':E.nombre=t.value;marcarAj();{const c=document.getElementById('cn-en');if(c)cnEntPinta(c)}return;
-  case 'en-alto':E.alto=Math.max(.1,num(t.value)||1.8);marcarAj();{const c=document.getElementById('cn-en');if(c)cnEntPinta(c)}return;
-  case 'en-c-pieza':case 'en-c-mat':case 'en-c-acab':case 'en-c-hex':E.call[i][a.slice(5)]=t.value;marcarAj();{const c=document.getElementById('cn-en');if(c)cnEntPinta(c)}return;
-  case 'en-chk':E.chk[i]=t.checked;marcarAj();return;
-  case 'kit-nombre':if(k){k.nombre=t.value;marcarAj()}return;
-  case 'kit-g':if(k){k.g=+t.value;marcarAj();cnKitRefresca()}return;
-  case 'kp-n':case 'kp-tipo':if(k){k.piezas[i][a.slice(3)==='n'?'n':'tipo']=t.value;marcarAj();cnKitRefresca()}return;
-  case 'kp-w':case 'kp-h':case 'kp-d':case 'kp-v':case 'kp-u':if(k){k.piezas[i][a.slice(3)]=num(t.value);marcarAj();cnKitRefresca()}return;
-  case 'sh-nombre':if(s){s.nombre=t.value;marcarAj()}return;
-  case 'sh-fmt':if(s){s.fmt=t.value;marcarAj();cnShotPinta()}return;
-  case 'si-pl':case 'si-ang':case 'si-mov':case 'si-nota':case 'si-lente':case 'si-dur':if(s){const f=a.slice(3);s.items[i][f]=(f==='lente'||f==='dur')?num(t.value):t.value;marcarAj();cnShotPinta();const el=document.getElementById('cn-sh-ch');if(el)el.innerHTML=`<ul class="why-l">${cnShotChecks(s).map(c=>`<li>${c.t==='ok'?'✓':'⚠'} ${esc(c.x)}</li>`).join('')}</ul>`}return}}
-function cnKitRefresca(){const k=cnKitAct();cnKitPinta();const el=document.getElementById('cn-kit-ch');if(k&&el)el.innerHTML=`<ul class="why-l">${cnKitChecks(k).map(c=>`<li>${c.t==='ok'?'✓':'⚠'} ${esc(c.x)}</li>`).join('')}</ul>`}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  }}
+
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-cn]');if(t)cnClick2(t.dataset.cn,t,e)});
 document.addEventListener('input',e=>{const t=e.target;const a=t?.dataset?.cnIn;if(a&&!['va-img','va-pz','it-fa','it-fb','va-tol','va-gap'].includes(a))cnInput2(a,t,e)});
 document.addEventListener('change',async e=>{const t=e.target,a=t?.dataset?.cnIn;if(!a)return;const f=t.files&&t.files[0];
  try{if(a==='va-img'&&f){cnVaCarga(await cnImgDe(f));renderMain();cnPintaVista2()}
   else if(a==='va-pz'&&t.value){const p=cnProy(),x=p&&(p.piezas||[]).find(z=>z.id===t.value);if(x){cnVaCarga(await cnImgDe(x));renderMain();cnPintaVista2()}}
   else if(a==='va-gap'){cnVa().gap=+t.value;if(cnVa().linea){cnVaPrepLinea();renderMain();cnPintaVista2()}}
-  else if(a==='va-tol'){cnVa().tol=+t.value;if(cnVa().lum&&!cnVa().linea){cnVaMascara();cnVaBandas(cnVa().mask);cnVaAnaliza();renderMain();cnPintaVista2()}}
-  else if(a==='it-fa'&&f){cnIt().A=await cnImgDe(f);cnIt().idA='';renderMain();cnPintaVista2()}
-  else if(a==='it-fb'&&f){cnIt().B=await cnImgDe(f);cnIt().idB='';renderMain();cnPintaVista2()}}catch{toast('No pude abrir esa imagen')}});
+  else if(a==='va-tol'){cnVa().tol=+t.value;if(cnVa().lum&&!cnVa().linea){cnVaMascara();cnVaBandas(cnVa().mask);cnVaAnaliza();renderMain();cnPintaVista2()}}}catch{toast('No pude abrir esa imagen')}});
 /* pintar zonas del blockout de valores: tocar una zona le pone el valor del pincel */
 document.addEventListener('pointerdown',e=>{const cv=e.target;if(!cv||cv.id!=='cn-va-p')return;const V=cnVa();if(!V.linea||!V.reg)return;const r0=cv.getBoundingClientRect(),x=Math.max(0,Math.min(V.w-1,Math.floor((e.clientX-r0.left)/r0.width*V.w))),y=Math.max(0,Math.min(V.h-1,Math.floor((e.clientY-r0.top)/r0.height*V.h))),r=V.reg[y*V.w+x];if(!r)return;e.preventDefault();if(V.brush>=0)V.regOv[r]=V.brush;else delete V.regOv[r];cnVaPinta()});
 /* anotar sobre la comparación */
-function cnItPt(e){const cv=document.getElementById('cn-it'),r=cv.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]}
-document.addEventListener('pointerdown',e=>{const cv=e.target;if(!cv||cv.id!=='cn-it')return;const I=cnIt(),p=cnItPt(e);e.preventDefault();cv.setPointerCapture?.(e.pointerId);
- if(I.tool==='txt'){const t=prompt('Nota para esta zona:');if(t&&t.trim()){I.ops.push({k:'txt',p,t:t.trim(),c:I.col});cnItPinta();renderMain();cnPintaVista2()}return}
- I.tmp=I.tool==='lapiz'?{k:'lapiz',pts:[p],c:I.col}:{k:I.tool,a:p,b:p,c:I.col};cnItPinta()});
-document.addEventListener('pointermove',e=>{const I=cnIt();if(!I.tmp||!document.getElementById('cn-it'))return;const p=cnItPt(e);if(I.tmp.k==='lapiz')I.tmp.pts.push(p);else I.tmp.b=p;cnItPinta()});
-document.addEventListener('pointerup',()=>{const I=cnIt();if(!I.tmp)return;const o=I.tmp;I.tmp=null;if(o.k==='lapiz'?o.pts.length>2:Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1])>.01)I.ops.push(o);cnItPinta()});
+
+
+
+
 /* cuenta de uso al cambiar de pantalla */
 const _renderMainInner0=renderMainInner;
 window.renderMainInner=function(){try{cnUsoCuenta()}catch(e){}return _renderMainInner0.apply(this,arguments)};
@@ -5603,7 +5414,7 @@ function vTema(){const T=cnTema(),A=CN_ACENTOS[T.acento]||CN_ACENTOS.fuego;
 </div>`}
 /* papel de las hojas (cuaderno): color y textura para la hoja de thumbnails */
 const CN_PAPEL_C={blanco:['Blanco','#ffffff'],gris:['Gris','#d9dadd'],crema:['Crema','#f3ecd9'],envejecido:['Envejecido','#e6d2ae'],negro:['Negro','#17171a']};
-const CN_PAPEL_T={liso:'Liso',grano:'Grano',rayado:'Rayado',rugoso:'Rugoso'};
+
 const cnPapel=()=>Object.assign({c:'crema',t:'grano'},cnD().papel||{});
 function cnPapelPinta(g,W,H,c,t){g.fillStyle=(CN_PAPEL_C[c]||CN_PAPEL_C.crema)[1];g.fillRect(0,0,W,H);const osc=c==='negro';
  if(t==='grano'||t==='rugoso'){const n=Math.round(W*H/(t==='rugoso'?260:700)),r=t==='rugoso'?2.2:1.1;for(let i=0;i<n;i++){g.fillStyle=(osc?'rgba(255,255,255,':'rgba(60,45,20,')+(Math.random()*(t==='rugoso'?.12:.07)).toFixed(3)+')';g.fillRect(Math.random()*W,Math.random()*H,r,r)}}
@@ -5620,7 +5431,7 @@ function cnLab2Hex(L,a,b,estricto){const l=Math.pow(L+.3963377774*a+.2158037573*
 const cnHex2Lch=x=>{const [L,a,b]=cnHex2Lab(x);return [L,Math.hypot(a,b),(Math.atan2(b,a)*180/Math.PI+360)%360]},cnLch2Hex=(L,C,H,e)=>cnLab2Hex(L,C*Math.cos(H*Math.PI/180),C*Math.sin(H*Math.PI/180),e);
 const CN_CMAX=.32;
 const CN_PAL_LIB=[['Obsidiana y fuego',['#0b0709','#3a1c22','#9b3a28','#ff6a3d','#ffd9a0']],['Jade y oro',['#0b1a17','#14463b','#2f9d7c','#d9b55a','#f6efd0']],['Cenote',['#07131c','#0d3a4f','#1e7f9c','#6fd0ea','#e6fbff']],['Sangre y copal',['#120708','#4a1414','#a8281f','#e9a34a','#f7e6bf']],['Atardecer del altiplano',['#1a1326','#51305f','#b04a6e','#f08a4b','#ffd37a']],['Niebla de selva',['#0a1410','#233a30','#5f7d6b','#a9bfae','#e4ede5']]];
-const cnPa=()=>cnS().pa=cnS().pa||{tab:'rueda',modelo:'hsv',hex:'#ff6a3d',v:.9,arm:'off',pal:[],nombre:'',mA:'#ff6a3d',mB:'#2f9d7c',dA:'#ff6a3d',dB:'#1e7f9c',ext:null};
+const cnPa=()=>cnS().pa=cnS().pa||{tab:'proyecto',modelo:'hsv',hex:'#ff6a3d',v:.9,arm:'off',pal:[],nombre:'',mA:'#ff6a3d',mB:'#2f9d7c',dA:'#ff6a3d',dB:'#1e7f9c',ext:null};
 const cnPalets=()=>cnD().paletas=cnD().paletas||[];
 /* armonías: se calculan en el modelo elegido (HSV u OKLCH) */
 function cnPaArmonia(){const P=cnPa(),k=P.arm;if(k==='off')return [];const turn=P.modelo==='oklch'?(L,C,H,d)=>cnLch2Hex(L,C,H+d):null,[h,s,v]=cnHex2Hsv(P.hex),[L,C,H]=cnHex2Lch(P.hex),rot=d=>P.modelo==='oklch'?(cnLch2Hex(L,C,H+d)||cnLch2Hex(L,C*.7,H+d)||cnLch2Hex(L,C*.4,H+d)):cnHsv2Hex(h+d,s,v);
@@ -5642,9 +5453,9 @@ function cnPaExtrae(im){const k=Math.min(1,110/im.naturalWidth),w=Math.max(1,Mat
  const cnt=C.map(()=>0);pts.forEach(p=>{let b=0,bd=1e9;C.forEach((q,j)=>{const dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(dd<bd){bd=dd;b=j}});cnt[b]++});return C.map((q,j)=>({h:cnH2(...q),p:cnt[j]/Math.max(1,pts.length)})).sort((a,b)=>cnHexY(a.h)-cnHexY(b.h))}
 function cnPaPinta(){cnPaRueda()}
 function vPaleta(){const P=cnPa(),[h,s,v]=cnHex2Hsv(P.hex),[L,C,H]=cnHex2Lch(P.hex),ok=P.modelo==='oklch',c=cnHx(P.hex),arm=cnPaArmonia(),Y=Math.round(cnHexY(P.hex)*100),lib=CN_PAL_LIB.concat(cnPalets().map(p=>[p.nombre,p.cols,p.id]));
- const tabs=[['rueda','Círculo cromático'],['lib','Biblioteca de paletas'],['mezcla','Cuadrícula de mezcla'],['dos','Cuadrícula de dos colores'],['img','Extraer de la imagen']];
+ const tabs=[['proyecto','De tu proyecto'],['rueda','Círculo cromático'],['lib','Biblioteca de paletas'],['mezcla','Cuadrícula de mezcla'],['dos','Cuadrícula de dos colores'],['img','Extraer de la imagen'],['grises','Grises y valores de una pieza']];
  let cuerpo='';
- if(P.tab==='rueda')cuerpo=`<div class="cn-pa-g"><div><div class="chips"><button class="ch xs ${!ok?'on':''}" data-cn="pa-modelo" data-v="hsv">HSV</button><button class="ch xs ${ok?'on':''}" data-cn="pa-modelo" data-v="oklch">OKLCH</button>${[['off','Desactivado'],['comp','Complementaria'],['mono','Monocromática'],['analoga','Análoga'],['triada','Tríada'],['tetrada','Tetrada']].map(([k,n])=>`<button class="ch xs ${P.arm===k?'on':''}" data-cn="pa-arm" data-v="${k}">${n}</button>`).join('')}${window.EyeDropper?'<button class="ch xs" data-cn="pa-gotero" title="Tomar un color de la pantalla">Gotero</button>':''}</div>
+ if(P.tab==='proyecto')cuerpo=palProyectoHTML();else if(P.tab==='grises')cuerpo=palGrisesHTML();else if(P.tab==='rueda')cuerpo=`<div class="cn-pa-g"><div><div class="chips"><button class="ch xs ${!ok?'on':''}" data-cn="pa-modelo" data-v="hsv">HSV</button><button class="ch xs ${ok?'on':''}" data-cn="pa-modelo" data-v="oklch">OKLCH</button>${[['off','Desactivado'],['comp','Complementaria'],['mono','Monocromática'],['analoga','Análoga'],['triada','Tríada'],['tetrada','Tetrada']].map(([k,n])=>`<button class="ch xs ${P.arm===k?'on':''}" data-cn="pa-arm" data-v="${k}">${n}</button>`).join('')}${window.EyeDropper?'<button class="ch xs" data-cn="pa-gotero" title="Tomar un color de la pantalla">Gotero</button>':''}</div>
    <canvas id="cn-pa-w" width="420" height="420" class="cn-pa-w"></canvas>
    <div class="field"><label>${ok?'Luminosidad (L)':'Valor (V)'}: ${Math.round(P.v*100)} %</label><input type="range" min="0.05" max="1" step="0.01" value="${P.v}" data-cn-in="pa-v"></div></div>
   <div><div class="prow"><span class="cn-pa-big" style="background:${P.hex}"></span><label class="muted">Hex <input type="text" data-cn-in="pa-hex" value="${P.hex.toUpperCase()}" style="width:110px"></label><button class="btn xs" data-cn="pa-copia">Copiar</button></div>
@@ -5659,9 +5470,63 @@ function vPaleta(){const P=cnPa(),[h,s,v]=cnHex2Hsv(P.hex),[L,C,H]=cnHex2Lch(P.h
   <div class="cn-pa-dos">${A.map(a=>`<div class="cn-pa-row">${B.map(b=>{const dv=Math.abs(cnHexY(a)-cnHexY(b)),bien=dv>=.25;return `<button class="cn-pa-par" style="background:linear-gradient(90deg,${a} 50%,${b} 50%)" data-cn="pa-par" data-a="${a}" data-b="${b}" title="A ${a.toUpperCase()} (${Math.round(cnHexY(a)*100)} %) · B ${b.toUpperCase()} (${Math.round(cnHexY(b)*100)} %) · diferencia ${Math.round(dv*100)} %"><span class="${bien?'ok':'mal'}">${bien?'✓':'⚠'}</span></button>`}).join('')}</div>`).join('')}</div>`}
  else cuerpo=`<div class="prow"><label class="btn pri" style="cursor:pointer">Elegir imagen<input type="file" accept="image/*" data-cn-in="pa-img" hidden></label><span class="muted">Saco los 6 colores dominantes y su valor en grises.</span></div>
   ${P.ext?`<div class="cn-pa-ext">${P.ext.map(x=>`<div class="cn-pa-e"><span style="background:${x.h}"></span><b>${x.h.toUpperCase()}</b><small>${Math.round(x.p*100)} % · valor ${Math.round(cnHexY(x.h)*100)} %</small><button class="btn xs" data-cn="pa-add-h" data-h="${x.h}">+ paleta</button></div>`).join('')}</div><div class="prow"><button class="btn" data-cn="pa-ext-todo">Agregar los 6 a mi paleta</button></div>`:''}`;
- return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Paleta de colores</h1>
- <p class="intro">Elige colores con intención: círculo en HSV u OKLCH, armonías, mezclas, pares de colores que sí se separan por valor y extracción de tus imágenes. Cada color te dice su valor en grises, y tus paletas guardadas se pueden usar directo en la herramienta de escala de grises → color.</p>
+ return `<h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Paleta y valores</h1>
+ <p class="intro">Tu paleta del proyecto bajo su luz, el valor de cada color y qué valores domina; y para crear: elige colores con intención: círculo en HSV u OKLCH, armonías, mezclas, pares de colores que sí se separan por valor y extracción de tus imágenes. Cada color te dice su valor en grises, y tus paletas guardadas se pueden usar directo en la herramienta de escala de grises → color.</p>
  <div class="chips">${tabs.map(([k,n])=>`<button class="ch ${P.tab===k?'on':''}" data-cn="pa-tab" data-v="${k}">${n}</button>`).join('')}</div><div class="box">${cuerpo}</div>`}
+/* ============ Paleta y valores: lo que hace el plugin de Photoshop «Paleta de Proyecto», dentro de la app ============
+   La paleta y la luz de TU proyecto (Mood), cada color en su esfera y su rampa bajo esa luz, su valor en grises, qué valores domina la paleta, y .ase de entrada y salida. */
+const palValido=h=>/^#[0-9a-f]{6}$/i.test(String(h||''));
+function palPid(p){return Object.keys(S.P).find(k=>S.P[k]===p)}
+function palColores(p){const pal=(p&&p.mood&&p.mood.paleta)||[],roles=(p&&p.mood&&p.mood.paletaRoles)||[];return pal.map((h,i)=>({hex:String(h).toLowerCase(),rol:roles[i]||'',i})).filter(c=>palValido(c.hex))}
+/* qué valores domina la paleta (3 grupos por valor en grises) y qué le falta */
+function palValores(cols){const nom=c=>c.rol||c.hex.toUpperCase(),ys=cols.map(c=>cnHexY(c.hex)),n=cols.length,B=[0,0,0],o=[];if(n<2)return o;
+  ys.forEach(y=>B[y<.34?0:y<.67?1:2]++);o.push(`${B[0]} oscuros · ${B[1]} medios · ${B[2]} claros`);
+  const rango=Math.max(...ys)-Math.min(...ys);if(rango<.35)o.push(`Los valores ocupan un rango corto (${Math.round(rango*100)} %): en grises se leerá plana.`);
+  if(!B[0])o.push('No hay ningún valor oscuro: el contraste máximo será bajo.');if(!B[2])o.push('No hay ningún valor claro: no tendrás dónde poner el foco.');
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.abs(ys[i]-ys[j])<.06)o.push(`«${nom(cols[i])}» y «${nom(cols[j])}» tienen casi el mismo valor (${Math.round(ys[i]*100)} %): se confunden en grises.`);
+  return o}
+function palProyectoHTML(){const ps=Object.entries(S.P).filter(([id,q])=>id!==HERR_ID&&!q.libre&&palColores(q).length),P=cnPa();if(ps.length&&!palColores(cnProy()).length)cnS().pid=ps[0][0];const p=cnProy(),cols=palColores(p);
+  if(!ps.length)return `<div class="empty"><p>Ningún proyecto tiene paleta todavía. Defínela en la pestaña <b>Mood</b> de tu proyecto, o crea una con el círculo cromático y úsala aquí.</p><div class="prow"><button class="btn" data-cn="pa-tab" data-v="rueda">Ir al círculo cromático</button></div></div>`;
+  if(!cols.length)return `<div class="prow"><label class="muted" for="pal-pid">Proyecto</label><select id="pal-pid" data-pal="pid">${ps.map(([id,q])=>`<option value="${esc(id)}">${esc(q.nombre)}</option>`).join('')}</select></div><p class="muted">Elige un proyecto con paleta.</p>`;
+  const E=escDe(p),val=palValores(cols),pid=palPid(p);
+  return `<div class="pal-top"><label class="muted" for="pal-pid">Proyecto</label><select id="pal-pid" data-pal="pid">${ps.map(([id,q])=>`<option value="${esc(id)}"${id===pid?' selected':''}>${esc(q.nombre)}</option>`).join('')}</select>
+    <span class="lbl">Luz de la escena</span><span class="chips">${Object.entries(ESC_PRE).map(([k,v])=>`<button class="ch xs ${(E.k||'neutro')===k?'on':''}" data-pal="escena" data-k="${k}" aria-pressed="${(E.k||'neutro')===k}">${esc(v.n)}</button>`).join('')}</span></div>
+    <p class="hint" style="margin:0">Cada color se ve en su esfera y en su rampa (especular, luz, luz media, taller, núcleo de sombra, rebote y sombra proyectada) bajo la luz de ESTE proyecto. Cambiar la luz aquí la cambia en el proyecto. Para ajustarla a fondo, usa Mood.</p>
+    <div class="pal-grid">${cols.map(c=>`<article class="pal-c"><canvas class="esc-bola" width="104" height="104" data-esck="${esc(E.k||'neutro')}" data-hex="${esc(c.hex)}" aria-label="${esc((c.rol||'Color')+' '+c.hex)}"></canvas>
+      <b>${esc(c.rol||'Color '+(c.i+1))}</b><span class="pal-h">${c.hex.toUpperCase()} · valor ${Math.round(cnHexY(c.hex)*100)} %</span>
+      <span class="pal-r">${escRampa(c.hex,E).map(r=>`<i style="background:${r.hex}" title="${esc(r.n+' · '+r.hex)}"></i>`).join('')}</span>
+      <button class="btn xs" data-pal="copia" data-h="${c.hex}">Copiar ${c.hex.toUpperCase()}</button></article>`).join('')}</div>
+    ${val.length?`<div class="box pal-val"><h3>Qué valores domina tu paleta</h3><ul class="why-l">${val.map((x,i)=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Valor = luminosidad del color en grises. Compruébalo sobre una pieza en la pestaña «Grises y valores de una pieza».</p></div>`:''}
+    <div class="prow" style="flex-wrap:wrap"><button class="btn" data-pal="ase">Exportar .ase (Photoshop)</button><label class="btn" style="cursor:pointer">Importar .ase o lista de colores<input type="file" accept=".ase,.txt,.csv,text/plain" data-pal-in="ase" hidden></label>
+      <button class="btn" data-pal="editar">Editar en el círculo</button><button class="btn" data-pal="usar" ${P.pal.length>=2?'':'disabled title="Arma primero «Tu paleta» en el círculo o impórtala"'}>Usar «Tu paleta» (${P.pal.length}) como paleta de este proyecto</button></div>
+    <p class="hint">Importar agrega los colores a «Tu paleta» (círculo cromático); nada cambia en el proyecto hasta que uses el último botón, y se puede deshacer.</p>`}
+function palGrisesHTML(){return vValores().replace(/<h1[^>]*>[^<]*<\/h1>/,'')}
+/* lector de .ase (RGB, Gray, CMYK y LAB), igual al del plugin de Photoshop */
+function palLeeAse(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);if(String.fromCharCode(...u8.slice(0,4))!=='ASEF')throw new Error('No es un archivo .ase');
+  let p=12,out=[];const cad=(o,n)=>{let s='';for(let i=0;i<n-1;i++)s+=String.fromCharCode(dv.getUint16(o+i*2));return s},h2=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'),aHex=(r,g,b)=>'#'+h2(r*255)+h2(g*255)+h2(b*255);
+  while(p+6<=buf.byteLength){const tipo=dv.getUint16(p),len=dv.getUint32(p+2),c=p+6;
+    if(tipo===1){const nl=dv.getUint16(c),nom=cad(c+2,nl),m=String.fromCharCode(...u8.slice(c+2+nl*2,c+6+nl*2)),f=c+6+nl*2,F=i=>dv.getFloat32(f+i*4);let hex=null;
+      if(m==='RGB ')hex=aHex(F(0),F(1),F(2));else if(m==='Gray')hex=aHex(F(0),F(0),F(0));else if(m==='CMYK')hex=aHex((1-F(0))*(1-F(3)),(1-F(1))*(1-F(3)),(1-F(2))*(1-F(3)));
+      else if(m==='LAB '){const L=F(0)*100,a=F(1),b=F(2),fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200,inv=t=>t*t*t>.008856?t*t*t:(t-16/116)/7.787,X=.95047*inv(fx),Y=inv(fy),Z=1.08883*inv(fz),lin=[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.204*Y+1.057*Z],g=v=>v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055;hex=aHex(...lin.map(v=>Math.min(1,Math.max(0,g(v)))))}
+      if(hex)out.push({nom,hex})}
+    p+=6+len}
+  return out}
+function palAccion(a,t){const P=cnPa(),p=cnProy(),pid=p&&palPid(p),cols=palColores(p);
+  if(a==='pid'){cnS().pid=t.value;cnPaRefresca();return}
+  if(a==='escena'){if(!p)return;const e=escMut(p),pre={...ESC_PRE[t.dataset.k]};delete pre.n;Object.assign(e,{k:t.dataset.k},pre,{int:e.int||1});marcarPid(pid);cnPaRefresca();return}
+  if(a==='copia'){copiarTexto(t.dataset.h,'Copiado '+t.dataset.h.toUpperCase());return}
+  if(a==='ase'){if(!p||!cols.length)return;bajarBlob(slug(p.nombre,50)+'-paleta.ase',escASE([{n:p.nombre||'Proyecto',cols:cols.map(c=>({n:c.rol||c.hex.toUpperCase(),hex:c.hex}))}]));toast('Paleta exportada (.ase)');return}
+  if(a==='editar'){P.pal=cols.map(c=>c.hex);P.nombre=p.nombre||'';P.tab='rueda';if(P.pal[0]){P.hex=P.pal[0];const l=cnHex2Lch(P.hex),v=cnHex2Hsv(P.hex);P.v=P.modelo==='oklch'?l[0]:v[2]}cnPaRefresca();return}
+  if(a==='usar'){if(!p||P.pal.length<2)return;const antes={pal:clone(p.mood.paleta||[]),roles:clone(p.mood.paletaRoles||[])};p.mood.paleta=P.pal.slice(0,12);p.mood.paletaRoles=[];marcarPid(pid);cnPaRefresca();
+    toastDeshacer('Paleta de «'+p.nombre+'» reemplazada ('+P.pal.length+' colores)',()=>{p.mood.paleta=antes.pal;p.mood.paletaRoles=antes.roles;marcarPid(pid);cnPaRefresca()})}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pal]');if(t&&t.tagName!=='SELECT')palAccion(t.dataset.pal,t)});
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.pal==='pid'){palAccion('pid',t);return}
+  if(t.dataset.palIn==='ase'&&t.files&&t.files[0]){const f=t.files[0],P=cnPa();t.value='';let L=[];
+    try{if(/\.ase$/i.test(f.name))L=palLeeAse(await f.arrayBuffer());else L=(await f.text()).match(/#?[0-9a-f]{6}\b/gi)?.map(h=>({hex:(h[0]==='#'?h:'#'+h).toLowerCase()}))||[]}catch(err){toast('No pude leer ese archivo: '+(err.message||'formato no válido'));return}
+    let n=0;for(const c of L){if(palValido(c.hex)&&!P.pal.includes(c.hex)&&P.pal.length<24){P.pal.push(c.hex);n++}}
+    toast(n?n+' color'+(n===1?'':'es')+' agregado'+(n===1?'':'s')+' a «Tu paleta»':'No encontré colores nuevos en ese archivo');cnPaRefresca()}});
+function palPost(){cnPintaVista2();escDibuja()}
 function cnPaClick(a,t){const P=cnPa(),d=t.dataset;switch(a){
  case 'pa-tab':P.tab=d.v;cnPaRefresca();return;
  case 'pa-modelo':{P.modelo=d.v;const l=cnHex2Lch(P.hex),v=cnHex2Hsv(P.hex);P.v=d.v==='oklch'?l[0]:v[2];cnPaRefresca();return}
@@ -5739,8 +5604,8 @@ const HUBS=[
  ['dibujar','Dibujar hoy','target',[['brief','Brief de producción'],['ahora','Dibujo de 20 min'],['generador','Ruleta de ideas'],['desatorar','Desatorarme'],['nombres','Nombres y títulos']]],
  ['mejorar','Mejorar mi técnica','flame',[['diario','Programa de mejora'],['estudios','Estudios sencillos'],['maestros','Estudio de maestros'],['ruta','Cursos y ruta']]],
  ['avance','Mi avance','chart',[['progreso','Progreso medido'],['nivel','Mi nivel']]],
- ['cine','Cine y juegos','frame',[['valores','Escala de grises y color'],['colorscript','Color script'],['encuadre','Encuadres y lectura'],['blockout','Blockout cenital'],['kit','Kit modular'],['shots','Shot list'],['iter','Comparar y anotar'],['entrega','Entrega a 3D'],['paleta','Paleta de colores']]],
- ['forma','Forma y perspectiva','map',[['siluetas','Siluetas'],['@ir-persp','Cuadrículas de perspectiva'],['@ir-taller','Análisis de diseño'],['@fnd-3d','Poses 3D'],['@herr','Luz, referencias y más']]],
+ ['cine','Color y luz','frame',[['paleta','Paleta y valores'],['@herr:luzcolor','Luz y color'],['@herr:relite','Iluminar ilustración']]],
+ ['forma','Forma, perspectiva y 3D','map',[['siluetas','Siluetas'],['@ir-persp','Cuadrículas de perspectiva'],['@herr:comp','Perspectiva y composición'],['@fnd-3d','Poses 3D'],['@herr:herr3d','Referencia 3D'],['@ir-taller','Análisis de diseño']]],
  ['portafolio','Portafolio','eye',[['portafolio','Piezas con visto bueno'],['pdfport','Portafolio en PDF'],['pagina','Páginas y plantillas'],['galeria','Mis ilustraciones']]],
  ['biblioteca','Biblioteca','book',[['biblioteca','Referencias'],['artistas','Artistas a seguir'],['estilo','Mi estilo']]],
  ['clientes','Clientes y dinero','coin',[['cotizador','Cotizador'],['trabajos','Trabajos'],['cobros','Cobros'],['contratos','Contratos']]],
@@ -5750,7 +5615,7 @@ const HUBS=[
 const hubDe=v=>HUBS.find(h=>h[3].some(x=>x[0]===v));
 /* el menú lateral por temas: lo de cada día, lo de dibujar y mejorar, y lo del trabajo */
 const HUB_GRUPOS=[['Estudio',['inicio']],['Laboratorio',['dibujar','forma','cine']],['Archivo visual',['biblioteca']],['Academia',['mejorar','avance']],['Carrera',['portafolio','empleo','clientes','vender']],['Sistema',['mas']]];
-function hubBarra(){const h=hubDe(S.vista);if(!h||h[3].length<2)return '';return `<nav class="hub-bar" aria-label="${esc(h[1])}"><span class="hub-t">${esc(h[1])}</span>${h[3].map(([v,n])=>v[0]==='@'?`<button class="ch xs" data-act="${v.slice(1)}">${esc(n)}</button>`:`<button class="ch xs ${S.vista===v?'on':''}" data-act="vista" data-v="${v}" aria-pressed="${S.vista===v}">${esc(n)}</button>`).join('')}</nav>`}
+function hubBarra(){const h=hubDe(S.vista);if(!h||h[3].length<2)return '';return `<nav class="hub-bar" aria-label="${esc(h[1])}"><span class="hub-t">${esc(h[1])}</span>${h[3].map(([v,n])=>v[0]==='@'?`<button class="ch xs" data-act="${v.slice(1).split(':')[0]}"${v.includes(':')?` data-t="${v.split(':')[1]}"`:''}>${esc(n)}</button>`:`<button class="ch xs ${S.vista===v?'on':''}" data-act="vista" data-v="${v}" aria-pressed="${S.vista===v}">${esc(n)}</button>`).join('')}</nav>`}
 function hubInserta(){if(S.vista==='proyecto')return;const m=$('#main'),old=m&&m.querySelector('.hub-bar');if(old)old.remove();const h=hubBarra();if(m&&h)m.insertAdjacentHTML('afterbegin',h);
   const hb=hubDe(S.vista);if(m&&hb){const tab=hb[3].find(x=>x[0]===S.vista),t1=m.querySelector('h1');if(tab&&t1&&!t1.children.length&&t1.textContent.trim()!==tab[1])t1.textContent=tab[1]}}
 /* respaldo */
@@ -11157,7 +11022,7 @@ function moodPaletaHTML(p){return `<div class="box"><h3>Tu paleta</h3>${moodPale
 /* ============ Herramientas: luz y color, referencias, moodboard, tablero y 3D SIN proyecto ============
    Es un espacio libre (un proyecto oculto con libre:true): reutiliza todo lo que ya funciona, pero no aparece en la lista de proyectos. */
 /* ---------- buscador de pantallas (Ctrl/Cmd+K) ---------- */
-function irItems(){const L=[],vis=new Set();document.querySelectorAll('[data-act="vista"][data-v]').forEach(b=>{const v=b.dataset.v,n=b.textContent.replace(/\s+/g,' ').trim();if(!n||n.length>40||vis.has(v))return;vis.add(v);L.push({n,k:'Pantalla',f:()=>{S.vista=v;S.cur=S.cur;render()}})});
+function irItems(){const L=[],vis=new Set();document.querySelectorAll('[data-act="vista"][data-v]').forEach(b=>{const v=b.dataset.v,n=b.textContent.replace(/\s+/g,' ').trim();if(!n||n.length>40||vis.has(v))return;vis.add(v);L.push({n,k:'Pantalla',f:()=>{S.vista=v;render()}})});
   HUBS.forEach(h=>h[3].forEach(([v,n])=>{if(v[0]==='@'||vis.has(v))return;vis.add(v);L.push({n,k:'Pantalla',f:()=>{S.vista=v;render()}})}));
   HERR_TABS.forEach(([k,n])=>L.push({n,k:'Herramienta',f:()=>herrAbre(k)}));
   [['Maniquí 3D (poses)',()=>v3dAbrir('maniqui','poses')],['Cotizador freelance',()=>{S.vista='cotizador';render()}],['Idea y a dibujar',()=>{S.vista='ahora';render()}]].forEach(([n,f])=>L.push({n,k:'Atajo',f}));
@@ -12027,12 +11892,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-fm
   else if(a==='sil-png'){const pl=fmPlanDe(P);if(pl)await fmSilPng(P,pl);return}
   else if(a==='retos'){const pl=fmPlanDe(P);if(pl)P.retos=fmRetos(pl);rer=false}
   else if(a==='timer'){if(S.fmTi)clearInterval(S.fmTi);S.fmTimer={id:k,fin:Date.now()+180000};S.fmTi=setInterval(fmTick,500);fmTick();rer=false}
-  else if(a==='vista'){if(S.fh)S.fh.vista=k;fmHojaRefresca();return}
-  else if(a==='elige'){const r=S.fh?.crops.find(x=>x.id===k);if(r)r.sel=!r.sel;rer=false;document.getElementById('fh-box').innerHTML=fmHojaHTML();fmInit();return}
-  else if(a==='quita-crop'){if(S.fh)S.fh.crops=S.fh.crops.filter(x=>x.id!==k);document.getElementById('fh-box').innerHTML=fmHojaHTML();fmInit();return}
-  else if(a==='crops-limpia'){if(S.fh)S.fh.crops=[];document.getElementById('fh-box').innerHTML=fmHojaHTML();fmInit();return}
-  else if(a==='grid'){const H=S.fh;if(!H)return;const c=Math.max(1,Math.min(8,+document.getElementById('fh-c')?.value||3)),f=Math.max(1,Math.min(8,+document.getElementById('fh-f')?.value||4));H.cols=c;H.filas=f;H.crops=[];const pad=.012;for(let y=0;y<f;y++)for(let x=0;x<c;x++)H.crops.push({id:uid(),x:x/c+pad,y:y/f+pad,w:1/c-2*pad,h:1/f-2*pad,ok:{}});for(const r of H.crops)await fmMide(r);document.getElementById('fh-box').innerHTML=fmHojaHTML();fmInit();return}
-  else if(a==='guarda-sel'){if(!qy){toast('Elige o crea un proyecto arriba para guardarlas');return}const sel=(S.fh?.crops||[]).filter(r=>r.sel);let n=0;try{qy.grupos=qy.grupos||[];if(!qy.grupos.includes('Exploración'))qy.grupos.push('Exploración');for(const r of sel){const c=fmRecorte(r,1000),f=new File([await aBlob(c)],'thumbnail.png',{type:'image/png'}),img=await guardarImagen(f);qy.piezas.push({id:uid(),etapa:'Thumbnail',grupo:'Exploración',nota:'Thumbnail elegido'+(P.adj?.length?' · '+P.adj.join(', '):''),nombre:'thumbnail',creado:Date.now(),...img});n++}marcarPid(pid);toast(n+' thumbnail'+(n>1?'s':'')+' guardado'+(n>1?'s':'')+' en «'+qy.nombre+'»');S.fh.crops.forEach(r=>r.sel=false)}catch(er){toast('No se pudo guardar la imagen')}}
   else if(a==='comp-png'){const cv=document.getElementById('fm-comp');if(cv)await bajarBlob('estudio-de-estilo.png',await aBlob(cv));rer=false}
   else if(a==='modo'){S.fmModo=k}
   else if(a==='est-add'){const n=($('#fm-est')?.value||'').trim();if(!n)return;(p.estilos=p.estilos||[]).push({id:uid(),nombre:n})}
@@ -12045,22 +11904,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-fm
   if(['tipo','adj','mundo','retos','est-add','est-del','guarda-sel'].includes(a))marcar();if(['tipo','adj','mundo','retos'].includes(a)){const e=document.getElementById('fm-s1');if(e){e.innerHTML=fmS1(P);fmEsqPinta()}}if(rer)render()});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.fmi;if(!k||S.vista!=='proyecto'||S.tab!=='forma')return;const p=herrP();
   if(k==='op'){S.fmOp=+t.value/100;const b=$('#fmv-op');if(b)b.textContent=Math.round(+t.value)+' %';fmCompDibuja()}
-  else if(k==='sens'&&S.fh?.orig){S.fh.sens=+t.value/100;const b=$('#fmv-sens');if(b)b.textContent=Math.round(+t.value)+' %';clearTimeout(S.fhT);S.fhT=setTimeout(async()=>{S.fh.c=fmLimpia(S.fh.orig,S.fh.sens);for(const r of S.fh.crops)await fmMide(r);fmHojaRefresca()},180)}
   else if(k.startsWith('est:')){const [,id,c]=k.split(':'),x=(p.estilos||[]).find(v=>v.id===id);if(x){x[c]=t.value;marcar()}}
   else if(t.id==='fm-con'){}});
 document.addEventListener('change',async e=>{const t=e.target;if(S.vista!=='proyecto'||S.tab!=='forma')return;const k=t.dataset?.fmi,p=herrP(),P=fmPlan(p),A=S.ajustes=S.ajustes||{};
   if(k&&k.startsWith('lec:')){const l=fmLecc().find(x=>x.id===k.slice(4));if(l){l.hecha=t.checked;marcarAj()}}
   else if(k&&k.startsWith('chk:')){A.chkAses=A.chkAses||{};A.chkAses[k.slice(4)]=t.checked;marcarAj()}
   else if(k&&k.startsWith('reto:')){const r=(P.retos||[]).find(x=>x.id===k.slice(5)),pid=fmPid(),qy=S.P[pid];if(r){r.hecho=t.checked;if(qy){qy.expl=qy.expl||[];if(r.hecho&&!r.eid){r.eid=uid();qy.expl.push({id:r.eid,ts:Date.now(),nota:'Reto '+r.n+': '+r.t})}else if(!r.hecho&&r.eid){qy.expl=qy.expl.filter(x=>x.id!==r.eid);r.eid=null}marcarPid(pid)}marcar();render()}}
-  else if(k&&k.startsWith('ok:')){const [,id,c]=k.split(':'),r=S.fh?.crops.find(x=>x.id===id);if(r){r.ok=r.ok||{};r.ok[c]=t.checked;fmHojaRefresca()}}
   else if(t.id==='fm-con'){P.concepto=t.value.trim();marcar();fmPlanRefresca()}
-  else if(t.id==='fh-file'&&t.files?.[0]){const bm=await fmCarga(t.files[0]);t.value='';if(bm){S.fh={orig:bm,sens:.5,crops:[],vista:'tira'};S.fh.c=fmLimpia(bm,.5);document.getElementById('fh-box').innerHTML=fmHojaHTML();fmInit()}}
   else if(t.id==='fm-a'&&t.files?.[0]){S.fmA=await fmCarga(t.files[0]);t.value='';fmCompDibuja()}
   else if(t.id==='fm-b'&&t.files?.[0]){S.fmB=await fmCarga(t.files[0]);t.value='';fmCompDibuja()}
   else if(t.id==='fm-proy'){S.fmProy=t.value;render()}
   else if(t.id==='fm-meta'){const qy=S.P[fmPid()];if(qy){qy.explMeta=Math.max(3,Math.min(60,+t.value||12));marcarPid(fmPid());render()}}});
 function herrHTML(p){S.tab=HERR_TABS.some(t=>t[0]===S.tab)?S.tab:'luzcolor';
-  return `${conflictoHTML(S.cur)}<div class="phead"><div style="flex:1 1 380px;min-width:0"><h1 class="ptitle" style="font-size:clamp(28px,4.5vw,46px);margin:0">Herramientas</h1><p class="muted" style="margin:4px 0 0">Luz y color, referencias, moodboard, tablero y 3D, sin necesidad de un proyecto. Lo que hagas aquí se guarda aparte, y también aparece en tu Biblioteca.</p></div></div><div class="prow" style="flex-wrap:wrap;margin:8px 0"><span class="lbl">Cine y juegos</span><button class="btn sm" data-cn="ir" data-v="brief" data-pid="">Brief completo</button><button class="btn sm" data-cn="ir" data-v="colorscript" data-pid="">Color script</button><button class="btn sm" data-cn="ir" data-v="encuadre" data-pid="">Encuadres y lectura</button><button class="btn sm" data-cn="ir" data-v="blockout" data-pid="">Blockout cenital</button></div>
+  return `${conflictoHTML(S.cur)}<div class="phead"><div style="flex:1 1 380px;min-width:0"><h1 class="ptitle" style="font-size:clamp(28px,4.5vw,46px);margin:0">Herramientas</h1><p class="muted" style="margin:4px 0 0">Luz y color, referencias, moodboard, tablero y 3D, sin necesidad de un proyecto. Lo que hagas aquí se guarda aparte, y también aparece en tu Biblioteca.</p></div></div><div class="prow" style="flex-wrap:wrap;margin:8px 0"><span class="lbl">Color y luz</span><button class="btn sm" data-cn="ir" data-v="brief" data-pid="">Brief completo</button><button class="btn sm" data-cn="ir" data-v="paleta" data-pid="">Paleta y valores</button></div>
   <nav class="tabs" role="tablist">${HERR_TABS.map(([k,n])=>`<button class="tab" role="tab" data-act="tab" data-tab="${k}" aria-selected="${S.tab===k}">${n}</button>`).join('')}</nav>
   <section class="panel">${({luzcolor:vLuzColor,refs:vRefsHerr,herr3d:vHerr3d,relite:vRelite,comp:vComp,forma:vForma}[S.tab])(p)}</section>`}
 function vLuzColor(p){const m=p.mood,t=tresMood(p),conMood=t.some(Boolean)||m.luz||m.color;
@@ -12675,6 +12531,8 @@ const PRO={bg:'#101217',panel:'#181b22',ink:'#eceef2',ink2:'#a9afba',ink3:'#6f76
 async function bajarBlob(nombre,blob){
   if(S.downloads){try{await S.downloads.save({filename:nombre,data:blob});toast('Listo: '+nombre);return}catch(e){if(e?.code==='declined')return}}
   try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Descargado: '+nombre)}catch{toast('No se pudo descargar')}}
+/* Descarga un archivo (Blob o texto). Existía y se borró por error el 28-sep-2026 al limpiar la exportación vieja; 15 funciones lo siguen usando. */
+async function guardarArchivo(nombre,datos){const tipo=/\.html?$/i.test(nombre)?'text/html':/\.csv$/i.test(nombre)?'text/csv':/\.md$/i.test(nombre)?'text/markdown':'text/plain';return bajarBlob(nombre,datos instanceof Blob?datos:new Blob([datos],{type:tipo+';charset=utf-8'}))}
 function tx2(c,t,x,y,size,color,{w='400',f=BODY,al='left',max}={}){c.font=`${w} ${size}px ${f}`;c.fillStyle=color;c.textAlign=al;c.textBaseline='top';max?c.fillText(t,x,y,max):c.fillText(t,x,y);c.textAlign='left'}
 function txW(c,t,x,y,w,size,color,{lh=1.35,max=6,f=BODY,wt='400'}={}){c.font=`${wt} ${size}px ${f}`;c.fillStyle=color;c.textBaseline='top';const L=envolver(c,String(t||''),w).slice(0,max);L.forEach((l,i)=>c.fillText(l,x,y+i*size*lh));return L.length*size*lh}
 /* al exportar PSD/Procreate cada foto se anota aparte (en vez de dibujarse) para que vaya en su propia capa */
@@ -13555,7 +13413,7 @@ function escColsHTML(items,E,pjid){return `<div class="esc-cols">${items.map((it
 function escOutHTML(p){const E=escDe(p),pal=palActiva(p);
   if(!pal.length)return '<p class="muted">Primero define colores en «Tu paleta» (arriba): aquí los ves iluminados.</p>';
   return escColsHTML(pal.map(hex=>({hex})),E,'')}
-function escDibuja(root){const p=S.P[S.cur];if(!p||S.vista!=='proyecto')return;
+function escDibuja(root){const p=S.vista==='paleta'?cnProy():S.P[S.cur];if(!p||(S.vista!=='proyecto'&&S.vista!=='paleta'))return;
   (root&&root.querySelectorAll?root:document).querySelectorAll('.esc-bola').forEach(cv=>{if(cv.dataset.esce){const [luz,amb,reb,ang,el,int]=cv.dataset.esce.split('|');escBola(cv,cv.dataset.hex,{luz,amb,reb,ang:+ang,el:+el,int:+int});return}
     if(cv.dataset.esck!==undefined){if(cv.dataset.hex)escBola(cv,cv.dataset.hex,p.escena||{...(ESC_PRE[cv.dataset.esck]||ESC_PRE.neutro),int:1});return}
     if(cv.dataset.pj){const c=(p.personajes||[]).find(x=>x.id===cv.dataset.pj);if(c&&cv.dataset.hex)escBola(cv,cv.dataset.hex,escDePj(p,c));return}
