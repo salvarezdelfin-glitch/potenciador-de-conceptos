@@ -58,6 +58,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .pitem:hover{background:var(--surface);color:var(--ink)}
 .pitem[aria-current="true"]{background:var(--surface2);color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
 .pitem .n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem>.n:only-child{grid-column:1/-1}
+.estilo{margin:6px 0}.est-l{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.45}.est-l li{margin:2px 0}
 .pitem .s{font-family:var(--mono);font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .pitem .meta{grid-column:2/-1;font-size:12px;color:var(--ink3);margin-top:-6px}
 .pitem .dotp{width:8px;height:8px;border-radius:50%;justify-self:center}
@@ -1439,7 +1441,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxi0a55g').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxnlah2x').catch(()=>{}))}</script>
 <script>
 const IA = (() => {
 // Núcleo del Director de Arte: rúbricas, modos, esquemas de respuesta, contexto del proyecto e instrucciones.
@@ -2738,21 +2740,66 @@ function vPapelera(){
   <p class="intro">Proyectos que borraste. Se recupera su última versión guardada, con sus imágenes.</p>
   <div class="box">${!pp||pp.cargando?'<p class="muted">Cargando…</p>':pp.error?'<p class="muted">No se pudo cargar la papelera.</p>':pp.lista.length?`<ul class="list">${pp.lista.map(h=>`<li><span><b>${esc(h.nombre)}</b><br><span class="muted">Última versión: ${new Date(h.ts).toLocaleString('es-MX',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})} · ${h.refs!=null?h.refs+' referencias · ':''}hace ${Math.max(0,Math.round((Date.now()-h.ts)/864e5))} días</span></span><span class="prow" style="flex-wrap:nowrap"><button class="btn sm pri" data-act="pap-rest" data-pid="${esc(h.pid)}">Recuperar</button><button class="btn sm ghost danger" data-act="pap-del" data-pid="${esc(h.pid)}">${S.confirmLi==='pap:'+h.pid?'¿Para siempre? No se puede deshacer':'Borrar para siempre'}</button></span></li>`).join('')}</ul>`:'<p style="margin:0 0 4px"><b>La papelera está vacía.</b></p><p class="muted" style="margin:0">Cuando borres un proyecto aparece aquí con su última versión, y puedes recuperarlo.</p>'}</div>`}
 
+/* ============ Qué estilo puedes recuperar de cada artista ============
+   En vez de que escribas «qué no voy a copiar», la app te dice qué PRINCIPIOS de su estilo (forma, valor, color, composición, proceso) puedes estudiar y hacer tuyos.
+   1) Base propia con los artistas que se conocen bien. 2) Si no está, se deduce de lo que anotaste de él. 3) Si tampoco, Claude lo analiza (y si no lo conoce, lo dice: no inventa). */
+const ESTILO_ART=[
+  [/craig mullins/,['Pincelada suelta que sugiere en vez de describir','Valores agrupados en 3–4 masas: se lee desde lejos','Bordes perdidos y encontrados para llevar el ojo al foco','Una dominante de color y acentos mínimos'],'Haz un estudio chico solo con masas de valor y un par de bordes duros en el foco; luego pon tu tema encima.'],
+  [/feng zhu/,['Diseño con lógica funcional: cada pieza tiene un porqué','Siluetas distintas desde el primer thumbnail','Escala siempre clara con una figura humana','Presentación limpia: vista, detalle y uso'],'Diseña tu elemento en 10 siluetas rápidas antes de detallar; quédate con la que se entiende sin color.'],
+  [/sparth|nicolas bouvier/,['Arquitectura monumental con pocas formas grandes','Escala por contraste: una figura mínima frente a masas enormes','Atmósfera que aplana los planos y da profundidad','Mucho espacio negativo y color contenido'],'Compón un entorno con 3 formas grandes y una figura diminuta; el detalle solo en el foco.'],
+  [/paul chadeisson/,['Escala masiva con ruina y destrucción creíble','Luz atmosférica volumétrica entre estructuras','Textura y detalle por capas (photobash controlado)','Planos de profundidad muy marcados'],'Arma el foreground, medio y fondo por separado en valores y luego une con una sola luz.'],
+  [/dylan cole/,['Matte painting de cine: luz natural creíble','Profundidad por perspectiva atmosférica','Paisajes épicos con una lectura inmediata','Integración de elementos construidos y naturaleza'],'Busca una foto de luz real, estudia su degradado de valores y llévalo a un paisaje inventado.'],
+  [/nathan fowkes/,['Valores y color script antes de detallar','Composición por formas de luz y sombra','Estudio del natural para entender luz real','Economía: el color sirve a la historia'],'Haz 6 thumbnails de valor de la misma escena con luz distinta y elige la que cuenta mejor.'],
+  [/raphael lacoste/,['Entornos históricos y fantásticos con arquitectura creíble','Luz cálida cinematográfica con atmósfera','Escala y jerarquía de planos para videojuego','Detalle que cuenta cómo se vivió el lugar'],'Diseña un lugar con 3 pistas de historia (desgaste, uso, época) visibles sin texto.'],
+  [/james paick/,['Lenguaje de formas claro: cada personaje tiene su forma base','Color y ritmo que dirigen la lectura','Diseño que funciona en juego y en ilustración'],'Define la forma base (círculo, cuadrado, triángulo) de tu personaje y repítela en armadura, pose y paleta.'],
+  [/jama jurabaev/,['Blockout 3D y paintover para keyframes','Escala de ciudad y arquitectura con luz de cine','Encuadre y cámara pensados como plano de película'],'Haz un blockout simple en 3D, fija cámara y luz y pinta encima: te ahorra perspectiva y te deja pensar la luz.'],
+  [/aaron blaise/,['Anatomía animal simplificada para animación','Gesto y actitud antes que detalle','Líneas de acción claras en criaturas'],'Dibuja tu criatura en 5 gestos de 30 segundos buscando una sola línea de acción antes de la anatomía.'],
+  [/jorge r\.? gutierrez/,['Lenguaje de formas estilizado y muy reconocible','Color vibrante con intención cultural','Diseño de personaje por forma y silueta, no por detalle'],'Estiliza un elemento de tu cultura con formas geométricas simples y una paleta de 4 colores fuertes.'],
+  [/michael mattesi/,['Dibujo por gesto y fuerza (el «force» detrás de la pose)','Ritmo y flujo del cuerpo antes de contornos','Construcción desde el movimiento'],'Calienta con 10 gestos de 20 segundos buscando ritmo, no parecido.'],
+  [/armand serrano/,['Dibujo de animación: puesta en escena y actuación','Construcción clara con volumen y ritmo','Composición al servicio de la emoción'],'Dibuja una escena con dos personajes definiendo primero la emoción y el eje de acción.'],
+  [/eric canete/,['Siluetas gráficas fuertes y dinámicas','Contraste de líneas y masas negras de cómic','Poses con energía exagerada pero legible'],'Rellena en negro la silueta de tu pose: si no se lee, la pose no está lista.'],
+  [/clayton crain/,['Render dramático de personajes y armaduras','Luz de borde para separar la figura del fondo','Materiales metálicos y sucios creíbles'],'Pinta una armadura simple con una luz de borde fría y una luz principal cálida y mira cómo separa la figura.'],
+  [/crash mccreery/,['Criaturas con anatomía creíble y función en cada forma','Silueta fuerte y reconocible','Diseño que sale de una necesidad de la criatura'],'Antes de dibujar, escribe qué come, cómo se mueve y dónde vive: cada forma debe responder una de esas.']];
+const ESTILO_REGLAS=[
+  [/entorno|mundos?|paisaje|naturaleza|ruinas|aldea/,'Entornos con carácter propio: el lugar cuenta quién lo habita'],
+  [/escala|epic|monumental|gigante/,'Escala por contraste con una figura pequeña y pocas formas grandes'],
+  [/luz|atmosfera|mood|volumetric/,'Luz y atmósfera como protagonista: una fuente clara y profundidad por niebla o contraste'],
+  [/color|paleta|valores/,'Color y valores con intención: dominante clara y acentos controlados'],
+  [/criatura|anatomia|animal/,'Anatomía creíble con forma que explica la función'],
+  [/personaje|character/,'Personajes con lenguaje de forma y silueta distinta'],
+  [/silueta|thumbnail/,'Pensar en silueta y thumbnails antes de detallar'],
+  [/industrial|mecha|vehiculo|props?|funcional/,'Diseño funcional: cada pieza con un porqué y escala legible'],
+  [/composicion|narrativ|storytelling|keyframe/,'Composición narrativa: el ojo sigue una ruta y entiende la historia'],
+  [/matte|pictoric|ilustracion/,'Acabado pictórico: pocas pinceladas con mucha intención']];
+function estiloDe(r){if(r.estilo)return r.estilo;const k=nz(r.nombre||'');
+  for(const [re,rasgos,tuyo] of ESTILO_ART)if(re.test(k))return {rasgos,tuyo,fuente:'curado'};
+  const t=nz(r.porque||'');const R=ESTILO_REGLAS.filter(([re])=>re.test(t)).slice(0,3).map(x=>x[1]);
+  if(R.length)return {rasgos:R,tuyo:'Toma el principio, no la pieza: aplícalo a tu tema y mézclalo con otro artista de tus guías para que salga algo tuyo.',fuente:'tus notas'};
+  return null}
+function estiloHTML(r,i){const e=estiloDe(r);
+  if(e?.conocido===false)return `<div class="estilo"><label class="lbl">Qué estilo puedes recuperar</label><p class="hint" style="margin:2px 0">No conozco su obra lo suficiente para describirla sin inventar. Abre su ArtStation, elige 3 piezas y escribe qué te llama la atención en «Qué aprendo».</p></div>`;
+  if(!e)return `<div class="estilo"><label class="lbl">Qué estilo puedes recuperar</label><p class="hint" style="margin:2px 0">Todavía no tengo su análisis. ${S.sample?'Te lo preparo con Claude.':'Conecta Claude (Conexión con Claude) para analizarlo.'}</p>${S.sample?`<button class="btn sm" data-act="est-ia" data-i="${i}" ${S.aiBusy?.['est'+i]?'disabled':''}>${S.aiBusy?.['est'+i]?'Analizando…':'Analizar su estilo'}</button>`:''}</div>`;
+  return `<div class="estilo"><label class="lbl">Qué estilo puedes recuperar${e.fuente==='tus notas'?' <small class="muted">(según lo que anotaste de él)</small>':''}</label><ul class="est-l">${e.rasgos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint" style="margin:4px 0 0"><b>Hazlo tuyo:</b> ${esc(e.tuyo||'')}</p></div>`}
+async function estiloIA(i){const r=S.ajustes.referentes[i];if(!r||!S.sample||S.aiBusy?.['est'+i])return;S.aiBusy=S.aiBusy||{};S.aiBusy['est'+i]=true;renderMain();
+  try{const o=await S.sample.json(`${ROL_CRITICA}\n\nEl artista es «${r.nombre}».${r.porque?' Lo que su seguidor anotó de él: '+r.porque:''}\nSu seguidor quiere formar un estilo propio y NO copiar. Dile qué PRINCIPIOS del estilo de este artista puede estudiar y recuperar (forma, valor, color, composición, proceso), nunca piezas concretas. Solo si conoces su obra con certeza; si no, responde {"conocido":false}. No inventes proyectos ni estudios.\nSu gusto: ${S.ajustes.gusto||'(sin escribir)'}\nResponde SOLO con JSON: {"conocido":true,"rasgos":["3 a 5 principios concretos"],"tuyo":"una frase: cómo transformarlos para que sean suyos"}`,{cache:false});
+    r.estilo=o&&o.conocido===false?{conocido:false}:{rasgos:(o.rasgos||[]).slice(0,5).map(String),tuyo:String(o.tuyo||''),fuente:'Claude'};marcarAj()}
+  catch(e){toast('No pude analizarlo: '+(e?.message||'error'))}
+  S.aiBusy['est'+i]=false;renderMain()}
 function guias(){return (S.ajustes.referentes||[]).map((r,i)=>({r,i})).filter(x=>x.r.fav)}
-function guiasTexto(){return guias().map(({r})=>r.nombre+(r.leccion?` (aprender: ${r.leccion})`:'')+(r.nocopiar?` (no copiar: ${r.nocopiar})`:'')).join('; ')}
+function guiasTexto(){return guias().map(({r})=>r.nombre+(r.leccion?` (aprender: ${r.leccion})`:'')+(()=>{const e=estiloDe(r);return e&&e.rasgos?` (estilo a recuperar: ${e.rasgos.join('; ')})`:(r.nocopiar?` (no copiar: ${r.nocopiar})`:'')})()).join('; ')}
 function vArtistas(){
   const a=S.ajustes;
   return `
   <h1 class="ptitle" style="font-size:clamp(28px,4vw,40px)">Artistas a seguir</h1>
-  <p class="intro">Concept artists que estudias y <strong>qué les vas a robar</strong>. Dentro de cada proyecto, el asesor te recomienda artistas según el tema; aquí también puedes descubrir por tema libre.</p>
+  <p class="intro">Concept artists que estudias y <strong>qué estilo puedes recuperar de cada uno</strong> para formar el tuyo. Dentro de cada proyecto, el asesor te recomienda artistas según el tema; aquí también puedes descubrir por tema libre.</p>
   ${S.sample?`<div class="asesor"><div class="top"><div><b>Descubrir artistas por tema</b><p class="muted" style="margin:2px 0 0">Ej. "criaturas biomecánicas", "entornos brutalistas con niebla", "diseño de armaduras".</p></div></div>
     <div class="prow"><input type="text" id="f-tema" value="${esc(S.tema||'')}" placeholder="Tema, estilo o tipo de diseño" style="flex:1 1 260px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 10px" data-enter="descubrir">
     ${S.aiBusy.descubrir?'<button class="btn sm" data-act="ai-stop" data-k="descubrir">Detener</button>':'<button class="btn pri sm" data-act="descubrir">Recomendar</button>'}</div>
     ${S.aiBusy.descubrir?'<p class="muted">Pensando…</p>':S.ai.descubrir?.error?`<p class="muted">${esc(S.ai.descubrir.error)}</p>`:S.ai.descubrir?aiRender('artistas',S.ai.descubrir,'descubrir'):''}</div>`:''}
-  <div class="box"><h3>Mis guías fundamentales</h3><p class="hint">Tus favoritos: el nivel al que quieres llegar. Marca con ★ en la lista de abajo (máximo 6 para que sean de verdad tus guías). Escribe qué vas a aprender de cada uno y qué <b>no</b> vas a copiar: así se forma un estilo propio. El asesor te compara con ellos en Mi estilo, la crítica y el estudio diario.</p>
+  <div class="box"><h3>Mis guías fundamentales</h3><p class="hint">Tus favoritos: el nivel al que quieres llegar. Marca con ★ en la lista de abajo (máximo 6 para que sean de verdad tus guías). Escribe qué vas a aprender de cada uno; la app te dice qué principios de su estilo puedes recuperar y cómo hacerlos tuyos. El asesor te compara con ellos en Mi estilo, la crítica y el estudio diario.</p>
     ${guias().length?`<div class="guias">${guias().map(({r,i})=>`<div class="guia"><div class="prow" style="justify-content:space-between"><b>${esc(r.nombre)}</b><button class="star on" data-act="fav" data-i="${i}" aria-label="Quitar de guías">★</button></div>
       <label class="lbl" for="gl-${i}">Qué aprendo de su trabajo</label><textarea id="gl-${i}" data-fav="${i}" data-fk="leccion" placeholder="Ej. cómo separa planos con atmósfera; su economía de detalle">${esc(r.leccion||'')}</textarea>
-      <label class="lbl" for="gn-${i}">Qué NO voy a copiar</label><textarea id="gn-${i}" data-fav="${i}" data-fk="nocopiar" placeholder="Ej. su paleta exacta; su pincel firma">${esc(r.nocopiar||'')}</textarea>
+      ${estiloHTML(r,i)}
       <label class="lbl" for="gp-${i}">Pieza clave para estudiar</label><input type="text" id="gp-${i}" data-fav="${i}" data-fk="pieza" value="${esc(r.pieza||'')}" placeholder="Título o link">
       <a class="btn sm" href="${asLink(r.nombre)}" target="_blank" rel="noopener" style="align-self:flex-start">ArtStation ↗</a></div>`).join('')}</div>`:'<div class="empty">Todavía no eliges guías. Marca con ★ a tus favoritos en la lista de abajo.</div>'}</div>
   <div class="box"><h3>Mi gusto</h3><p class="hint">Tu estilo, lo que te atrae y lo que no. El asesor lo toma en cuenta en cada recomendación y crítica.</p>
@@ -6045,6 +6092,7 @@ function bibCard(x){const {pid,p,r}=x,otros=Object.entries(S.P).filter(([k])=>k!
       <button class="btn sm ghost danger" data-act="bib-del" data-k="${esc(pid)}|${r.id}" title="Quitar esta referencia" aria-label="Quitar">🗑</button></div></figcaption></figure>`}
 function bibGrid(){const b=S.bib||{},q=nz(b.q||''),vista=b.vista||'temas';
   const rs=todasRefs().filter(({pid,p,r})=>(!b.pid||b.pid===pid)&&(!q||nz([paraDe(r),r.fuente,p.nombre,temaDeRef(r),r.facet,(r.tags||[]).join(' ')].join(' ')).includes(q)));
+  if(vista==='nuevas')return bibNuevasHTML(rs);
   if(vista==='sinpara'){const L=rs.filter(x=>sinPara(x.r));
     return L.length?`<p class="muted" style="margin:0">${L.length} sin «para qué». Escribe una línea en cada una o quítala: una referencia que no sirve para algo concreto solo estorba.</p><div class="prow"><button class="btn sm danger" data-act="bib-qsin">Quitar las ${L.length} sin para qué</button></div><div class="bib">${L.slice(0,60).map(bibCard).join('')}</div>${L.length>60?'<p class="muted">Se muestran 60; al resolverlas salen las demás.</p>':''}`:'<div class="empty">Todas tus referencias dicen para qué sirven.</div>'}
   if(vista==='limpieza')return bibLimpiezaHTML(rs);
@@ -6059,11 +6107,41 @@ function bibLimpiezaHTML(rs){const rot=S.bibRotas,rotas=rot?todasRefs().filter(x
   <div class="box"><h3>2 · Repetidas</h3><p class="hint">La misma imagen guardada más de una vez dentro de un mismo proyecto. Dejo la más antigua.</p><div class="prow"><span class="muted">${dup.length?dup.length+' repetidas':'No hay repetidas ✓'}</span>${dup.length?`<button class="btn sm danger" data-act="bib-qdup">Quitar las ${dup.length} repetidas</button>`:''}</div></div>
   <div class="box"><h3>3 · Ordenar por tema</h3><p class="hint">A las que no tienen tema les pongo uno según lo que dicen (fuego, hielo, armadura, monstruo…). Lo puedes cambiar en cada una.</p><div class="prow"><span class="muted">${sinTema} se pueden clasificar sola${sinTema===1?'':'s'}</span>${sinTema?`<button class="btn sm pri" data-act="bib-clasifica">Clasificar automáticamente</button>`:''}</div></div>
   ${SYNC_OK?`<div class="box"><h3>4 · Copia en tu carpeta</h3><div class="prow"><button class="btn" data-act="bib-carpeta" ${S.exp?'disabled':''}>Guardar en mi carpeta, organizada por tema</button><span class="status" id="exp-status">${esc(S.exp||'')}</span></div><p class="hint" style="margin:4px 0 0">Crea BIBLIOTECA/&lt;tema&gt;/ en tu carpeta y solo agrega lo nuevo cada vez.</p></div>`:''}`}
+/* ============ Biblioteca: pega, arrastra o elige imágenes y la app te ayuda a separarlas en secciones ============
+   Las imágenes quedan en «Herramientas» (sin proyecto) y se ven en toda la app. Sugerencia de sección: 1) por el nombre del archivo, 2) por parecido visual con lo que YA clasificaste
+   (aprende de tus decisiones: mientras más ordenes, mejor acierta). Nada se mueve solo: tú aceptas. */
+const BIB_SECC=['Entornos','Luz y atmósfera','Personajes','Criaturas','Armaduras y vestuario','Arquitectura','Props y objetos','Vehículos','Vegetación y naturaleza','Color y paleta','Composición','Anatomía y poses','Texturas y materiales','Keyframes y storyboard'];
+const bibNombreUtil=n=>{n=(n||'').replace(/\.[a-z0-9]+$/i,'').trim();return /^(image|imagen|captura( de pantalla)?|screenshot|screen ?shot|img|pasted|foto|unnamed|descarga)[\s\-_()0-9]*$/i.test(n)||n.length<3?'':n.slice(0,80)};
+/* huella visual: cuadrícula 4×4 de color medio + proporción, saturación y contraste (48+3 números enteros) */
+async function bibHuella(f){const bm=await createImageBitmap(f),W=4,H=4,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0,W,H);const asp=bm.width/bm.height;bm.close?.();
+  const d=g.getImageData(0,0,W,H).data,v=[];let sat=0,lo=255,hi=0;for(let i=0;i<W*H;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];v.push(r,gg,b);const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);sat+=mx?(mx-mn)/mx:0;const l=(r+gg+b)/3;lo=Math.min(lo,l);hi=Math.max(hi,l)}
+  v.push(Math.round(Math.min(asp,3)*60),Math.round(sat/(W*H)*255),Math.round(hi-lo));return v.map(Math.round)}
+const bibDistH=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2;return Math.sqrt(s/a.length)};
+function bibSugiere(r){const n=temaAuto({porque:r.archivo||''});if(n)return {t:n,por:'por el nombre del archivo'};
+  if(!r.fv)return null;const ya=todasRefs().filter(x=>x.r.fv&&x.r.id!==r.id&&(x.r.tema||'').trim()).map(x=>({t:x.r.tema.trim(),d:bibDistH(r.fv,x.r.fv)})).sort((a,b)=>a.d-b.d).slice(0,5);
+  if(!ya.length||ya[0].d>38)return null;const v={};ya.filter(x=>x.d<=ya[0].d+14).forEach(x=>v[x.t]=(v[x.t]||0)+1/(1+x.d));const t=Object.entries(v).sort((a,b)=>b[1]-a[1])[0][0];return {t,por:'se parece a lo que ya tienes en «'+t+'»'}}
+const bibPorClasificar=()=>todasRefs().filter(x=>x.r.subida&&!(x.r.tema||'').trim());
+async function bibSube(files){const imgs=[...files].filter(f=>/^image\/(png|jpe?g|webp|gif)$/.test(f.type));if(!imgs.length){toast('Solo imágenes PNG, JPG, WEBP o GIF');return}
+  const p=herrP();let n=0,mal=0;setStatus(`Subiendo ${imgs.length}…`);
+  for(const f of imgs){try{const r=refNueva({capa:'concepto',porque:'',fuente:'',subida:1,archivo:bibNombreUtil(f.name)});try{r.fv=await bibHuella(f)}catch{}Object.assign(r,await guardarImagen(f));p.refs.push(r);n++}catch(e){mal++;if(e?.code==='too_large')toast('Una imagen pasa de 20 MB');else if(e?.code==='quota_or_state')toast('Se llenó el espacio de imágenes')}}
+  if(n){marcarPid(HERR_ID);S.bib=S.bib||{};S.bib.vista='nuevas';S.bib.tema='';if(S.vista==='biblioteca')renderMain();toast(n+' imagen'+(n>1?'es':'')+' en tu biblioteca'+(mal?' ('+mal+' fallaron)':'')+': elige su sección')}
+  else if(mal)toast('No se pudo subir')}
+function bibNuevasHTML(rs){const L=rs.filter(x=>x.r.subida&&!(x.r.tema||'').trim());
+  if(!L.length)return '<div class="box"><p style="margin:0"><b>Todo está clasificado ✓</b></p><p class="muted" style="margin:4px 0 0">Pega o arrastra imágenes arriba para seguir sumando.</p></div>';
+  const conoc=temasConocidos().filter(t=>t&&t!=='Sin clasificar'),base=[...BIB_SECC,...conoc.filter(t=>!BIB_SECC.includes(t))].slice(0,16),S1=L.map(x=>({x,s:bibSugiere(x.r)})),nS=S1.filter(y=>y.s).length;
+  return `<div class="prow"><span class="muted">${L.length} por clasificar · ${nS} con sugerencia</span><span style="flex:1"></span>${nS?`<button class="btn sm pri" data-act="bib-acepta">Aceptar las ${nS} sugerencias</button>`:''}</div>
+  <div class="bib">${S1.slice(0,40).map(({x,s})=>`<figure><img ${imgAttrs(x.r)} alt="" loading="lazy" data-act="zoom" referrerpolicy="no-referrer"><figcaption>
+    ${s?`<button class="btn sm pri" data-act="bib-set" data-k="${esc(x.pid)}|${x.r.id}" data-t="${esc(s.t)}">${esc(s.t)}</button><small class="muted">${esc(s.por)}</small>`:'<small class="muted">Sin sugerencia todavía: elige una sección.</small>'}
+    <div class="chips">${base.filter(t=>!s||t!==s.t).slice(0,10).map(t=>`<button class="ch xs" data-act="bib-set" data-k="${esc(x.pid)}|${x.r.id}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <input type="text" data-bnew="${esc(x.pid)}|${x.r.id}" placeholder="Otra sección…" list="temas-dl" style="font-size:12px;padding:4px 8px;background:var(--surface)">
+    <button class="btn sm ghost danger" data-act="bib-del" data-k="${esc(x.pid)}|${x.r.id}" aria-label="Quitar">🗑</button></figcaption></figure>`).join('')}</div>${L.length>40?`<p class="muted">Se muestran 40; al clasificarlas salen las siguientes.</p>`:''}`}
+function bibSubeHTML(){return `<div class="box" id="bib-drop" style="border-style:dashed;text-align:center;padding:16px"><p style="margin:0 0 6px"><b>Agrega imágenes a tu biblioteca</b></p><p class="muted" style="margin:0 0 10px">Copia una imagen y pega aquí (Ctrl+V / ⌘V), arrastra archivos o elígelos. La app te propone en qué sección va cada una.</p><button class="btn pri" data-act="bib-pick">Elegir imágenes</button><input type="file" id="bib-pick" accept="image/*" multiple hidden></div>`}
 function vBiblioteca(){const b=S.bib=S.bib||{},R=todasRefs(),sin=R.filter(x=>sinPara(x.r)).length,nombres=Object.entries(S.P).map(([k,p])=>[k,p.libre?'Herramientas':p.nombre]),temas=temasConocidos(),vista=b.vista||'temas',nT=new Set(R.map(x=>temaDeRef(x.r))).size;
-  const T=[['temas','Por tema',nT+' temas'],['sinpara','Sin para qué',sin+(sin===1?' referencia':' referencias')],['limpieza','Limpieza','rotas, repetidas, orden']];
+  const nNue=bibPorClasificar().length,T=[...(nNue?[['nuevas','Por clasificar',nNue+(nNue===1?' imagen':' imágenes')]]:[]),['temas','Por tema',nT+' temas'],['sinpara','Sin para qué',sin+(sin===1?' referencia':' referencias')],['limpieza','Limpieza','rotas, repetidas, orden']];
   return `
   <h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Biblioteca</h1>
   <p class="intro">Todo lo que has juntado, de todos tus proyectos, ordenado por <b>tema</b> para reutilizarlo. Cada referencia dice para qué te sirve; las que no, las rotas y las repetidas se limpian aquí. Para traer nuevas, usa <b>Referencias → Conseguir</b>.</p>
+  ${bibSubeHTML()}
   <datalist id="temas-dl">${temas.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
   <div class="rf-modos" role="tablist">${T.map(([k,t,d])=>`<button class="rf-modo ${vista===k?'on':''}" role="tab" data-act="bib-vista" data-v="${k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
   <div class="prow"><input type="text" id="bib-q" data-bib="q" value="${esc(b.q||'')}" placeholder="Buscar: niebla, ruinas, faro…" style="flex:1 1 220px">
@@ -17623,8 +17701,9 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.closest?.('#v3d'))r
 document.addEventListener('change',e=>{if(e.target.id==='v3d-file'&&e.target.files?.[0]){v3dCargaArchivo(e.target.files[0]);e.target.value=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V3.open&&!$('#bib-ov')&&!$('#v3d-aj'))v3dCerrar();else if((e.key==='Delete'||e.key==='Supr')&&V3.open&&S.v3d?.propSel&&S.v3d.tab==='objetos'&&(S.v3d.props||[]).some(x=>x.id===S.v3d.propSel&&!x.mano)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){v3dPropsLimpia(S.v3d.propSel);v3dPropsMonta();v3dFigsRecoloca();v3dPanel();toast('Objeto quitado')}
   else if((e.key==='Delete'||e.key==='Supr')&&V3.open&&(S.v3d?.figs?.length||0)>1&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){v3dFigMenos();toast('Personaje quitado')}});
-document.addEventListener('dragover',e=>{if(V3.open&&e.target.closest?.('#v3d'))e.preventDefault()});
-document.addEventListener('drop',e=>{if(!V3.open||!e.target.closest?.('#v3d'))return;e.preventDefault();const f=e.dataTransfer?.files?.[0];if(f&&e.target.closest('#v3d-cv'))v3dCargaArchivo(f)});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='bib-pick'){bibSube(t.files);t.value='';return}if(t.dataset?.bnew&&t.value.trim()){const [pid,id]=t.dataset.bnew.split('|'),r=S.P[pid]?.refs.find(x=>x.id===id);if(r){r.tema=t.value.trim();marcarPid(pid);renderMain()}}});
+document.addEventListener('dragover',e=>{if(e.target.closest?.('#bib-drop')){e.preventDefault();return}if(V3.open&&e.target.closest?.('#v3d'))e.preventDefault()});
+document.addEventListener('drop',e=>{if(e.target.closest?.('#bib-drop')){e.preventDefault();bibSube(e.dataTransfer.files);return}if(!V3.open||!e.target.closest?.('#v3d'))return;e.preventDefault();const f=e.dataTransfer?.files?.[0];if(f&&e.target.closest('#v3d-cv'))v3dCargaArchivo(f)});
 /* ============ Tablero profesional ============ */
 const TP_COL={mood:'#e27cc1',luz:'#e5b04a',pj:'#3fc9a8',mundo:'#5fd08a',cultura:'#7c8cff',materiales:'#ff9a5a',tecnica:'#c9a0ff'};
 function tabGrupos(p){const pj=(p.personajes||[]).filter(c=>c.nombre);
@@ -17850,6 +17929,10 @@ async function accionTp(a,el,p,ds){
     case 'tp-zip':tpZip();break;
     case 'tp-carpeta':tpCarpeta();break;
     case 'bib-carpeta':bibExportarCarpetas();break;
+    case 'bib-pick':{$('#bib-pick')?.click();break}
+    case 'bib-set':{const [pid,id]=ds.k.split('|'),r=S.P[pid]?.refs.find(x=>x.id===id);if(!r)break;r.tema=ds.t;marcarPid(pid);renderMain();break}
+    case 'bib-acepta':{const L=bibPorClasificar().map(x=>({x,s:bibSugiere(x.r)})).filter(y=>y.s);L.forEach(({x,s})=>{x.r.tema=s.t;marcarPid(x.pid)});toast(L.length+' clasificadas');renderMain();break}
+    case 'est-ia':{estiloIA(+ds.i);break}
     case 'bib-vista':{S.bib=S.bib||{};S.bib.vista=ds.v;S.bib.tema='';renderMain();break}
     case 'bib-tema':{S.bib=S.bib||{};S.bib.tema=ds.t;renderMain();window.scrollTo({top:0});break}
     case 'bib-atras':{S.bib.tema='';renderMain();break}
@@ -18112,6 +18195,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keyup',e=>{if(e.key==='Escape'){$('#overlay').innerHTML='';S.pres=null}});
 document.addEventListener('paste',e=>{
+  if(S.vista==='biblioteca'){if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const fs=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(fs.length){e.preventDefault();bibSube(fs)}return}
   if(S.vista==='proyecto'&&S.tab==='bocetos'){const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();analizarYMostrar(f,{etapa:S.anEtapa||'Boceto',nota:S.anNota||''})}return}
   if(S.vista!=='proyecto'||S.tab!=='refs')return;
   const files=[...(e.clipboardData?.files||[])];if(files.length){e.preventDefault();subir(files)}
