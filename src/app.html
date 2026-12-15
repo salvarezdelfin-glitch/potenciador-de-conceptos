@@ -3477,11 +3477,34 @@ function vDesatorar(){
   return `
   <h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Desatorarme</h1>
   <p class="intro">Cuando te atoras casi nunca es por técnica: es identidad, dirección, voz, arranque, cierre o el porqué. Elige <b>solo el que más te frena hoy</b> y haz su ejercicio. <span class="muted">Basado en la guía "Stuck" de Mick Javaid (método UNLOCK).</span></p>
-  ${desPlanHTML()}
+  ${rompeHTML()}${desPlanHTML()}
   <h3 style="margin:14px 0 6px">Si es algo más de fondo</h3>
   <div class="unlk">${UNLOCK.map(x=>`<button class="unl" data-act="unl" data-k="${x.k}" aria-pressed="${k===x.k}"><b>${x.k}</b><span>${esc(x.n)}</span></button>`).join('')}</div>
   ${card?`<div class="banner" style="background:var(--surface2)"><i>${esc(card.s)}</i> → <b>${esc(card.c)}</b></div>${body}`
     :`<div class="grid3">${UNLOCK.map(x=>`<button class="box" data-act="unl" data-k="${x.k}" style="text-align:left;cursor:pointer"><span class="lbl" style="color:var(--accent)">${x.k} · ${esc(x.n)}</span><span><i>${esc(x.s)}</i></span><b>${esc(x.c)}</b></button>`).join('')}</div>`}`}
+
+/* ============ Rompe el bloqueo creativo ============
+   No depende de un proyecto: es una sesión de 20 min que termina en UNA idea tuya, escrita en una frase.
+   Las ideas originales salen de tu vida, de cambiar reglas y de bajar el miedo a que salga mal; no de una lista al azar. */
+const RB_TIPOS=[['miedo','Me da miedo que salga mal'],['nada','Nada me emociona o no sé qué quiero'],['copia','Todo se parece a lo de otros'],['muchas','Tengo muchas ideas y ninguna me convence'],['cansado','Estoy cansado o sin energía']];
+const RB_PASOS={
+ miedo:[[5,'Dibuja mal a propósito','Con el reloj en marcha, haz el dibujo más feo y rápido que puedas de lo que sea. Si te queda bonito, repite. La meta es ganarle al juez interno.',''],[10,'Diez ideas terribles','Escribe 10 ideas malas, absurdas o ridículas, una por línea. Las buenas suelen esconderse entre las malas.','rb2']],
+ nada:[[5,'Parte de tu vida','Escribe lo último que te hizo sentir algo (un lugar, un olor, una persona, un sonido). Una escena concreta, no un concepto.','rb1'],[10,'Ponle un mundo','Esa escena ahora pasa en {mundo}. ¿Quién la vive y qué cambia por estar ahí?','rb2']],
+ copia:[[5,'¿A quién te pareces?','Escribe el artista, la película o el juego que sientes que estás copiando.','rb1'],[10,'Cambia tres reglas','Toma eso y cambia: el protagonista ({prota}), el material ({mat}) y la emoción ({emo}). Escribe cómo queda.','rb2']],
+ muchas:[[5,'Ponlas en fila','Escribe todas tus ideas, una por línea. No las defiendas todavía.','rb1'],[10,'Quédate con una','¿Cuál dibujarías aunque nadie la viera? ¿Cuál te da más ganas de empezar mañana? Tacha el resto y escribe por qué elegiste esa.','rb2']],
+ cansado:[[5,'Solo mueve la mano','Haz garabatos 3 minutos con música y sin pensar. Después mira si ves algo adentro. No hay nada que mostrar.',''],[10,'Copia lo que amas','Copia a lápiz un dibujo que ames, solo para ti. Escribe qué fue lo que más disfrutaste de dibujarlo.','rb2']]};
+const RB_MAT=['de papel','de cristal','de barro','de metal oxidado','de tela','de hielo','de madera','de hueso','de luz'],RB_EMO=['ternura','miedo','nostalgia','humor','calma','orgullo','asombro','soledad'];
+function rbSemilla(){const ms=Object.values(AH_MUND),pe=ms.flatMap(m=>m.pers);return {mundo:ahPick(ms).n,prota:ahPick(pe),mat:ahPick(RB_MAT),emo:ahPick(RB_EMO)}}
+function rompeHTML(){const R=S.rb=S.rb||{tipo:'',sem:rbSemilla()},u=U(),ideas=u.ideas||[],pasos=RB_PASOS[R.tipo]||[],fx=t=>t.replace('{mundo}','<b>'+esc(R.sem.mundo)+'</b>').replace('{prota}','<b>'+esc(R.sem.prota)+'</b>').replace('{mat}','<b>'+esc(R.sem.mat)+'</b>').replace('{emo}','<b>'+esc(R.sem.emo)+'</b>'),
+  campo=(k,ph)=>`<textarea id="rb-${k}" data-aj="unlock.${k}" placeholder="${esc(ph)}" style="min-height:64px">${esc(u[k]||'')}</textarea>`;
+  return `<div class="box" style="border-top:3px solid var(--accent)"><h3>Rompe el bloqueo creativo · 20 min</h3><p class="hint" style="margin:0">Sin proyecto y sin materiales. Dime cómo te sientes y haces una sesión corta que termina en <b>una idea tuya</b>, escrita en una frase. La idea no tiene que ser buena: tiene que existir.</p>
+   <div class="chips">${RB_TIPOS.map(([k,n])=>`<button class="ch ${R.tipo===k?'on':''}" data-act="rb-tipo" data-v="${k}">${esc(n)}</button>`).join('')}</div>
+   ${R.tipo?`<div class="des-pasos">${pasos.map(([m,t,d,c],i)=>`<div class="des-p"><span><b>${i+1}. ${esc(t)} · ${m} min</b><small>${fx(esc(d))}</small>${c?campo(c,'Escribe aquí'):''}</span></div>`).join('')}
+    <div class="des-p"><span><b>3. Tu idea en una frase · 5 min</b><small>Sujeto + lugar + sentimiento, en una sola frase. Sin explicarla y sin agregarle nada después.</small>${campo('rb3','Ej. Una tortuga cartógrafa que dibuja el mapa de un pueblo que ya no existe, con nostalgia')}</span></div></div>
+    ${(R.tipo==='nada'||R.tipo==='copia')?'<div class="prow"><button class="btn ghost sm" data-act="rb-otra">↻ Otro sorteo</button></div>':''}
+    ${timerHTML(10,'Reloj de la sesión')}
+    <div class="prow"><button class="btn pri" data-act="rb-guarda">Guardar mi idea</button><button class="btn" data-act="rb-proyecto">Convertirla en proyecto</button></div>`:''}
+   ${ideas.length?`<span class="lbl" style="margin-top:8px">Tus ideas guardadas (${ideas.length})</span><ul class="list">${ideas.slice(-6).reverse().map((x,i)=>`<li><span>${esc(x.t)}<br><span class="muted">${esc(x.f)}</span></span><button class="btn sm ghost" data-act="rb-quita" data-i="${ideas.length-1-i}" aria-label="Quitar">×</button></li>`).join('')}</ul>`:''}</div>`}
 
 /* ============ Retos de estudio ============ */
 const RETO={
@@ -17848,6 +17871,12 @@ async function accionBase(a,el){
       S.P[id]=np;S.cur=id;S.vista='proyecto';S.tab='brief';S.unlCombo=null;recordar();marcar();render();toast('Proyecto creado: escribe qué te mueve de cada una');break}
     case 'unl-proy-sig':{const v=(U().siguiente||'').trim();if(!v){toast('Escribe primero qué haría ese artista');return}const id=uid(),np=nuevoProyecto(v.slice(0,70));np.brief.texto=v;np.encargo='Proyecto personal';
       S.P[id]=np;S.cur=id;S.vista='proyecto';S.tab='brief';recordar();marcar();render();break}
+    case 'rb-tipo':{S.rb=S.rb||{sem:rbSemilla()};S.rb.tipo=S.rb.tipo===ds.v?'':ds.v;S.rb.sem=rbSemilla();renderMain();break}
+    case 'rb-otra':{S.rb.sem=rbSemilla();renderMain();break}
+    case 'rb-guarda':{const u=U(),t=(u.rb3||'').trim();if(!t){toast('Escribe tu idea en una frase');return}(u.ideas=u.ideas||[]).push({t,f:new Date().toLocaleDateString('es-MX'),tipo:S.rb?.tipo||''});u.rb1=u.rb2=u.rb3='';marcarAj();renderMain();toast('Idea guardada. Ya hiciste lo difícil.');break}
+    case 'rb-proyecto':{const u=U(),t=(u.rb3||'').trim();if(!t){toast('Escribe tu idea en una frase');return}const id=uid(),np=nuevoProyecto(t.slice(0,70));np.encargo='Proyecto personal · mi idea';np.brief.texto=t+'\n\n'+[u.rb1,u.rb2].filter(Boolean).join('\n\n');
+      (u.ideas=u.ideas||[]).push({t,f:new Date().toLocaleDateString('es-MX'),tipo:S.rb?.tipo||''});u.rb1=u.rb2=u.rb3='';S.P[id]=np;S.cur=id;S.vista='proyecto';S.tab='brief';recordar();marcar();render();break}
+    case 'rb-quita':{const u=U();(u.ideas||[]).splice(+ds.i,1);marcarAj();renderMain();break}
     case 'unl-otra-t':S.unlT=(S.unlT??hoyN())+1;renderMain();break;
     case 'unl-arranque':{const u=U();u.arranques=(u.arranques||0)+1;if(!S.timer?.fin)S.timer={fin:Date.now()+20*60e3};marcarAj();renderMain();toast('Empezaste. Eso era lo difícil.');break}
     case 'unl-fin-sel':S.unlFin=ds.id||null;S.timer=null;renderMain();if(ds.id)window.scrollTo({top:0});break;
