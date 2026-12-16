@@ -1446,7 +1446,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxqfii5p').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxqg1y0f').catch(()=>{}))}</script>
 <script>
 const IA = (() => {
 // Núcleo del Director de Arte: rúbricas, modos, esquemas de respuesta, contexto del proyecto e instrucciones.
@@ -15659,6 +15659,86 @@ function dibAbre(host,o){if(!host)return;if(host.__dib){dibActiva(host.__dib,!ho
 function dibMueve(D,st,primero){const B=st.b,W=D.live.width,H=D.live.height;
   if(B==='borrador'){const n=st.p.length,seg={...st,p:n>1?st.p.slice(n-2):st.p};dibTrazo(D.base.getContext('2d'),seg,D.base.width,D.base.height,D.tmp);return}
   const c=D.live.getContext('2d');c.clearRect(0,0,W,H);dibTrazo(c,st,W,H,D.tmp)}
+/* ============ Rostro 3D con expresiones + cara y manos copiadas de una foto o de tu cámara ============
+   El rostro (ojos, párpados, cejas, nariz, boca) se pega a la cabeza igual que las orejas y los cuernos, y sigue su forma y su cuello.
+   Lados: «◀» es el lado izquierdo de la pantalla y «▶» el derecho (como un espejo: lo que haces con tu ojo izquierdo lo hace el ojo ◀). */
+/* ============ Rostro 3D con expresiones + cara y manos copiadas de una foto o de tu cámara ============
+   El rostro (ojos, párpados, cejas, nariz, boca) se pega a la cabeza igual que las orejas y los cuernos, y sigue su forma y su cuello.
+   Lados: «◀» es el lado izquierdo de la pantalla y «▶» el derecho (como un espejo: lo que haces con tu ojo izquierdo lo hace el ojo ◀). */
+const V3_ROS0={k:.62,ojoI:1,ojoD:1,ceI:0,ceD:0,ceT:0,boca:0,sonr:0,anch:1,mx:0,my:0,lad:0,z:0,y:0};
+const V3_ROS_SL=[['Ojo ◀ (abierto ↔ cerrado)','ojoI',0,1.15,.02],['Ojo ▶ (abierto ↔ cerrado)','ojoD',0,1.15,.02],['Ceja ◀ (baja ↔ sube)','ceI',-1,1,.02],['Ceja ▶ (baja ↔ sube)','ceD',-1,1,.02],['Cejas: enojo ↔ tristeza','ceT',-1,1,.02],['Boca abierta','boca',0,1,.02],['Sonrisa ↔ gesto triste','sonr',-1,1,.02],['Boca: ancho','anch',.5,1.5,.02],['Mirada: izquierda ↔ derecha','mx',-1,1,.02],['Mirada: abajo ↔ arriba','my',-1,1,.02],['Boca chueca (desprecio)','lad',-1,1,.02],['Cara: tamaño','k',.3,1.5,.01],['Cara: atrás ↔ adelante','z',-.12,.12,.005],['Cara: más abajo ↔ más arriba','y',-.12,.12,.005]];
+const V3_ROS_MAT={};
+function v3dRosMat(k){const T=V3.T;if(V3_ROS_MAT[k])return V3_ROS_MAT[k];const c={blanco:'#ffffff',pupila:'#17120f',ceja:'#2b2018',boca:'#3b0d12',labio:'#a95a60'}[k];return V3_ROS_MAT[k]=new T.MeshStandardMaterial({color:c,roughness:k==='blanco'?.25:.7,emissive:k==='blanco'?'#666666':'#000000'})}
+function v3dRosP(c){const r={...V3_ROS0,...(c||{})};return r}
+function v3dExList(f){const c=f?.cabeza;if(!c)return [];const l=(c.ex||[]).slice();if(c.ros?.on)l.push('rostro');return l}
+function v3dRostroMallas(G,mat,R){const T=V3.T,P=v3dRosP(R),z0=.33+P.z,y0=P.y,sx=.155,sg=[-1,1];
+  const add=(geo,p,r,s,mk)=>{const m=new T.Mesh(geo,mk?v3dRosMat(mk):mat);const kk=P.k;m.position.set(p[0]*kk,p[1]*kk,p[2]*kk);if(r)m.rotation.set(...r);m.scale.set((s?s[0]:1)*kk,(s?s[1]:1)*kk,(s?s[2]:1)*kk);m.userData.gr='rostro';m.userData.mk=mk||null;m.userData.b0={sx:m.scale.x,sy:m.scale.y,sz:m.scale.z,rz:m.rotation.z,px:m.position.x,py:m.position.y,pz:m.position.z,sg:1};m.castShadow=false;m.receiveShadow=true;G.add(m);return m};
+  const ojo=[P.ojoI,P.ojoD],ce=[P.ceI,P.ceD];
+  sg.forEach((s,i)=>{const ex=s*sx,ey=y0+.17,ez=z0-Math.abs(s)*.0;
+    add(new T.SphereGeometry(.058,18,14),[ex,ey,ez],null,[1,.82,.55],'blanco');
+    const lx=clamp(P.mx,-1,1)*.022,ly=clamp(P.my,-1,1)*.016;
+    add(new T.SphereGeometry(.031,14,12),[ex+lx,ey+ly,ez+.019],null,[1,1,.5],'pupila');
+    const open=clamp(ojo[i],0,1.15),cierra=clamp(1-open,0,1);if(cierra>.02)add(new T.SphereGeometry(.066,16,12),[ex,ey+.066*(1-cierra)*.82,ez+.002],null,[1.04,Math.max(.05,cierra*.86),.62]);
+    const alza=ce[i]*.05+(open>1?(open-1)*.01:0);
+    add(new T.BoxGeometry(.125,.019,.026),[ex,ey+.105+alza,ez+.04],[0,0,-P.ceT*.5*s],null,'ceja');
+  });
+  add(new T.SphereGeometry(.032,14,10),[0,y0,z0+.026],null,[1,1.25,1.1]);
+  const w=.1*P.anch,ym=y0-.16,n=7,pu=[],pl=[],ab=P.boca*.085;
+  for(let k=0;k<n;k++){const t=k/(n-1)*2-1,x=t*w,cur=t*t,side=(t>0?1:-1)*Math.abs(t),lad=P.lad*.03*t,cr=P.sonr*.04*cur+lad,zz=z0-.01-cur*.018;
+    pu.push([x,ym+cr+(1-cur)*.0,zz+.012*(1-cur)]);pl.push([x,ym+cr-ab*(1-cur*.85)-(1-cur)*.006,zz+.008*(1-cur)])}
+  add(v3dExtraTubo(pu,.0105,.0105,14),[0,0,0],null,null,'labio');add(v3dExtraTubo(pl,.0125,.0125,14),[0,0,0],null,null,'labio');
+  if(ab>.012){const fill=add(new T.SphereGeometry(1,16,10),[0,ym-ab*.5+P.sonr*.01,z0-.012],null,[w*.88,ab*.5+.004,.008],'boca')}
+}
+let V3_ROS_R=null;
+/* mide dónde está la superficie de la cara de este cuerpo y pega el rostro ahí (cada cuerpo tiene la cabeza de otro tamaño) */
+function v3dRosAjusta(q,e,f,W){const T=V3.T,P=v3dRosP(f.cabeza.ros),k=P.k,um=e.model.userData,key=k+'';let fit=um.rosFit?.key===key?um.rosFit:null;
+  if(!fit){let mesh=null;e.model.traverse(o=>{if(!mesh&&o.isSkinnedMesh)mesh=o});if(!mesh)return;const x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3();W.extractBasis(x,y,z);const sz=z.length();if(!sz)return;const d=z.clone().normalize().multiplyScalar(-1),rc=new T.Raycaster(new T.Vector3(),d,0,sz*3);
+    const prof=yy=>{rc.ray.origin.set(0,yy,1).applyMatrix4(W);const h=rc.intersectObject(mesh,false)[0];return h?1-h.distance/sz:null};
+    let yn=-.1,zn=-9;for(let yy=-.45;yy<=.1;yy+=.025){const zz=prof(yy);if(zz!=null&&zz>zn){zn=zz;yn=yy}}
+    const zh=prof(yn+.17*k);if(zh==null)return;fit=um.rosFit={key,zh,dy:yn}}
+  const dz=fit.zh-.33*k;q.g.children.forEach(m=>{const b=m.userData.b0;if(m.userData.gr==='rostro'&&b){b.pz+=dz;b.py+=fit.dy}});V3.dirty=true}
+function v3dRostroHTML(f){const c=f.cabeza||{},R=c.ros||{},on=!!R.on,P=v3dRosP(R);
+  return `<div class="v3-g"><b>Rostro</b><p class="hint" style="margin:0">Ojos, cejas, nariz y boca que siguen a la cabeza. Pon tu cara frente a la cámara y el rostro hace los gestos que tú haces; también puedes copiar una foto.</p>
+  <div class="prow"><button class="btn sm ${on?'pri':''}" data-act="v3d-ros-on">${on?'✓ Rostro puesto (quitar)':'Poner un rostro'}</button></div>
+  <div class="prow"><label class="btn sm">🙂 Copiar de una foto<input type="file" accept="image/*" data-ros-foto hidden></label><button class="btn sm pri" data-act="v3d-cam-ch" data-m="cara">${V3.camStream&&V3.camModo==='cara'?'❄ Congelar mi gesto':'📷 Copiar mi cara con la cámara'}</button></div>${on?`<details class="v3-d"><summary>Afinar a mano</summary>${V3_ROS_SL.map(([n,k,a,b,st])=>slF(n,'cabeza.ros.'+k,a,b,st,P[k],'')).join('')}</details>`:''}<p class="hint" id="v3d-ros-msg" style="margin:0"></p></div>`}
+function v3dManosCamHTML(){const l=S.v3d.manoLado||'R';
+  return `<div class="v3-g"><b>Copiar tu mano</b><p class="hint" style="margin:0">Pon tu mano frente a la cámara (o elige una foto) y los dedos del maniquí la copian. Elige cuál mano del maniquí se mueve.</p>
+  <div class="chips"><button class="ch xs ${l==='L'?'on':''}" data-act="v3d-mano-lado" data-l="L">Su mano izquierda</button><button class="ch xs ${l==='R'?'on':''}" data-act="v3d-mano-lado" data-l="R">Su mano derecha</button></div>
+  <div class="prow"><label class="btn sm">✋ Copiar de una foto<input type="file" accept="image/*" data-mano-foto hidden></label><button class="btn sm" data-act="v3d-cam-ch" data-m="mano">${V3.camStream&&V3.camModo==='mano'?'❄ Congelar':'📷 Copiar con la cámara'}</button></div></div>`}
+async function v3dVision(k,modo){V3.vt=V3.vt||{};V3.vtm=V3.vtm||{};
+  if(!V3.vt[k]){const b='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/',M=await import(b+'+esm'),fs=await M.FilesetResolver.forVisionTasks(b+'wasm');
+    V3.vt[k]=await (k==='cara'?M.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:modo,numFaces:1,outputFaceBlendshapes:true}):M.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:modo,numHands:1}));V3.vtm[k]=modo}
+  if(V3.vtm[k]!==modo){await V3.vt[k].setOptions({runningMode:modo});V3.vtm[k]=modo}return V3.vt[k]}
+function v3dRosDeBlend(cat){const g=n=>cat[n]||0,m=(a,b)=>(g(a)+g(b))/2,cl=clamp;const dI=g('browDownLeft'),dD=g('browDownRight'),inn=g('browInnerUp');
+  const r=n=>Math.round(n*100)/100;
+  return {ojoI:r(cl(1-g('eyeBlinkLeft')*1.05+g('eyeWideLeft')*.15-g('eyeSquintLeft')*.2,0,1.15)),ojoD:r(cl(1-g('eyeBlinkRight')*1.05+g('eyeWideRight')*.15-g('eyeSquintRight')*.2,0,1.15)),
+    ceI:r(cl(g('browOuterUpLeft')-dI+inn*.35,-1,1)),ceD:r(cl(g('browOuterUpRight')-dD+inn*.35,-1,1)),ceT:r(cl(inn*1.2-(dI+dD)/2*1.4,-1,1)),
+    boca:r(cl(g('jawOpen')*1.1+g('mouthFunnel')*.2,0,1)),sonr:r(cl(m('mouthSmileLeft','mouthSmileRight')*1.3-m('mouthFrownLeft','mouthFrownRight')*1.3,-1,1)),
+    anch:r(cl(1+m('mouthStretchLeft','mouthStretchRight')*.5-g('mouthPucker')*.5,.5,1.5)),lad:r(cl((g('mouthSmileRight')-g('mouthSmileLeft'))*1.5,-1,1)),
+    mx:r(cl(((g('eyeLookInLeft')-g('eyeLookOutLeft'))+(g('eyeLookOutRight')-g('eyeLookInRight')))/2*1.6,-1,1)),my:r(cl(((g('eyeLookUpLeft')+g('eyeLookUpRight'))-(g('eyeLookDownLeft')+g('eyeLookDownRight')))/2*1.6,-1,1))}}
+function v3dCurlsDeMano(W){const ang=(a,b,c)=>{const u=[W[a].x-W[b].x,W[a].y-W[b].y,W[a].z-W[b].z],v=[W[c].x-W[b].x,W[c].y-W[b].y,W[c].z-W[b].z],d=u[0]*v[0]+u[1]*v[1]+u[2]*v[2],n=Math.hypot(...u)*Math.hypot(...v)||1;return Math.acos(clamp(d/n,-1,1))*180/Math.PI},k=(x,a,b)=>clamp((a-x)/(a-b),0,1),r=n=>Math.round(n*100)/100;
+  const dedo=m=>r(.65*k(ang(m+1,m+2,m+3),175,65)+.35*k(ang(0,m+1,m+2),170,95));
+  return [r(.6*k(ang(2,3,4),172,110)+.4*k(ang(1,2,3),172,130)),dedo(4),dedo(8),dedo(12),dedo(16)]}
+function v3dChAplica(tipo,r){const s=S.v3d,f=s.figs?.[s.sel||0];if(!f)return false;
+  if(tipo==='cara'){const cat={};for(const c of (r.faceBlendshapes?.[0]?.categories||[]))cat[c.categoryName]=c.score;if(!Object.keys(cat).length)return false;f.cabeza=f.cabeza||{};f.cabeza.ros={...(f.cabeza.ros||{}),...v3dRosDeBlend(cat),on:true};}
+  else{const W=r.worldLandmarks?.[0]||r.landmarks?.[0];if(!W)return false;const l=s.manoLado||'R';f.dedos=f.dedos||{L:V3_MANOS['Relajada'].slice(),R:V3_MANOS['Relajada'].slice()};f.dedos[l]=v3dCurlsDeMano(W);const en=V3.figs?.[s.sel||0];if(en)v3dManos(en.model,f)}
+  V3.dirty=true;return true}
+async function v3dChFoto(tipo,blob){const msg=t=>{const m=$(tipo==='cara'?'#v3d-ros-msg':'#v3d-foto-msg')||$('#v3d-foto-msg');if(m)m.textContent=t};msg('Buscando '+(tipo==='cara'?'la cara':'la mano')+'… (la primera vez baja el detector)');
+  try{const det=await v3dVision(tipo,'IMAGE'),bm=await createImageBitmap(blob),r=det.detect(bm);bm.close?.();if(!v3dChAplica(tipo,r)){msg('No encontré '+(tipo==='cara'?'una cara':'una mano')+' en esa imagen. Prueba con una más cercana y de frente.');return}
+    v3dPanel();const m=$(tipo==='cara'?'#v3d-ros-msg':'#v3d-foto-msg');if(m)m.textContent=tipo==='cara'?'Listo: copié la expresión. Afínala con los deslizantes.':'Listo: copié los dedos. Puedes ajustarlos dedo por dedo.'}
+  catch(e){console.error(e);msg('No pude leer la imagen o bajar el detector. Revisa tu conexión.')}}
+async function v3dCamCH(modo){const msg=t=>{const m=$(modo==='cara'?'#v3d-ros-msg':'#v3d-foto-msg')||$('#v3d-foto-msg');if(m)m.textContent=t};if(V3.camStream){v3dCamStop();V3.camModo=null;v3dPanel();return}
+  if(!navigator.mediaDevices?.getUserMedia){msg('Este navegador no permite abrir la cámara aquí. Usa «Copiar de una foto».');return}
+  msg('Abriendo la cámara… (la primera vez baja el detector)');let det;
+  try{V3.camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});det=await v3dVision(modo,'VIDEO')}
+  catch(e){console.error(e);v3dCamStop();v3dPanel();msg(e&&e.name==='NotAllowedError'?'La cámara está bloqueada. En el iPad: Ajustes > Safari (o la app) > Cámara > Permitir.':'No pude abrir la cámara o el detector. Usa «Copiar de una foto».');return}
+  const box=$('#v3d-cv');if(!box||!V3.open){v3dCamStop();return}
+  const v=document.createElement('video');v.id='v3d-camv';v.playsInline=true;v.muted=true;v.srcObject=V3.camStream;v.style.cssText='position:absolute;right:8px;bottom:8px;width:150px;border-radius:10px;border:2px solid var(--accent);transform:scaleX(-1);z-index:4;background:#000;pointer-events:none';box.append(v);
+  try{await v.play()}catch{}V3.camModo=modo;v3dPanel();msg(modo==='cara'?'Listo: pon tu cara frente a la cámara y haz gestos.':'Listo: muestra tu mano abierta frente a la cámara.');
+  V3.camOn=true;let ult=0;const lazo=()=>{if(!V3.camOn||!V3.open)return;V3.camRaf=requestAnimationFrame(lazo);const t=performance.now();if(t-ult<70||v.readyState<2)return;ult=t;
+    try{const r=det.detectForVideo(v,t);const f=S.v3d.figs?.[S.v3d.sel||0],ant=modo==='cara'?{...(f?.cabeza?.ros||{})}:null;if(!v3dChAplica(modo,r))return;
+      if(ant&&f.cabeza.ros){const n=f.cabeza.ros;for(const k of Object.keys(V3_ROS0))if(typeof ant[k]==='number'&&typeof n[k]==='number'&&k!=='z'&&k!=='y')n[k]=ant[k]+(n[k]-ant[k])*.55}}catch(e){console.error(e)}};
+  lazo()}
 /* ---- pose desde tu cámara (en vivo), una foto o una descripción ---- */
 function v3dFotoHTML(s){const refs=(S.P[S.cur]?.refs||[]).filter(r=>r.src||r.asset).slice(0,40),act=!!V3.camStream;
   return `<div class="v3-g"><b>Tu cámara</b><p class="hint" style="margin:0">Ponte frente a la cámara del iPad: el maniquí copia tu cuerpo y tu cabeza en vivo. Cuando te guste la pose, congélala y la ajustas con los controles. La imagen no se graba ni se envía: se procesa en tu aparato.</p>
@@ -15666,7 +15746,7 @@ function v3dFotoHTML(s){const refs=(S.P[S.cur]?.refs||[]).filter(r=>r.src||r.ass
    <div class="v3-g"><b>Una foto</b><div class="prow"><label class="btn sm">📸 Tomar o elegir una foto<input type="file" id="v3d-foto" accept="image/*" hidden></label>${refs.length?`<select data-v3fotoref="1" aria-label="Usar una referencia de este proyecto"><option value="">…o una referencia del proyecto</option>${refs.map((r,i)=>`<option value="${esc(r.id)}">${esc(r.nombre||r.archivo||('Referencia '+(i+1)))}</option>`).join('')}</select>`:''}</div>
     <p class="hint" style="margin:0">Detecta hasta 4 personas y las acomoda. La primera vez baja el detector (unos 9 MB).</p></div>
    <div class="v3-g"><b>Una descripción</b><textarea id="v3d-desc" placeholder="Ej. de pie con los brazos cruzados, mirando a la derecha" style="min-height:56px">${esc(s.desc||'')}</textarea><div class="prow"><button class="btn sm" data-act="v3d-pose-texto">Ponerlo en pose</button></div><p class="hint" id="v3d-desc-msg" style="margin:0"></p></div>
-   <p class="hint" id="v3d-foto-msg" style="margin:0"></p>`}
+   ${v3dManosCamHTML()}<p class="hint" id="v3d-foto-msg" style="margin:0"></p>`}
 async function v3dDetectorVideo(){if(V3.plv)return V3.plv;const b='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/',M=await import(b+'+esm'),fs=await M.FilesetResolver.forVisionTasks(b+'wasm');
   return V3.plv=await M.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1})}
 function v3dCamStop(){V3.camOn=false;cancelAnimationFrame(V3.camRaf);if(V3.camStream){V3.camStream.getTracks().forEach(t=>t.stop());V3.camStream=null}$('#v3d-camv')?.remove()}
@@ -15773,7 +15853,7 @@ async function v3dPoseDeFoto(blob){const msg=t=>{const m=$('#v3d-foto-msg');if(m
   catch(e){console.error(e);msg('No pude cargar el detector. Revisa tu conexión e inténtalo de nuevo.')}finally{bm?.close?.()}}
 
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#v3d'))return;
-  if(t.id==='v3d-foto'&&t.files?.[0]){v3dPoseDeFoto(t.files[0]);t.value='';return}
+  if(t.dataset.rosFoto!==undefined&&t.files?.[0]){v3dChFoto('cara',t.files[0]);t.value='';return}if(t.dataset.manoFoto!==undefined&&t.files?.[0]){v3dChFoto('mano',t.files[0]);t.value='';return}if(t.id==='v3d-foto'&&t.files?.[0]){v3dPoseDeFoto(t.files[0]);t.value='';return}
   if(t.dataset.v3fotoref!==undefined&&t.value){const r=(S.P[S.cur]?.refs||[]).find(x=>x.id===t.value);t.value='';if(r)blobDeRef(r).then(v3dPoseDeFoto).catch(()=>{const m=$('#v3d-foto-msg');if(m)m.textContent='No pude abrir esa imagen.'})}});
 function v3dPosePedido(){const rg=k=>'['+V3_RANGOS[k][0]+'..'+V3_RANGOS[k][1]+']',P=S.v3d.pose,act=Object.fromEntries(Object.keys(V3_RANGOS).map(k=>[k,Math.round(P[k]||0)]));
   return `Claude, pon mi cuerpo 3D en la pose de la imagen que te adjunto. Respóndeme SOLO con un bloque JSON con los ángulos en grados (puedes añadir "nombre" y "giro").
@@ -16726,7 +16806,8 @@ let V3_EX_ID='';
 function v3dExtrasGrupo(ids,mat){const T=V3.T,G=new T.Group(),add=(geo,p,r,s)=>{const m=new T.Mesh(geo,mat);m.position.set(...p);if(r)m.rotation.set(...r);if(s)m.scale.set(...s);m.userData.gr=(V3_EXTRAS.find(x=>x[0]===V3_EX_ID)||[])[2];m.userData.b0={sx:m.scale.x,sy:m.scale.y,sz:m.scale.z,rz:m.rotation.z,px:m.position.x,py:m.position.y,pz:m.position.z,sg:Math.sign(m.position.x)||1};m.castShadow=m.receiveShadow=true;G.add(m);return m},cono=(r,h,seg=12)=>{const g=new T.ConeGeometry(r,h,seg);g.translate(0,h/2,0);return g};
   const par=(fn)=>{for(const sg of [1,-1])fn(sg)};
   for(const id of ids){V3_EX_ID=id;
-    if(id==='orejas_pico')par(s=>add(cono(.13,.42),[s*.3,.4,-.06],[-.15,0,-s*.28]));
+    if(id==='rostro')v3dRostroMallas(G,mat,V3_ROS_R);
+    else if(id==='orejas_pico')par(s=>add(cono(.13,.42),[s*.3,.4,-.06],[-.15,0,-s*.28]));
     else if(id==='orejas_gato')par(s=>add(cono(.17,.3),[s*.27,.43,0],[-.05,0,-s*.2]));
     else if(id==='orejas_redondas')par(s=>add(new T.SphereGeometry(.17,14,10),[s*.34,.42,-.1],null,[1,1,.55]));
     else if(id==='orejas_largas')par(s=>add(cono(.1,.85),[s*.2,.46,-.08],[-.08,0,-s*.14]));
@@ -16751,10 +16832,10 @@ function v3dCabezaDesp(x,y,z,c){const sm=(a,b,v)=>{const t=Math.min(1,Math.max(0
   const sf=sm(0,.45,z)*(1-sm(-.12,.3,y));dz+=hoc*.6*sf;dx-=x*hocA*sf*.65;dy-=(y+.12)*hocA*sf*.45;const nb=sm(.05,-.42,z)*sm(-.4,.1,y);dz-=nuc*.28*nb;dy-=nuc*.05*nb;dy+=fre*.3*sm(0,.5,y);const jb=sm(-.05,-.5,y)*sm(-.25,.3,z);dy-=man*.25*jb;dz+=man*.15*jb;const cb=(1-sm(0,.35,Math.abs(y+.05)))*sm(-.1,.3,z);dx+=x*pom*.45*cb;dy+=Math.min(y,0)*alt*.5;dx+=x*tr*y*1.25;
   if(cu>.001){const ux=x/.4,uy=y/.5,uz=z/.45,mx=Math.max(Math.abs(ux),Math.abs(uy),Math.abs(uz));if(mx>.001){const fq=Math.hypot(ux,uy,uz)/mx,k=(fq-1)*cu*1.15*sm(-.5,-.15,y);dx+=x*k;dy+=y*k;dz+=z*k}}return [dx,dy,dz]}
 function v3dExtrasSync(){const T=V3.T;if(!T||!V3.scene)return;V3.extras=V3.extras||new Map();const vivos=new Set();
-  (V3.figs||[]).forEach((e,i)=>{const f=S.v3d?.figs?.[i],ex=f?.cabeza?.ex,bn=e.model?.userData?.bn;if(!e.model||!ex?.length||!bn?.Head||!bn.HeadTop_End)return;vivos.add(e.model);
-    const clave=JSON.stringify(ex),sig=[f.mat,S.v3d.material,S.v3d.capa,S.v3d.arcilla,i].join('|');let q=V3.extras.get(e.model);
-    if(!q||q.clave!==clave){if(q){V3.scene.remove(q.g);q.g.traverse(o=>o.geometry?.dispose?.())}q={g:v3dExtrasGrupo(ex,v3dMatFig(i)),clave,sig};q.g.matrixAutoUpdate=false;V3.scene.add(q.g);V3.extras.set(e.model,q)}
-    else if(q.sig!==sig){q.sig=sig;q.g.traverse(o=>{if(o.isMesh)o.material=v3dMatFig(i)})}
+  (V3.figs||[]).forEach((e,i)=>{const f=S.v3d?.figs?.[i],ex=v3dExList(f),bn=e.model?.userData?.bn;if(!e.model||!ex?.length||!bn?.Head||!bn.HeadTop_End)return;vivos.add(e.model);
+    const clave=JSON.stringify([ex,f.cabeza.ros]),sig=[f.mat,S.v3d.material,S.v3d.capa,S.v3d.arcilla,i].join('|');let q=V3.extras.get(e.model);
+    if(!q||q.clave!==clave){if(q){V3.scene.remove(q.g);q.g.traverse(o=>o.geometry?.dispose?.())}V3_ROS_R=f.cabeza.ros;q={g:v3dExtrasGrupo(ex,v3dMatFig(i)),clave,sig,nuevo:true};q.g.matrixAutoUpdate=false;V3.scene.add(q.g);V3.extras.set(e.model,q)}
+    else if(q.sig!==sig){q.sig=sig;q.g.traverse(o=>{if(o.isMesh&&!o.userData.mk)o.material=v3dMatFig(i)})}
     {const c0=f.cabeza,orT=c0.orT||1,orA=c0.orA||0,T0b=Math.max(.4,Math.min(2.5,c0.exT||1)),sy=1.3*T0b,sx=sy*(1+(c0.anc||0)*.5),hay=['hoc','hocA','nuc','fre','man','pom','alt','cuad','tri'].some(k=>c0[k]);
       q.g.children.forEach(m=>{const b=m.userData.b0;if(!b)return;const oj=m.userData.gr==='orejas';if(oj){m.scale.set(b.sx*orT,b.sy*orT,b.sz*orT);m.rotation.z=b.rz+orA*b.sg*.55}
         let px=b.px*(oj?1+orA*.3:1),py=b.py,pz=b.pz;
@@ -16769,11 +16850,11 @@ function v3dExtrasSync(){const T=V3.T;if(!T||!V3.scene)return;V3.extras=V3.extra
     const sk=[];e.model.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.cmask)sk.push(o)});const o0=sk[0],P=o0?v3dCuelloPar(e.model,f,o0):null;
     if(P){const inv=new T.Matrix4().copy(o0.matrixWorld).invert(),L=new T.Matrix4().multiplyMatrices(inv,W),O=new T.Vector3().setFromMatrixPosition(L),ex_=new T.Vector3(),ey=new T.Vector3(),ez=new T.Vector3();L.extractBasis(ex_,ey,ez);const mv=p=>v3dCuelloCPU(p,P,1),O2=mv(O),sx=ex_.length(),a=mv(O.clone().add(ex_)).sub(O2),b=mv(O.clone().add(ey)).sub(O2),c=mv(O.clone().add(ez)).sub(O2);
       W=new T.Matrix4().multiplyMatrices(o0.matrixWorld,new T.Matrix4().makeBasis(a,b,c).setPosition(O2))}
-    q.g.matrix.copy(W);q.g.matrixWorld.copy(W);q.g.updateMatrixWorld(true)});
+    if(q.nuevo){q.nuevo=false;if(f.cabeza.ros?.on){try{v3dRosAjusta(q,e,f,W)}catch(er){console.error(er)}}}q.g.matrix.copy(W);q.g.matrixWorld.copy(W);q.g.updateMatrixWorld(true)});
   for(const [m,q] of [...V3.extras])if(!vivos.has(m)){V3.scene.remove(q.g);q.g.traverse(o=>o.geometry?.dispose?.());V3.extras.delete(m)}}
 function v3dCabezaExHTML(f){const c=f.cabeza||{},ex=c.ex||[],grupos=[['orejas','Orejas'],['cuernos','Cuernos'],['colmillos','Colmillos'],['cresta','Cresta'],['cabello','Cabello']];
   return `<p class="hint" style="margin:6px 0 2px"><b>Orejas, cuernos y colmillos</b> (siguen a la cabeza)</p>${grupos.map(([g,n])=>`<div class="chips"><span class="lbl">${n}</span><button class="ch xs ${!V3_EXTRAS.some(x=>x[2]===g&&ex.includes(x[0]))?'on':''}" data-act="v3d-cab-ex" data-k="" data-g="${g}">Ninguno</button>${V3_EXTRAS.filter(x=>x[2]===g).map(([k,nn])=>`<button class="ch xs ${ex.includes(k)?'on':''}" data-act="v3d-cab-ex" data-k="${k}" data-g="${g}">${nn}</button>`).join('')}</div>`).join('')}${ex.length?slF('Tamaño de las piezas','cabeza.exT',.4,2.5,.05,c.exT||1,'×'):''}${ex.some(k=>/^orejas/.test(k))?slF('Orejas: más grandes ↔ más chicas','cabeza.orT',.4,3.5,.05,c.orT||1,'×')+slF('Orejas: abrirlas ↔ pegarlas','cabeza.orA',-.8,1.2,.05,c.orA||0,''):''}`}
-function v3dCabezaHTML(f){const c=f.cabeza||{};return `<div class="v3-g"><b>Forma de la cabeza</b><p class="hint" style="margin:0">Deforma el cráneo: hocico (largo, fino), nuca, frente, mandíbula y pómulos. Parte de una cabeza de ejemplo y afina con los deslizantes. Sigue la pose y sale en el .glb / .obj.</p><div class="chips">${Object.keys(V3_CABEZAS).map(k=>`<button class="ch xs" data-act="v3d-cabeza" data-k="${k}">${k}</button>`).join('')}</div>${V3_CABEZA_SL.map(([k,n,a,b])=>slF(n,'cabeza.'+k,a,b,.05,c[k]||0,'')).join('')}${v3dCabezaExHTML(f)}</div>`}
+function v3dCabezaHTML(f){const c=f.cabeza||{};return `<div class="v3-g"><b>Forma de la cabeza</b><p class="hint" style="margin:0">Deforma el cráneo: hocico (largo, fino), nuca, frente, mandíbula y pómulos. Parte de una cabeza de ejemplo y afina con los deslizantes. Sigue la pose y sale en el .glb / .obj.</p><div class="chips">${Object.keys(V3_CABEZAS).map(k=>`<button class="ch xs" data-act="v3d-cabeza" data-k="${k}">${k}</button>`).join('')}</div>${V3_CABEZA_SL.map(([k,n,a,b])=>slF(n,'cabeza.'+k,a,b,.05,c[k]||0,'')).join('')}${v3dCabezaExHTML(f)}</div>${v3dRostroHTML(f)}`}
 function v3dAnatHTML(f){const cu=f.cuello||{},co=f.cola||{},c=f.cx||{};
   return `<div class="v3-g"><b>Cuello y cola (anatomía de criatura)</b><p class="hint" style="margin:0">Experimenta con anatomías que no son humanas: un cuello larguísimo que se curva como serpiente o cisne, y una cola con su propia forma. Todo sigue la pose del personaje y sale en el .glb / .obj.</p>
     <b class="lbl">Cuello</b><div class="chips">${Object.keys(V3_CUELLOS).map(k=>`<button class="ch xs" data-act="v3d-anat" data-t="cuello" data-k="${k}">${k}</button>`).join('')}</div>
@@ -17162,7 +17243,7 @@ function v3dCuerpoHTML00(s){const gui=v3dGuiasHTML(s);const f=s.figs?.[s.sel||0]
   ${v3dCabezaHTML(f)}
   <div class="v3-g"><b>Tono de piel de este personaje</b><p class="hint" style="margin:0">Para estudiar cómo se comporta la luz en distintos tonos, desde piel muy clara hasta muy oscura.</p><div class="chips"><button class="ch xs ${!f.mat?'on':''}" data-act="v3d-piel" data-k="">Como el material general</button>${Object.entries(V3_MATS).filter(([,v])=>v.t).map(([k,v])=>`<button class="ch xs ${f.mat===k?'on':''}" data-act="v3d-piel" data-k="${k}"><i class="v3-dot" style="background:${v.c}"></i>${v.n.replace('Piel ','')}</button>`).join('')}</div></div>
   <div class="v3-g"><b>Manos y pies</b>${mano('L','Mano izquierda')}${mano('R','Mano derecha')}<div class="prow"><button class="btn xs" data-act="v3d-mano-copia" data-l="L">Copiar la izquierda a la derecha</button><button class="btn xs" data-act="v3d-mano-copia" data-l="R">Copiar la derecha a la izquierda</button></div><div class="prow"><button class="btn xs" data-act="v3d-mano-var" data-l="L" title="Cambia un poco cada dedo para que no se vea de molde">Variar la izquierda</button><button class="btn xs" data-act="v3d-mano-var" data-l="R">Variar la derecha</button></div>
-    <details class="v3-d"><summary>Dedo por dedo</summary>${['L','R'].map(l=>'<b class="lbl">'+(l==='L'?'Mano izquierda':'Mano derecha')+'</b>'+V3_DEDOS_N.map((n,i)=>slF(n,'dedos.'+l+'.'+i,0,1,.02,f.dedos[l][i]??0,'')).join('')).join('')}</details>
+    <details class="v3-d"><summary>Dedo por dedo</summary>${v3dManosCamHTML()}${['L','R'].map(l=>'<b class="lbl">'+(l==='L'?'Mano izquierda':'Mano derecha')+'</b>'+V3_DEDOS_N.map((n,i)=>slF(n,'dedos.'+l+'.'+i,0,1,.02,f.dedos[l][i]??0,'')).join('')).join('')}</details>
     ${slF('Separar dedos · mano izquierda','abre.L',0,1,.02,f.abre?.L||0,'')}${slF('Separar dedos · mano derecha','abre.R',0,1,.02,f.abre?.R||0,'')}<div class="chips"><span class="lbl">Pies rápidos</span>${V3_PIES_RAPIDOS.map(([n],i)=>`<button class="ch xs" data-act="v3d-pies" data-k="${i}">${n}</button>`).join('')}</div>${slF('Pie izquierdo: punta arriba ↔ abajo','pies.L',-40,50,1,f.pies.L||0,'°')}${slF('Pie derecho: punta arriba ↔ abajo','pies.R',-40,50,1,f.pies.R||0,'°')}${slF('Dedos del pie izquierdo: levantar ↔ doblar','dedoPie.L',-35,55,1,f.dedoPie?.L||0,'°')}${slF('Dedos del pie derecho: levantar ↔ doblar','dedoPie.R',-35,55,1,f.dedoPie?.R||0,'°')}</div>`}
 /* ============ Objetos (props): muebles y armas de Quaternius (CC0) y formas para armar la escena ============ */
 const V3_PROPS_N=['Silla','Silla acolchada','Sofá','Sofá largo','Cama','Mesa','Mesa de centro','Banca','Banco','Mesa grande','Caja de madera','Cofre','Barril','Espada','Hacha','Pico','Escudo','Antorcha','Maniquí de entrenamiento','Yunque','Mesa de trabajo','Caldero','Cubeta'];
@@ -18862,6 +18943,9 @@ async function accionBase(a,el){
     case 'dib-3d':{dibAbre($('#v3d-cv'),{tipo:'3d',bottom:84});break}
     case 'dib-ref':{const lb=$('#overlay .lightbox'),im=lb?.querySelector('img');if(!im)return true;if(!im.complete||!im.naturalWidth){toast('Espera a que cargue la imagen');return true}
       const h=document.createElement('div');h.className='dib-host';im.replaceWith(h);h.append(im);lb.removeAttribute('data-act');lb.style.cursor='default';$('[data-act=dib-ref]')?.remove();dibAbre(h,{tipo:'img',img:im,alCerrar:()=>{$('#overlay').innerHTML=''}});break}
+    case 'v3d-ros-on':{const f=S.v3d.figs?.[S.v3d.sel||0];if(f){f.cabeza=f.cabeza||{};f.cabeza.ros=f.cabeza.ros?.on?{...f.cabeza.ros,on:false}:{...v3dRosP(f.cabeza.ros),on:true};V3.dirty=true;v3dPanel()}break}
+    case 'v3d-mano-lado':{S.v3d.manoLado=ds.l==='L'?'L':'R';v3dPanel();break}
+    case 'v3d-cam-ch':{v3dCamCH(ds.m==='cara'?'cara':'mano');break}
     case 'v3d-cam':{v3dCamIni();break}
     case 'v3d-cam-stop':{v3dCamStop();S.v3d.preset='Pose con cámara';v3dPose();v3dPanel();break}
     case 'v3d-cam-foto':{v3dCamFoto();break}
