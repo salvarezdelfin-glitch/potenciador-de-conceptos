@@ -14938,6 +14938,31 @@ function v3dPoseDeLandmarks(W){const T=V3.T,V=T.Vector3,rad=Math.PI/180,deg=180/
     const v=dir(hp,ks).applyQuaternion(Qp.clone().invert());out['l'+s+'s']=cl('l'+s+'s',Math.atan2(v.z,-v.y)*deg);out['l'+s+'p']=cl('l'+s+'p',sg*as(v.x)*deg);
     const Qh=Qp.clone().multiply(E(-out['l'+s+'s'],0,sg*out['l'+s+'p'])),sl=dir(ks,as_).applyQuaternion(Qh.invert());out['l'+s+'k']=cl('l'+s+'k',Math.max(0,Math.atan2(-sl.z,-sl.y)*deg))}
   return {pose:out,giro:clamp(th*deg,-180,180)}}
+/* ---- pose desde tu cámara (en vivo), una foto o una descripción ---- */
+function v3dFotoHTML(s){const refs=(S.P[S.cur]?.refs||[]).filter(r=>r.src||r.asset).slice(0,40),act=!!V3.camStream;
+  return `<div class="v3-g"><b>Tu cámara</b><p class="hint" style="margin:0">Ponte frente a la cámara del iPad: el maniquí copia tu cuerpo y tu cabeza en vivo. Cuando te guste la pose, congélala y la ajustas con los controles. La imagen no se graba ni se envía: se procesa en tu aparato.</p>
+    <div class="prow">${act?'<button class="btn pri" data-act="v3d-cam-stop">❄ Congelar esta pose</button><button class="btn" data-act="v3d-cam-foto">📸 Congelar y afinar con foto</button>':'<button class="btn pri" data-act="v3d-cam">📷 Copiar mi pose con la cámara</button>'}</div></div>
+   <div class="v3-g"><b>Una foto</b><div class="prow"><label class="btn sm">📸 Tomar o elegir una foto<input type="file" id="v3d-foto" accept="image/*" hidden></label>${refs.length?`<select data-v3fotoref="1" aria-label="Usar una referencia de este proyecto"><option value="">…o una referencia del proyecto</option>${refs.map((r,i)=>`<option value="${esc(r.id)}">${esc(r.nombre||r.archivo||('Referencia '+(i+1)))}</option>`).join('')}</select>`:''}</div>
+    <p class="hint" style="margin:0">Detecta hasta 4 personas y las acomoda. La primera vez baja el detector (unos 9 MB).</p></div>
+   <div class="v3-g"><b>Una descripción</b><textarea id="v3d-desc" placeholder="Ej. de pie con los brazos cruzados, mirando a la derecha" style="min-height:56px">${esc(s.desc||'')}</textarea><div class="prow"><button class="btn sm" data-act="v3d-pose-texto">Ponerlo en pose</button></div><p class="hint" id="v3d-desc-msg" style="margin:0"></p></div>
+   <p class="hint" id="v3d-foto-msg" style="margin:0"></p>`}
+async function v3dDetectorVideo(){if(V3.plv)return V3.plv;const b='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/',M=await import(b+'+esm'),fs=await M.FilesetResolver.forVisionTasks(b+'wasm');
+  return V3.plv=await M.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO',numPoses:1})}
+function v3dCamStop(){V3.camOn=false;cancelAnimationFrame(V3.camRaf);if(V3.camStream){V3.camStream.getTracks().forEach(t=>t.stop());V3.camStream=null}$('#v3d-camv')?.remove()}
+async function v3dCamIni(){const msg=t=>{const m=$('#v3d-foto-msg');if(m)m.textContent=t};if(V3.camStream)return;
+  if(!navigator.mediaDevices?.getUserMedia){msg('Este navegador no permite abrir la cámara aquí. Usa «Tomar o elegir una foto».');return}
+  msg('Abriendo la cámara… (la primera vez baja el detector, unos 6 MB)');
+  let det;try{V3.camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});det=await v3dDetectorVideo()}
+  catch(e){console.error(e);v3dCamStop();v3dPanel();msg(e&&e.name==='NotAllowedError'?'La cámara está bloqueada. En el iPad: Ajustes > Safari (o la app) > Cámara > Permitir.':'No pude abrir la cámara o el detector. Revisa la conexión y el permiso de cámara, o usa «Tomar o elegir una foto».');return}
+  const box=$('#v3d-cv');if(!box||!V3.open){v3dCamStop();return}
+  const v=document.createElement('video');v.id='v3d-camv';v.playsInline=true;v.muted=true;v.srcObject=V3.camStream;v.style.cssText='position:absolute;right:8px;bottom:8px;width:150px;border-radius:10px;border:2px solid var(--accent);transform:scaleX(-1);z-index:4;background:#000;pointer-events:none';box.append(v);
+  try{await v.play()}catch{}v3dPanel();msg('Listo: muévete frente a la cámara. Cuerpo entero a unos 2 m funciona mejor.');
+  V3.camOn=true;let ult=0;const suav=(a,b)=>typeof a==='number'&&typeof b==='number'?a+(b-a)*.55:b;
+  const lazo=()=>{if(!V3.camOn||!V3.open)return;V3.camRaf=requestAnimationFrame(lazo);const t=performance.now();if(t-ult<80||v.readyState<2)return;ult=t;
+    try{const r=det.detectForVideo(v,t),W=r.worldLandmarks?.[0];if(!W)return;const o=v3dPoseDeLandmarks(W),S3=S.v3d,P=S3.pose;for(const k of Object.keys(o.pose))P[k]=suav(P[k],o.pose[k]);S3.giro.y=Math.round(suav(S3.giro.y,clamp(o.giro,-180,180)));S3.preset='Pose con cámara';v3dPose()}catch(e){console.error(e)}};
+  lazo()}
+async function v3dCamFoto(){const v=$('#v3d-camv');if(!v||!v.videoWidth){v3dCamStop();v3dPanel();return}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));v3dCamStop();v3dPanel();v3dPoseDeFoto(blob)}
 /* ---- escena descrita con palabras: «tres personajes peleando, uno da una patada karateka al otro» ---- */
 const V3_REL=[[/espalda con espalda/,'espalda'],[/de la mano|tomad\w* de la mano/,'mano'],[/abraz/,'abrazo'],[/persigu|persecu|corriendo tras/,'persigue'],[/proteg|defiend\w* al? (otro|ni)/,'protege'],[/arrodill|ante el|se inclina ante/,'ante'],[/formacion/,'v'],[/circulo/,'circulo'],[/convers|habl|platic/,'conversa'],[/pele|combat|luch|karate|patad|golpe|ataca|puñet|punet|boxe/,'pelea'],[/camin\w* juntos|grupo/,'grupo']];
 const V3_ATAQUE_RE=/Patada|Golpe|Estocada|Gancho|Uppercut|Codazo|Rodillazo|Corte|Embestida|Salto de ataque/;
@@ -16393,7 +16418,7 @@ function v3dCuerpoHTML(s){return v3dEnSecciones(v3dCuerpoHTML0(s),'cuerpo',[['Mi
 function v3dTabPose(s){const h=v3dTabPose0(s);if(s.modelo!=='maniqui')return h;
   const act=v3dActHTML(s),mood=v3dMoodsHTML(s);let r=h.replace(act,'').replace(mood,'');
   const i0=r.indexOf('<details class="v3-d" open><summary>Ponlo en una pose</summary>'),f0=r.indexOf('</details>',i0)+10,iT=r.indexOf('<details class="v3-d" open><summary>Torso y cabeza</summary>'),iR=r.lastIndexOf('<button class="btn sm" data-act="v3d-preset"');
-  if(i0<0||iT<0||iR<0)return h;
+  if(i0<0||iT<0||iR<0)return v3dSec('pose-foto','Pose desde tu cámara, una foto o una descripción',v3dFotoHTML(s),true)+h;
   const cab=r.slice(0,i0),desc=r.slice(i0,f0).replace('<details class="v3-d" open>','<details class="v3-d">').replace(/^<details class="v3-d">(<summary>[^<]*<\/summary>)/,'$1').replace(/<\/details>$/,''),mas=r.slice(f0,iT),aj=r.slice(iT,iR),rest=r.slice(iR);
   return cab+mood+act+v3dSec('pose-mas','Más poses: buscador y categorías',mas,false)+v3dSec('pose-aj','Ajuste fino con deslizadores (torso, brazos, piernas)',aj,false)+v3dSec('pose-desc','Pose desde una descripción, un boceto o una foto',desc.replace(/^<summary>[^<]*<\/summary>/,''),false)+rest}
 function v3dLamiaHTML(s){const f=s.figs?.[s.sel||0];if(!f)return '';const co=f.cola||{},on=!!co.lamia,sl=(l,k,a,b,st,v,u)=>slF(l,k,a,b,st,v,u),cr=['medusa','lamia','naga'].map(k=>V3_CRIATURAS.find(c=>c.k===k)).filter(Boolean),pos=['Medusa: elegante','Medusa: mirada hipnótica','Medusa: acecho','Medusa: ataque','Medusa: erguida y amenazante'].filter(n=>V3_POSES[n]),cab=(f.cabeza?.ex||[]).includes('serpientes');
@@ -17247,7 +17272,6 @@ async function v3dExporta(k){const p=S.P[S.cur],s=S.v3d;if(!V3.renderer||!V3.mod
 const v3dTabCuerpo=s=>s.modelo==='animal'?v3dTabAnimalCuerpo(s):s.modelo==='maniqui'?v3dCuerpoHTML(s):'<p class="hint">La complexión, las manos, los tonos de piel y la anatomía son para el cuerpo posable. Cambia a «Cuerpo» en la pestaña Modelo.</p>';
 const v3dTabObjetos=s=>v3dPropsHTML(s);
 const V3_TABS={escena:s=>v3dSec('esc-luz','Luz',v3dTabLuz(s),true)+v3dSec('esc-cam','Cámara, lente y fondo',v3dTabCamara(s),false),persp:v3dTabPersp,modelo:v3dTabModelo,pose:s=>(s.modelo==='maniqui'?v3dMovHTML(s):'')+v3dTabPose(s),cuerpo:v3dTabCuerpo,objetos:v3dTabObjetos,luz:v3dTabLuz,camara:v3dTabCamara,poses:s=>v3dEscenasHTML()+v3dTabPoses(s),guardar:s=>v3dEscenasHTML()+v3dTabGuardar(s)};
-function v3dNovedades(){let v=false;try{v=localStorage.getItem('cdc.v3dnov5')==='1'}catch{}if(v)return '';return `<div class="v3-nov"><b>Novedades del visor</b><ul><li><b>Modelo:</b> hasta 4 personajes, escenas y escenas con palabras.</li><li><b>Pose:</b> 100+ poses con buscador, desde foto o boceto, y arrastrar articulaciones.</li><li><b>Cuerpo:</b> <b>guías de proporción</b> (ojos, nariz, boca, medio del cuerpo, 8 cabezas), complexión, piel, manos y pies, esqueleto y volúmenes.</li><li><b>Cámara:</b> <b>perspectiva dramática</b> (exagera el escorzo sin cambiar el tamaño de la figura) y lente de 10 a 200 mm.</li><li><b>Luz:</b> <b>hoja de 8 luces</b> del mismo modelo, también en 3 valores.</li><li><b>Manos y pies:</b> 21 gestos, separar dedos, variar la mano y pies rápidos.</li><li><b>Objetos:</b> muebles, armas y formas (también en la pestaña Modelo).</li><li><b>Escenas:</b> 62 escenas de partida por tipo.</li><li><b>Luz:</b> 3 luces. <b>Cámara:</b> fondos y modo ligero para celular. <b>Poses:</b> tu biblioteca de fotos, que ahora se guarda en tu cuenta.</li></ul><button class="btn sm pri" data-act="v3d-nov">Entendido</button></div>`}
 /* pintar el modelo con la paleta: el color de tu paleta (del proyecto o de una pieza) se aplica al personaje elegido, o al modelo si es uno solo, en la pose que tienes */
 function v3dPalPintar(p,s){const f=s?.palFuente||'proy',x=f!=='proy'?p?.paletasPieza?.[f]:null;return (x?x.pal.map(z=>z.hex):(p?.mood?.paleta||[])).filter(Boolean).slice(0,8)}
 function v3dPintaHTML(s,p){const pal=v3dPalPintar(p,s),f=s.modelo==='maniqui'?s.figs?.[s.sel||0]:null,act=((f?f.col:s.colGen)||'').toLowerCase(),PP=p?.paletasPieza||{},fu=s.palFuente||'proy',multi=s.modelo==='maniqui'&&(s.figs?.length||0)>1;
@@ -17258,7 +17282,7 @@ function v3dPintaHTML(s,p){const pal=v3dPalPintar(p,s),f=s.modelo==='maniqui'?s.
     <span class="v3-sw">${pal.map(h=>`<button class="v3-c ${act===h.toLowerCase()?'on':''}" style="background:${esc(h)}" data-act="v3d-pinta" data-c="${esc(h)}" title="${esc(h)}" aria-label="Pintar con ${esc(h)}"></button>`).join('')}</span>
     <div class="prow">${multi?'<button class="btn xs" data-act="v3d-pinta-todo" title="Cada personaje recibe un color distinto de la paleta">Repartir la paleta entre los personajes</button>':''}<button class="btn ghost xs" data-act="v3d-pinta-quita">Quitar el color</button></div></details>`}
 function v3dPintaRefresca(){const s=S.v3d;s.arcilla=true;if(s.modelo!=='maniqui'||!s.figs?.length)v3dMaterial();v3dArcilla();v3dPanel();V3.dirty=true}
-function v3dPanelHTML(){const s=S.v3d,p=S.P[S.cur];return v3dNovedades()+v3dPasoHTML(s)+(V3_TABS[s.tab]||v3dTabGuardar)(s,p)+v3dBarra()+v3dSec('extras','Estilo de valores y pintar el modelo con tu paleta',v3dEstiloHTML()+v3dPintaHTML(s,p),false)}
+function v3dPanelHTML(){const s=S.v3d,p=S.P[S.cur];return v3dPasoHTML(s)+(V3_TABS[s.tab]||v3dTabGuardar)(s,p)+v3dBarra()+v3dSec('extras','Estilo de valores y pintar el modelo con tu paleta',v3dEstiloHTML()+v3dPintaHTML(s,p),false)}
 function v3dPorque(){const s=S.v3d,n=s.modelo==='maniqui'?(s.figs?.length>1?`Escena 3D con ${s.figs.length} personajes${s.figs.some(f=>f.nom)?' ('+s.figs.map(f=>f.nom).filter(Boolean).join(', ')+')':''}`:`Pose 3D: ${s.preset}`):s.modelo==='loomis'?'Cabeza de Loomis con luz':s.modelo==='animal'?`Maniquí de animal: ${V3_AN_SP[s.animal?.sp]?.n||''}${s.animal?.preset?' · '+s.animal.preset:''}`:s.modelo==='formas'?`Estudio de luz sobre ${s.forma}`:'Estudio 3D de '+(s.mioNombre||'modelo');return `${n} · luz ${s.luzN||'a mano'}`}
 /* Cada paso del visor 3D mostraba TODOS sus bloques abiertos a la vez (el de Pose medía más de 7 000 px y el de Modelo, 6 400). Aquí los bloques grandes se pliegan
    en secciones con su título y su número de botones, y solo se abre la primera. Lo que abras o cierres tú se recuerda (S.v3d.sec), como en el resto de secciones. */
@@ -17281,7 +17305,7 @@ async function v3dAbrir(modo,tab){if(V3.open)return;v3dPoseLibMejora();v3dPosesL
   if(!V3.open||V3.tk!==tk)return;$('#v3d-carga')?.remove();v3dInit();if(S.v3d.persp)v3dPerspAplica();v3dPanel();v3dModelo();v3dCuerposCarga()}
 const V3_RT=['renderer','scene','camera','controls','key','hemi','rim','suelo','rej','mat','ro','raf','model','anillo','figs','matsF','matsK','matsC','propObjs','anat','colas','extras'];/* lo que vive solo mientras el visor está abierto */
 const v3dPerspGuardaCfg=()=>{const P=S.v3d?.persp;if(P)S.v3d.perspCfg={camH:P.camH,D:P.D,guias:P.guias,grid:P.grid,fondo:P.fondo}};
-function v3dCerrar(){S.v3d=null;V3.perspTex=null;V3.perspBg=null;clearTimeout(V3.rT);V3.open=false;cancelAnimationFrame(V3.raf);
+function v3dCerrar(){try{v3dCamStop()}catch{}S.v3d=null;V3.perspTex=null;V3.perspBg=null;clearTimeout(V3.rT);V3.open=false;cancelAnimationFrame(V3.raf);
   try{V3.ro?.disconnect();V3.controls?.dispose();if(V3.model&&!V3.figs)v3dDispone(V3.model);V3.anillo?.geometry?.dispose();V3.anillo?.material?.dispose();Object.values(V3.matsF||{}).forEach(m=>m.dispose());Object.values(V3.matsK||{}).forEach(m=>m.dispose());Object.values(V3.matsC||{}).forEach(m=>m.dispose());[V3.suelo,V3.rej].forEach(o=>{o?.geometry?.dispose();o?.material?.dispose()});V3.mat?.dispose();V3.renderer?.dispose();V3.renderer?.forceContextLoss?.()}catch{}
   V3_RT.forEach(k=>V3[k]=null);V3.mixer=null;V3.bones=[];$('#overlay').innerHTML=''}
 async function v3dGuardar(modo){const p=S.P[S.cur],s=S.v3d;if(!V3.renderer||!p)return;
@@ -18084,7 +18108,6 @@ async function accionBase(a,el){
     case 'v3d-guia-todo':{v3dEncuadra();V3.dirty=true;break}
     case 'v3d-capa':{S.v3d.capa=ds.k;v3dMaterial();v3dArcilla();v3dAnatConstruye();v3dPanel();break}
     case 'v3d-cuerpo-del':v3dCuerpoQuita(ds.k);break;
-    case 'v3d-nov':{try{localStorage.setItem('cdc.v3dnov5','1')}catch{}v3dPanel();break}
     case 'v3d-prop-reor':{const p=(S.v3d.props||[]).find(x=>x.id===S.v3d.propSel);if(p){p.q=null;p.rx=p.ry=p.rz=0;v3dPropsPos();v3dPanel()}break}
     case 'v3d-prop-dup':{const S3=S.v3d,p=(S3.props||[]).find(x=>x.id===S3.propSel);if(p){const n={...p,id:uid(),x:clamp((p.x||0)+.5,-3.2,3.2)};S3.props.push(n);S3.propSel=n.id;v3dPropsMonta();v3dPanel()}break}
     case 'v3d-cx':{const f=S.v3d.figs?.[S.v3d.sel||0],c=V3_COMPLEXION[ds.k]||V3_MONSTRUO[ds.k];if(f&&c){const {esc,...r}=c;f.cx={...r};f.esc=esc;const en=V3.figs?.[S.v3d.sel||0];if(en){v3dColoca(en.model,f);v3dAnillo()}v3dPanel()}break}
@@ -18115,6 +18138,9 @@ async function accionBase(a,el){
       try{const r=await fetch(u);if(!r.ok)throw new Error('http');const b=await r.blob();if(b.size>150*1048576){toast('Ese archivo pesa demasiado (máx. 150 MB)');return}let nom='modelo.glb';try{nom=decodeURIComponent(u.split('?')[0].split('/').pop()||nom)}catch{}await v3dCargaArchivo(new File([b],nom))}catch{toast('Ese sitio no deja cargar el archivo desde aquí. Descárgalo y súbelo con «Cargar un modelo».')}break}
     case 'v3d-pose-copiar':copiarTexto(v3dPosePedido(),'Petición copiada: pégamela en el chat con tu imagen de la pose');break;
     case 'v3d-bz-ajusta':bzEditor();break;
+    case 'v3d-cam':{v3dCamIni();break}
+    case 'v3d-cam-stop':{v3dCamStop();S.v3d.preset='Pose con cámara';v3dPose();v3dPanel();break}
+    case 'v3d-cam-foto':{v3dCamFoto();break}
     case 'v3d-pose-texto':{const t=($('#v3d-desc')?.value||S.v3d.desc||'').trim();S.v3d.desc=t;if(!t){const m=$('#v3d-desc-msg');if(m)m.textContent='Escribe primero cómo es la pose.';return}v3dPoseTexto(t);break}
     case 'v3d-ejemplo':{const t=V3_EJEMPLOS[+ds.i];if(!t)return;S.v3d.desc=t;v3dPoseTexto(t);break}
     case 'v3d-pose-aplicar':{const e=v3dPoseAplica($('#v3d-pose-txt')?.value||'');if(e){const m=$('#v3d-pose-msg');if(m)m.textContent=e;toast(e);return}v3dPanel();toast('Pose aplicada');break}
