@@ -454,6 +454,11 @@ textarea,input[type=text],.field select,.prow select,.prow input{background:var(
 .sl-full{display:flex;flex-direction:column;align-items:center;gap:8px;max-height:100%}.sl-full img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:6px}
 .lightbox{position:fixed;inset:0;background:rgba(8,9,12,.88);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50;cursor:zoom-out}
 .lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+.dib-host{position:relative;display:inline-block;line-height:0}.lightbox .dib-host img{max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);object-fit:contain}
+.dib-bar{position:fixed;left:8px;right:8px;margin:0 auto;width:fit-content;max-width:calc(100vw - 16px);z-index:9999;display:flex;flex-direction:column;gap:6px;max-width:96vw;padding:8px;border-radius:16px;background:var(--surface,#16181d);border:1px solid var(--line,#333);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.dib-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}.dib-p{flex-direction:column;gap:6px}
+.dib-b{min-height:38px;min-width:38px;padding:2px 8px;border-radius:10px;border:1px solid var(--line,#333);background:transparent;color:inherit;font:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.dib-b small{font-size:10px;opacity:.8}@media(max-width:760px){.dib-b small{display:none}.dib-r{gap:4px}}.dib-b.on{background:var(--accent,#ff6a3d);color:#000;border-color:transparent}
+.dib-c{width:34px;height:34px;border-radius:50%;border:2px solid var(--line,#555);cursor:pointer;padding:0}.dib-c.on{outline:3px solid var(--accent,#ff6a3d)}.dib-bar label{display:flex;gap:6px;align-items:center;font-size:12px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:14px;z-index:60}
 .banner{background:var(--warn-bg);color:var(--ink);border-radius:6px;padding:8px 12px;font-size:13px}
 /* ---------- Cerebro del proyecto ---------- */
@@ -14938,6 +14943,62 @@ function v3dPoseDeLandmarks(W){const T=V3.T,V=T.Vector3,rad=Math.PI/180,deg=180/
     const v=dir(hp,ks).applyQuaternion(Qp.clone().invert());out['l'+s+'s']=cl('l'+s+'s',Math.atan2(v.z,-v.y)*deg);out['l'+s+'p']=cl('l'+s+'p',sg*as(v.x)*deg);
     const Qh=Qp.clone().multiply(E(-out['l'+s+'s'],0,sg*out['l'+s+'p'])),sl=dir(ks,as_).applyQuaternion(Qh.invert());out['l'+s+'k']=cl('l'+s+'k',Math.max(0,Math.atan2(-sl.z,-sl.y)*deg))}
   return {pose:out,giro:clamp(th*deg,-180,180)}}
+/* ============ Dibujar encima (Apple Pencil): sobre el visor 3D y sobre cualquier referencia ampliada ============
+   Capa de dibujo con pinceles, presión, deshacer/rehacer y exportación. Los trazos se guardan normalizados, así que se pueden reexportar a cualquier tamaño.
+   Con el Apple Pencil dibuja solo el lápiz (la palma y los dedos se ignoran); con mouse o dedo dibuja si no se ha usado un lápiz. */
+const DIB_PIN=[['lapiz','Lápiz','✏️',3,.9,.35,'duro','source-over'],['pluma','Tinta','🖋',4,1,.6,'duro','source-over'],['pincel','Pincel','🖌',16,1,.15,'suave','source-over'],['marcador','Marcador','🖍',16,.55,null,'duro','multiply'],['resaltador','Resaltador','🟨',28,.3,null,'duro','multiply'],['aero','Aerógrafo','💨',48,.2,null,'acum','source-over'],['carbon','Carboncillo','▓',12,.5,.4,'rugoso','source-over'],['borrador','Borrador','🧽',24,1,null,'duro','destination-out']].map(([k,n,i,s,o,pr,m,c])=>({k,n,i,s,o,pr,m,c}));
+const DIB_COL=['#111111','#ffffff','#ff5a36','#f5b82e','#3fbf6f','#2f7bff','#8b5cf6','#e11d48'];
+function dibRgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function dibSello(c,x,y,r,col,B,a){
+  if(B.m==='suave'||B.m==='acum'){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,dibRgba(col,a));g.addColorStop(B.m==='suave'?.65:0,dibRgba(col,a));g.addColorStop(1,dibRgba(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+  else if(B.m==='rugoso'){c.fillStyle=dibRgba(col,a);const h=k=>{const v=Math.sin(x*12.9898+y*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};for(let i=0;i<7;i++){const t=h(i)*6.283,d=Math.sqrt(h(i+9))*r;c.beginPath();c.arc(x+Math.cos(t)*d,y+Math.sin(t)*d,Math.max(.6,r*.22),0,6.283);c.fill()}}
+  else{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()}}
+function dibTrazo(ctx,st,W,H,tmp){const B=DIB_PIN.find(b=>b.k===st.b)||DIB_PIN[0],P=st.p;if(!P.length)return;
+  const directo=B.k==='borrador'||B.m==='acum'||B.m==='rugoso',c=directo?ctx:tmp.getContext('2d');
+  if(!directo){tmp.width=W;tmp.height=H}else{ctx.save();ctx.globalCompositeOperation=B.c}
+  const a=directo?st.o:1,rad=pr=>st.s*W/2*(B.pr!=null?B.pr+(1-B.pr)*pr:1);
+  let px=P[0][0]*W,py=P[0][1]*H,pr0=P[0][2];dibSello(c,px,py,rad(pr0),st.c,B,a);
+  for(let i=1;i<P.length;i++){const x=P[i][0]*W,y=P[i][1]*H,r1=rad(P[i][2]),d=Math.hypot(x-px,y-py),n=Math.max(1,Math.ceil(d/Math.max(1,r1*.28)));
+    for(let k=1;k<=n;k++){const t=k/n;dibSello(c,px+(x-px)*t,py+(y-py)*t,rad(pr0+(P[i][2]-pr0)*t),st.c,B,a)}px=x;py=y;pr0=P[i][2]}
+  if(directo)ctx.restore();else{ctx.save();ctx.globalAlpha=st.o;ctx.globalCompositeOperation=B.c;ctx.drawImage(tmp,0,0);ctx.restore()}}
+function dibRedibuja(D){const c=D.base.getContext('2d'),W=D.base.width,H=D.base.height;c.clearRect(0,0,W,H);for(const st of D.tr)dibTrazo(c,st,W,H,D.tmp)}
+function dibAjusta(D){const r=D.host.getBoundingClientRect(),k=Math.min(window.devicePixelRatio||1,2),W=Math.max(2,Math.round(r.width*k)),H=Math.max(2,Math.round(r.height*k));
+  if(D.base.width===W&&D.base.height===H)return;for(const c of [D.base,D.live]){c.width=W;c.height=H}dibRedibuja(D)}
+async function dibExporta(D){const c=document.createElement('canvas'),tmp=document.createElement('canvas');let W,H;
+  if(D.tipo==='img'){const im=D.img,k=Math.min(1,3000/Math.max(im.naturalWidth,im.naturalHeight));W=Math.round(im.naturalWidth*k);H=Math.round(im.naturalHeight*k);c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H)}
+  else{const rd=V3.renderer;rd.render(V3.scene,V3.camera);const dom=rd.domElement;W=dom.width;H=dom.height;c.width=W;c.height=H;c.getContext('2d').drawImage(dom,0,0)}
+  const g=c.getContext('2d');for(const st of D.tr)dibTrazo(g,st,W,H,tmp);return new Promise(r=>c.toBlob(r,'image/png'))}
+function dibCierra(D){clearInterval(D.iv);D.obs?.disconnect();D.base.remove();D.live.remove();D.bar.remove();D.host.__dib=null;if(D.tipo==='3d'&&V3.controls)V3.controls.enabled=true}
+function dibActiva(D,on){D.on=on;D.live.style.pointerEvents=on?'auto':'none';D.live.style.cursor=on?'crosshair':'default';if(D.tipo==='3d'&&V3.controls)V3.controls.enabled=!on;D.bar.querySelector('[data-d=modo]').textContent=on?'✋ Mover la vista':'✏️ Dibujar';D.bar.querySelector('[data-d=panel]').style.display=on?'flex':'none'}
+function dibAbre(host,o){if(!host)return;if(host.__dib){dibActiva(host.__dib,!host.__dib.on);return}
+  if(getComputedStyle(host).position==='static')host.style.position='relative';
+  const mk=z=>{const c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:'+z+';touch-action:none';host.append(c);return c};
+  const D={host,tipo:o.tipo,img:o.img,tr:[],redo:[],tmp:document.createElement('canvas'),b:'lapiz',col:'#111111',size:3,op:.9,on:false,pen:false,base:mk(4),live:mk(5)};host.__dib=D;D.base.style.pointerEvents='none';
+  const bar=D.bar=document.createElement('div');bar.className='dib-bar';bar.style.bottom=(o.bottom||12)+'px';
+  const btn=(d,t,tt)=>`<button class="dib-b" data-d="${d}" title="${tt||t}" aria-label="${tt||t}">${t}</button>`;
+  bar.innerHTML=`<div class="dib-r">${btn('modo','✏️ Dibujar','Activar o desactivar el dibujo')}${btn('undo','↶','Deshacer')}${btn('redo','↷','Rehacer')}${btn('clear','🗑','Borrar todo')}${btn('png','⬇ PNG','Descargar imagen')}${btn('bib','📚','Guardar en mi Biblioteca')}${btn('x','✕','Quitar el dibujo')}</div>
+   <div class="dib-p" data-d="panel" style="display:none"><div class="dib-r">${DIB_PIN.map(b=>`<button class="dib-b" data-pin="${b.k}" title="${b.n}"><span>${b.i}</span><small>${b.n}</small></button>`).join('')}</div>
+   <div class="dib-r">${DIB_COL.map(c=>`<button class="dib-c" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}<input type="color" data-d="color" value="#111111" aria-label="Otro color"></div>
+   <div class="dib-r"><label>Tamaño <input type="range" min="1" max="90" value="3" data-d="size"></label><label>Opacidad <input type="range" min="5" max="100" value="90" data-d="op"></label></div></div>`;
+  document.body.append(bar);const sel=()=>{bar.querySelectorAll('[data-pin]').forEach(b=>b.classList.toggle('on',b.dataset.pin===D.b));bar.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('on',b.dataset.col===D.col))};
+  const pon=k=>{const B=DIB_PIN.find(b=>b.k===k);D.b=k;D.size=B.s;D.op=B.o;bar.querySelector('[data-d=size]').value=B.s;bar.querySelector('[data-d=op]').value=Math.round(B.o*100);sel()};sel();
+  bar.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;
+    if(b.dataset.pin){pon(b.dataset.pin);return}if(b.dataset.col){D.col=b.dataset.col;if(D.b==='borrador')pon('lapiz');sel();return}
+    if(d==='modo')dibActiva(D,!D.on);else if(d==='undo'){const s=D.tr.pop();if(s){D.redo.push(s);dibRedibuja(D)}}else if(d==='redo'){const s=D.redo.pop();if(s){D.tr.push(s);dibRedibuja(D)}}
+    else if(d==='clear'){if(D.tr.length&&confirm('¿Borrar todo el dibujo?')){D.redo=D.tr.splice(0).reverse();dibRedibuja(D)}}
+    else if(d==='png'||d==='bib'){try{const bl=await dibExporta(D);if(!bl)throw 0;if(d==='png'){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='dibujo-encima.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Imagen descargada')}else{await bibSube([new File([bl],'dibujo-encima.png',{type:'image/png'})]);toast('Guardado en tu Biblioteca (Por clasificar)')}}catch{toast('No se pudo exportar')}}
+    else if(d==='x'){dibCierra(D);o.alCerrar?.()}});
+  bar.addEventListener('input',e=>{const d=e.target.dataset.d;if(d==='size')D.size=+e.target.value;else if(d==='op')D.op=e.target.value/100;else if(d==='color'){D.col=e.target.value;if(D.b==='borrador')pon('lapiz');sel()}});
+  let cur=null;const pt=(e)=>{const r=D.live.getBoundingClientRect(),pr=e.pointerType==='pen'?(e.pressure||.5):1;return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,pr]};
+  D.live.addEventListener('pointerdown',e=>{if(!D.on)return;if(e.pointerType==='pen')D.pen=true;if(D.pen&&e.pointerType!=='pen')return;e.preventDefault();try{D.live.setPointerCapture(e.pointerId)}catch{}
+    const r=D.live.getBoundingClientRect();cur={b:D.b,c:D.col,s:D.size/Math.max(1,r.width),o:D.op,p:[pt(e)],id:e.pointerId};D.redo=[];dibMueve(D,cur,true)});
+  D.live.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;e.preventDefault();for(const q of (e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]))cur.p.push(pt(q));dibMueve(D,cur,false)});
+  const fin=e=>{if(!cur||e.pointerId!==cur.id)return;const st=cur;cur=null;D.tr.push(st);const c=D.live.getContext('2d');c.clearRect(0,0,D.live.width,D.live.height);if(st.b!=='borrador')dibTrazo(D.base.getContext('2d'),st,D.base.width,D.base.height,D.tmp)};
+  D.live.addEventListener('pointerup',fin);D.live.addEventListener('pointercancel',fin);
+  D.iv=setInterval(()=>{if(!D.host.isConnected)dibCierra(D)},800);D.obs=new ResizeObserver(()=>dibAjusta(D));D.obs.observe(host);dibAjusta(D);dibActiva(D,true)}
+function dibMueve(D,st,primero){const B=st.b,W=D.live.width,H=D.live.height;
+  if(B==='borrador'){const n=st.p.length,seg={...st,p:n>1?st.p.slice(n-2):st.p};dibTrazo(D.base.getContext('2d'),seg,D.base.width,D.base.height,D.tmp);return}
+  const c=D.live.getContext('2d');c.clearRect(0,0,W,H);dibTrazo(c,st,W,H,D.tmp)}
 /* ---- pose desde tu cámara (en vivo), una foto o una descripción ---- */
 function v3dFotoHTML(s){const refs=(S.P[S.cur]?.refs||[]).filter(r=>r.src||r.asset).slice(0,40),act=!!V3.camStream;
   return `<div class="v3-g"><b>Tu cámara</b><p class="hint" style="margin:0">Ponte frente a la cámara del iPad: el maniquí copia tu cuerpo y tu cabeza en vivo. Cuando te guste la pose, congélala y la ajustas con los controles. La imagen no se graba ni se envía: se procesa en tu aparato.</p>
@@ -15932,7 +15993,7 @@ function v3dPiezasSync(){const T=V3.T;if(!T||!V3.scene)return;V3.pz=V3.pz||new M
 function v3dGzColores(tc){tc.traverse(o=>{const m=o.material;if(!m||!m.color||m._gz)return;m._gz=1;const h=m.color.getHex();let n=null;if(h===0x00ff00)n=0x2f7bff;else if(h===0x0000ff)n=0x7fd13b;if(n!==null){m.color.setHex(n);m._color=m.color.clone()}})}
 function v3dGzHover(){const G=V3.gz;return !!G&&[G.tr,G.ro,G.es].some(t=>t&&t.object&&t.axis)}
 function v3dGzBarra(){const box=$('#v3d-cv');if(!box)return;let d=$('#v3d-gzb');if(!d){d=document.createElement('div');d.id='v3d-gzb';d.style.cssText='position:absolute;left:8px;top:46px;z-index:6;display:flex;gap:4px;flex-wrap:wrap;max-width:70%';if(getComputedStyle(box).position==='static')box.style.position='relative';box.appendChild(d)}
-  const m=S.v3d.gzModo||'mover',act=S.v3d.hnd?'pose':(S.v3d.gizmo==='off'?'off':m),t=[['pose','✋ Posar'],['mover','↔ Mover'],['escalar','⤢ Escalar'],['off','👁 Solo ver']];d.className='v3-modos';d.innerHTML=t.map(([k,n])=>`<button class="ch ${act===k?'on':''}" data-act="v3d-gz-modo" data-k="${k}" aria-pressed="${act===k}">${n}</button>`).join('')+(S.v3d.gzSel&&S.v3d.gzSel!=='fig'?'<button class="ch xs" data-act="v3d-pz-sel" data-i="-1">Mover al personaje</button>':'')}
+  const m=S.v3d.gzModo||'mover',act=S.v3d.hnd?'pose':(S.v3d.gizmo==='off'?'off':m),t=[['pose','✋ Posar'],['mover','↔ Mover'],['escalar','⤢ Escalar'],['off','👁 Solo ver']];d.className='v3-modos';d.innerHTML=t.map(([k,n])=>`<button class="ch ${act===k?'on':''}" data-act="v3d-gz-modo" data-k="${k}" aria-pressed="${act===k}">${n}</button>`).join('')+'<button class="ch" data-act="dib-3d" title="Dibuja sobre la vista 3D con el Apple Pencil">✏️ Dibujar encima</button>'+(S.v3d.gzSel&&S.v3d.gzSel!=='fig'?'<button class="ch xs" data-act="v3d-pz-sel" data-i="-1">Mover al personaje</button>':'')}
 function v3dGizmoSync(){const T=V3.T,L=V3.lib;if(!T||!L?.TransformControls||!V3.scene||!V3.renderer||!V3.camera)return;const S3=S.v3d,on=S3.gizmo!=='off'&&S3.modelo==='maniqui'&&V3.figs?.length&&!v3dHojaCfg();let G=V3.gz;if(V3.pzScene!==V3.scene){V3.pz=new Map();V3.pzScene=V3.scene}
   if(G&&G.rend!==V3.renderer){[G.tr,G.ro,G.es].forEach(t=>{try{t.dispose()}catch(er){}});G=V3.gz=null}
   if(!G){G=V3.gz={prox:new T.Object3D(),arr:false,rend:V3.renderer};V3.scene.add(G.prox);const r0=V3.renderer.render.bind(V3.renderer);V3.renderer.render=(sc,cam)=>{const g=V3.gz;if(V3.gzLoop||!g||g.rend!==V3.renderer)return r0(sc,cam);const ts=[g.tr,g.ro,g.es].filter(Boolean),vs=ts.map(x=>x.visible);ts.forEach(x=>x.visible=false);try{return r0(sc,cam)}finally{ts.forEach((x,i)=>x.visible=vs[i])}};
@@ -17821,7 +17882,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='A'&&b.getAttribute('href')==='#')e.preventDefault();
   if(b.dataset.act==='zoom'){const img=b.tagName==='IMG'?b:b.closest('.ref-imgw,.pz,figure')?.querySelector('img')||b.previousElementSibling;if(!img)return;
-    const full=img.dataset.full,fu=full&&S.assets?.url?.(full);$('#overlay').innerHTML=`<div class="lightbox" data-act="unzoom"><img ${full&&!fu?`data-asset="${esc(full)}"`:`src="${esc(fu||img.currentSrc||img.src)}"`} alt=""></div>`;if(full&&!fu)S.assets?.hydrate?.();return}
+    const full=img.dataset.full,fu=full&&S.assets?.url?.(full);$('#overlay').innerHTML=`<div class="lightbox" data-act="unzoom"><img ${full&&!fu?`data-asset="${esc(full)}"`:`src="${esc(fu||img.currentSrc||img.src)}"`} alt=""><button class="btn" data-act="dib-ref" style="position:absolute;top:14px;left:14px;z-index:2">✏️ Dibujar encima</button></div>`;if(full&&!fu)S.assets?.hydrate?.();return}
   accion(b.dataset.act,b);
 });
 document.addEventListener('keyup',e=>{if(e.key==='Escape'){$('#overlay').innerHTML='';S.pres=null}});
@@ -18138,6 +18199,9 @@ async function accionBase(a,el){
       try{const r=await fetch(u);if(!r.ok)throw new Error('http');const b=await r.blob();if(b.size>150*1048576){toast('Ese archivo pesa demasiado (máx. 150 MB)');return}let nom='modelo.glb';try{nom=decodeURIComponent(u.split('?')[0].split('/').pop()||nom)}catch{}await v3dCargaArchivo(new File([b],nom))}catch{toast('Ese sitio no deja cargar el archivo desde aquí. Descárgalo y súbelo con «Cargar un modelo».')}break}
     case 'v3d-pose-copiar':copiarTexto(v3dPosePedido(),'Petición copiada: pégamela en el chat con tu imagen de la pose');break;
     case 'v3d-bz-ajusta':bzEditor();break;
+    case 'dib-3d':{dibAbre($('#v3d-cv'),{tipo:'3d',bottom:84});break}
+    case 'dib-ref':{const lb=$('#overlay .lightbox'),im=lb?.querySelector('img');if(!im)return true;if(!im.complete||!im.naturalWidth){toast('Espera a que cargue la imagen');return true}
+      const h=document.createElement('div');h.className='dib-host';im.replaceWith(h);h.append(im);lb.removeAttribute('data-act');lb.style.cursor='default';$('[data-act=dib-ref]')?.remove();dibAbre(h,{tipo:'img',img:im,alCerrar:()=>{$('#overlay').innerHTML=''}});break}
     case 'v3d-cam':{v3dCamIni();break}
     case 'v3d-cam-stop':{v3dCamStop();S.v3d.preset='Pose con cámara';v3dPose();v3dPanel();break}
     case 'v3d-cam-foto':{v3dCamFoto();break}
