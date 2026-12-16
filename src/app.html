@@ -458,7 +458,7 @@ textarea,input[type=text],.field select,.prow select,.prow input{background:var(
 .dib-bar{position:fixed;left:8px;right:8px;margin:0 auto;width:fit-content;max-width:calc(100vw - 16px);z-index:9999;display:flex;flex-direction:column;gap:6px;max-width:96vw;padding:8px;border-radius:16px;background:var(--surface,#16181d);border:1px solid var(--line,#333);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .dib-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}.dib-p{flex-direction:column;gap:6px}
 .dib-b{min-height:38px;min-width:38px;padding:2px 8px;border-radius:10px;border:1px solid var(--line,#333);background:transparent;color:inherit;font:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.dib-b small{font-size:10px;opacity:.8}@media(max-width:760px){.dib-b small{display:none}.dib-r{gap:4px}}.dib-b.on{background:var(--accent,#ff6a3d);color:#000;border-color:transparent}
-.dib-c{width:34px;height:34px;border-radius:50%;border:2px solid var(--line,#555);cursor:pointer;padding:0}.dib-c.on{outline:3px solid var(--accent,#ff6a3d)}.dib-bar label{display:flex;gap:6px;align-items:center;font-size:12px}
+.dib-n{font-size:12px;padding:0 4px}.dib-bar select{background:transparent;color:inherit;border:1px solid var(--line,#333);border-radius:8px;padding:4px;font:inherit;font-size:12px}.dib-c{width:34px;height:34px;border-radius:50%;border:2px solid var(--line,#555);cursor:pointer;padding:0}.dib-c.on{outline:3px solid var(--accent,#ff6a3d)}.dib-bar label{display:flex;gap:6px;align-items:center;font-size:12px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:14px;z-index:60}
 .banner{background:var(--warn-bg);color:var(--ink);border-radius:6px;padding:8px 12px;font-size:13px}
 /* ---------- Cerebro del proyecto ---------- */
@@ -3482,7 +3482,7 @@ function vDesatorar(){
   return `
   <h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Desatorarme</h1>
   <p class="intro">Cuando te atoras casi nunca es por técnica: es identidad, dirección, voz, arranque, cierre o el porqué. Elige <b>solo el que más te frena hoy</b> y haz su ejercicio. <span class="muted">Basado en la guía "Stuck" de Mick Javaid (método UNLOCK).</span></p>
-  ${rompeHTML()}${desPlanHTML()}
+  ${retoDiaHTML()}${rompeHTML()}${desPlanHTML()}
   <h3 style="margin:14px 0 6px">Si es algo más de fondo</h3>
   <div class="unlk">${UNLOCK.map(x=>`<button class="unl" data-act="unl" data-k="${x.k}" aria-pressed="${k===x.k}"><b>${x.k}</b><span>${esc(x.n)}</span></button>`).join('')}</div>
   ${card?`<div class="banner" style="background:var(--surface2)"><i>${esc(card.s)}</i> → <b>${esc(card.c)}</b></div>${body}`
@@ -14970,47 +14970,83 @@ function dibTrazo(ctx,st,W,H,tmp){const B=DIB_PIN.find(b=>b.k===st.b)||DIB_PIN[0
   for(let i=1;i<P.length;i++){const x=P[i][0]*W,y=P[i][1]*H,r1=rad(P[i][2]),d=Math.hypot(x-px,y-py),n=Math.max(1,Math.ceil(d/Math.max(1,r1*(B.sp||.28))));
     for(let k=1;k<=n;k++){const t=k/n;dibSello(c,px+(x-px)*t,py+(y-py)*t,rad(pr0+(P[i][2]-pr0)*t),st.c,B,a)}px=x;py=y;pr0=P[i][2]}
   if(directo)ctx.restore();else{ctx.save();ctx.globalAlpha=st.o;ctx.globalCompositeOperation=B.c;ctx.drawImage(tmp,0,0);ctx.restore()}}
-function dibRedibuja(D){const c=D.base.getContext('2d'),W=D.base.width,H=D.base.height;c.clearRect(0,0,W,H);for(const st of D.tr)dibTrazo(c,st,W,H,D.tmp)}
+function dibRedibuja(D){const W=D.base.width,H=D.base.height;D.meta.forEach((m,l)=>{const c=D.cap[l];if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.clearRect(0,0,W,H);for(const st of D.tr)if((st.l||0)===l)dibTrazo(g,st,W,H,D.tmp)});dibComponBase(D)}
+function dibComponBase(D){const W=D.base.width,H=D.base.height,a=D.base.getContext('2d'),b=D.basem.getContext('2d');a.clearRect(0,0,W,H);b.clearRect(0,0,W,H);D.meta.forEach((m,l)=>{if(m.vis)(m.mix==='m'?b:a).drawImage(D.cap[l],0,0)})}
+/* junta los trazos de un cuadro en un lienzo cualquiera (para exportar y para la animación) */
+function dibCompon(D,tr,W,H,g){const lc=document.createElement('canvas'),tmp=document.createElement('canvas');lc.width=W;lc.height=H;const lg=lc.getContext('2d');
+  D.meta.forEach((m,l)=>{if(!m.vis)return;const mine=tr.filter(x=>(x.l||0)===l);if(!mine.length)return;lg.clearRect(0,0,W,H);for(const st of mine)dibTrazo(lg,st,W,H,tmp);g.save();g.globalCompositeOperation=m.mix==='m'?'multiply':'source-over';g.drawImage(lc,0,0);g.restore()})}
+function dibOnion(D){if(!D.onion||D.f<1){D.oni.style.display='none';return}D.oni.style.display='block';const g=D.oni.getContext('2d');g.clearRect(0,0,D.oni.width,D.oni.height);dibCompon(D,D.fr[D.f-1].tr,D.oni.width,D.oni.height,g)}
+function dibIr(D,i){D.f=clamp(i,0,D.fr.length-1);D.tr=D.fr[D.f].tr;D.redo=[];dibRedibuja(D);dibOnion(D);dibUi(D)}
+function dibUi(D){const q=k=>D.bar.querySelector('[data-d='+k+']');
+  q('capas').innerHTML=D.meta.map((m,i)=>`<button class="dib-b ${i===D.ca?'on':''}" data-capa="${i}">${m.nom}</button><button class="dib-b" data-vis="${i}" title="Mostrar u ocultar">${m.vis?'👁':'🚫'}</button><button class="dib-b ${m.mix==='m'?'on':''}" data-mix="${i}" title="Multiplicar: oscurece lo de abajo, ideal para sombras sobre la imagen">×</button>`).join('')+(D.meta.length<4?'<button class="dib-b" data-d="addcapa">＋ Capa</button>':'');
+  q('cuadros').innerHTML=`<button class="dib-b" data-fr="prev" title="Cuadro anterior">◀</button><span class="dib-n">Cuadro ${D.f+1}/${D.fr.length}</span><button class="dib-b" data-fr="next" title="Cuadro siguiente">▶</button><button class="dib-b" data-fr="add" title="Cuadro nuevo en blanco">＋</button><button class="dib-b" data-fr="dup" title="Duplicar este cuadro">⧉</button><button class="dib-b" data-fr="del" title="Borrar este cuadro">🗑</button><button class="dib-b ${D.play?'on':''}" data-fr="play">${D.play?'⏹ Parar':'▶ Ver'}</button><button class="dib-b ${D.onion?'on':''}" data-fr="onion" title="Ver el cuadro anterior en tenue">🧅</button><select data-d="fps" aria-label="Cuadros por segundo">${[4,6,8,12,16].map(v=>`<option value="${v}" ${v===D.fps?'selected':''}>${v} fps</option>`).join('')}</select><button class="dib-b" data-fr="anim" title="Descargar la animación">⬇ Video</button><button class="dib-b" data-fr="hoja" title="Descargar todos los cuadros en una hoja">⬇ Hoja</button>`}
+function dibPlay(D,on){clearInterval(D.play);D.play=0;if(on&&D.fr.length>1){const W=D.base.width,H=D.base.height;D.pc=D.fr.map(fr=>{const c=document.createElement('canvas');c.width=W;c.height=H;dibCompon(D,fr.tr,W,H,c.getContext('2d'));return c});let i=D.f;D.oni.style.display='none';D.play=setInterval(()=>{i=(i+1)%D.pc.length;const a=D.base.getContext('2d');a.clearRect(0,0,W,H);D.basem.getContext('2d').clearRect(0,0,W,H);a.drawImage(D.pc[i],0,0);const n=D.bar.querySelector('.dib-n');if(n)n.textContent='Cuadro '+(i+1)+'/'+D.fr.length},1000/D.fps)}else{D.pc=null;dibRedibuja(D);dibOnion(D)}dibUi(D)}
+function dibCuadro(D,a){if(D.play&&a!=='play'&&a!=='fps'){dibPlay(D,false)}
+  if(a==='prev')dibIr(D,D.f-1);else if(a==='next')dibIr(D,D.f+1);
+  else if(a==='add'){D.fr.splice(D.f+1,0,{tr:[]});dibIr(D,D.f+1)}
+  else if(a==='dup'){D.fr.splice(D.f+1,0,{tr:JSON.parse(JSON.stringify(D.tr))});dibIr(D,D.f+1)}
+  else if(a==='del'){if(D.fr.length>1&&confirm('¿Borrar este cuadro?')){D.fr.splice(D.f,1);dibIr(D,D.f)}}
+  else if(a==='play')dibPlay(D,!D.play);
+  else if(a==='onion'){D.onion=!D.onion;dibOnion(D);dibUi(D)}
+  else if(a==='anim')dibAnim(D);else if(a==='hoja')dibHoja(D)}
+function dibClick(D,b){const ds=b.dataset;
+  if(ds.capa!==undefined){D.ca=+ds.capa;D.meta[D.ca].vis=true;dibComponBase(D);dibUi(D);return true}
+  if(ds.vis!==undefined){const m=D.meta[+ds.vis];m.vis=!m.vis;dibComponBase(D);dibUi(D);return true}
+  if(ds.mix!==undefined){const m=D.meta[+ds.mix];m.mix=m.mix==='m'?'n':'m';dibComponBase(D);dibUi(D);return true}
+  if(ds.d==='addcapa'){if(D.meta.length<4){D.meta.push({vis:true,mix:'n',nom:'Capa '+(D.meta.length+1)});D.ca=D.meta.length-1}dibUi(D);return true}
+  if(ds.fr){dibCuadro(D,ds.fr);return true}return false}
+function dibBaja(bl,nombre){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nombre;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function dibHoja(D){const f=dibFondo(D,900),n=D.fr.length,cols=Math.min(n,4),rows=Math.ceil(n/cols),c=document.createElement('canvas');c.width=cols*f.W;c.height=rows*f.H;const g=c.getContext('2d');
+  D.fr.forEach((fr,i)=>{const t=document.createElement('canvas');t.width=f.W;t.height=f.H;const tg=t.getContext('2d');tg.drawImage(f.c,0,0);dibCompon(D,fr.tr,f.W,f.H,tg);g.drawImage(t,(i%cols)*f.W,Math.floor(i/cols)*f.H)});
+  c.toBlob(b=>{if(b){dibBaja(b,'cuadros.png');toast('Hoja de cuadros descargada')}},'image/png')}
+async function dibAnim(D){if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){toast('Este navegador no graba video aquí: te bajo la hoja de cuadros');dibHoja(D);return}
+  const f=dibFondo(D,960),mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));if(!mime){dibHoja(D);return}
+  const cv=document.createElement('canvas');cv.width=f.W;cv.height=f.H;const g=cv.getContext('2d'),rec=new MediaRecorder(cv.captureStream(D.fps),{mimeType:mime}),partes=[];rec.ondataavailable=e=>{if(e.data.size)partes.push(e.data)};
+  const fin=new Promise(r=>rec.onstop=r);toast('Grabando la animación…');rec.start();
+  for(let rep=0;rep<2;rep++)for(const fr of D.fr){g.clearRect(0,0,f.W,f.H);g.drawImage(f.c,0,0);dibCompon(D,fr.tr,f.W,f.H,g);await new Promise(r=>setTimeout(r,1000/D.fps))}
+  rec.stop();await fin;dibBaja(new Blob(partes,{type:mime.split(';')[0]}),'animacion.'+(mime.startsWith('video/mp4')?'mp4':'webm'));toast('Animación descargada')}
+
 function dibAjusta(D){const r=D.host.getBoundingClientRect(),k=Math.min(window.devicePixelRatio||1,2),W=Math.max(2,Math.round(r.width*k)),H=Math.max(2,Math.round(r.height*k));
-  if(D.base.width===W&&D.base.height===H)return;for(const c of [D.base,D.live]){c.width=W;c.height=H}dibRedibuja(D)}
-async function dibExporta(D){const c=document.createElement('canvas'),tmp=document.createElement('canvas');let W,H;
-  if(D.tipo==='img'){const im=D.img,k=Math.min(1,3000/Math.max(im.naturalWidth,im.naturalHeight));W=Math.round(im.naturalWidth*k);H=Math.round(im.naturalHeight*k);c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H)}
-  else{const rd=V3.renderer;rd.render(V3.scene,V3.camera);const dom=rd.domElement;W=dom.width;H=dom.height;c.width=W;c.height=H;c.getContext('2d').drawImage(dom,0,0)}
-  const g=c.getContext('2d');for(const st of D.tr)dibTrazo(g,st,W,H,tmp);return new Promise(r=>c.toBlob(r,'image/png'))}
-function dibCierra(D){clearInterval(D.iv);D.obs?.disconnect();D.base.remove();D.live.remove();D.bar.remove();D.host.__dib=null;if(D.tipo==='3d'&&V3.controls)V3.controls.enabled=true}
+  if(D.base.width===W&&D.base.height===H)return;for(const c of [D.base,D.basem,D.oni,D.live,...D.cap]){c.width=W;c.height=H}dibRedibuja(D);dibOnion(D)}
+function dibFondo(D,max){const c=document.createElement('canvas');let W,H;
+  if(D.tipo==='img'){const im=D.img,k=Math.min(1,(max||3000)/Math.max(im.naturalWidth,im.naturalHeight));W=Math.round(im.naturalWidth*k);H=Math.round(im.naturalHeight*k);c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H)}
+  else{const rd=V3.renderer;rd.render(V3.scene,V3.camera);const dom=rd.domElement,k=Math.min(1,(max||4000)/Math.max(dom.width,dom.height));W=Math.round(dom.width*k);H=Math.round(dom.height*k);c.width=W;c.height=H;c.getContext('2d').drawImage(dom,0,0,W,H)}
+  return {c,W,H}}
+async function dibExporta(D){const f=dibFondo(D);dibCompon(D,D.tr,f.W,f.H,f.c.getContext('2d'));return new Promise(r=>f.c.toBlob(r,'image/png'))}
+function dibCierra(D){clearInterval(D.iv);D.obs?.disconnect();clearInterval(D.play);for(const c of [D.base,D.basem,D.oni,D.live])c.remove();D.bar.remove();D.host.__dib=null;if(D.tipo==='3d'&&V3.controls)V3.controls.enabled=true}
 function dibActiva(D,on){D.on=on;D.live.style.pointerEvents=on?'auto':'none';D.live.style.cursor=on?'crosshair':'default';if(D.tipo==='3d'&&V3.controls)V3.controls.enabled=!on;D.bar.querySelector('[data-d=modo]').textContent=on?'✋ Mover la vista':'✏️ Dibujar';D.bar.querySelector('[data-d=panel]').style.display=on?'flex':'none'}
 function dibAbre(host,o){if(!host)return;if(host.__dib){dibActiva(host.__dib,!host.__dib.on);return}
   if(getComputedStyle(host).position==='static')host.style.position='relative';
   const mk=z=>{const c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:'+z+';touch-action:none';host.append(c);return c};
-  const D={host,tipo:o.tipo,img:o.img,tr:[],redo:[],tmp:document.createElement('canvas'),b:'lapiz',col:'#111111',size:3,op:.9,on:false,pen:false,base:mk(4),live:mk(5)};host.__dib=D;D.base.style.pointerEvents='none';
+  const D={host,tipo:o.tipo,img:o.img,redo:[],tmp:document.createElement('canvas'),b:'lapiz',col:'#111111',size:3,op:.9,on:false,pen:false,oni:mk(3),base:mk(4),basem:mk(5),live:mk(6),meta:[{vis:true,mix:'n',nom:'Capa 1'}],ca:0,fr:[{tr:[]}],f:0,fps:8,onion:false,play:0,cap:[0,1,2,3].map(()=>document.createElement('canvas'))};D.tr=D.fr[0].tr;host.__dib=D;for(const c of [D.oni,D.base,D.basem])c.style.pointerEvents='none';D.oni.style.opacity='.3';D.oni.style.display='none';D.basem.style.mixBlendMode='multiply';
   const bar=D.bar=document.createElement('div');bar.className='dib-bar';bar.style.bottom=(o.bottom||12)+'px';
   const btn=(d,t,tt)=>`<button class="dib-b" data-d="${d}" title="${tt||t}" aria-label="${tt||t}">${t}</button>`;
   bar.innerHTML=`<div class="dib-r">${btn('modo','✏️ Dibujar','Activar o desactivar el dibujo')}${btn('undo','↶','Deshacer')}${btn('redo','↷','Rehacer')}${btn('clear','🗑','Borrar todo')}${btn('png','⬇ PNG','Descargar imagen')}${btn('bib','📚','Guardar en mi Biblioteca')}${btn('x','✕','Quitar el dibujo')}</div>
-   <div class="dib-p" data-d="panel" style="display:none"><div class="dib-r">${DIB_PIN.map(b=>`<button class="dib-b" data-pin="${b.k}" title="${b.n}"><span>${b.i}</span><small>${b.n}</small></button>`).join('')}</div>
+   <div class="dib-p" data-d="panel" style="display:none"><div class="dib-r" data-d="capas"></div><div class="dib-r" data-d="cuadros"></div><div class="dib-r">${DIB_PIN.map(b=>`<button class="dib-b" data-pin="${b.k}" title="${b.n}"><span>${b.i}</span><small>${b.n}</small></button>`).join('')}</div>
    <div class="dib-r">${DIB_COL.map(c=>`<button class="dib-c" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}<input type="color" data-d="color" value="#111111" aria-label="Otro color"></div>
    ${(()=>{const P=dibPaleta();return P.length?`<div class="dib-r"><small class="muted">Tu paleta</small>${P.map(c=>`<button class="dib-c" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>`:''})()}
    <div class="dib-r"><label class="dib-b" title="Usa una imagen tuya (la punta de uno de tus pinceles) como pincel"><span>＋</span><small>Pincel propio</small><input type="file" accept="image/*" data-d="propio" hidden></label></div>
    <div class="dib-r"><label>Tamaño <input type="range" min="1" max="90" value="3" data-d="size"></label><label>Opacidad <input type="range" min="5" max="100" value="90" data-d="op"></label></div></div>`;
   dibCargaPropios();bar.querySelector('[data-pin]').parentElement.innerHTML=DIB_PIN.map(b=>`<button class="dib-b" data-pin="${b.k}" title="${esc(b.n)}"><span>${b.i}</span><small>${esc(b.n)}</small></button>`).join('');
-  document.body.append(bar);const sel=()=>{bar.querySelectorAll('[data-pin]').forEach(b=>b.classList.toggle('on',b.dataset.pin===D.b));bar.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('on',b.dataset.col===D.col))};
+  document.body.append(bar);dibUi(D);const sel=()=>{bar.querySelectorAll('[data-pin]').forEach(b=>b.classList.toggle('on',b.dataset.pin===D.b));bar.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('on',b.dataset.col===D.col))};
   const pon=k=>{const B=DIB_PIN.find(b=>b.k===k);D.b=k;D.size=B.s;D.op=B.o;bar.querySelector('[data-d=size]').value=B.s;bar.querySelector('[data-d=op]').value=Math.round(B.o*100);sel()};sel();
-  bar.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;
+  bar.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;if(dibClick(D,b))return;
     if(b.dataset.pin){pon(b.dataset.pin);return}if(b.dataset.col){D.col=b.dataset.col;if(D.b==='borrador')pon('lapiz');sel();return}
     if(d==='modo')dibActiva(D,!D.on);else if(d==='undo'){const s=D.tr.pop();if(s){D.redo.push(s);dibRedibuja(D)}}else if(d==='redo'){const s=D.redo.pop();if(s){D.tr.push(s);dibRedibuja(D)}}
     else if(d==='clear'){if(D.tr.length&&confirm('¿Borrar todo el dibujo?')){D.redo=D.tr.splice(0).reverse();dibRedibuja(D)}}
     else if(d==='png'||d==='bib'){try{const bl=await dibExporta(D);if(!bl)throw 0;if(d==='png'){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='dibujo-encima.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Imagen descargada')}else{await bibSube([new File([bl],'dibujo-encima.png',{type:'image/png'})]);toast('Guardado en tu Biblioteca (Por clasificar)')}}catch{toast('No se pudo exportar')}}
     else if(d==='x'){dibCierra(D);o.alCerrar?.()}});
   bar.addEventListener('change',async e=>{if(e.target.dataset.d!=='propio'||!e.target.files?.[0])return;const f=e.target.files[0];e.target.value='';try{const m=await dibMascara(f),L=S.ajustes.dibPinceles=S.ajustes.dibPinceles||[];if(L.length>=12)L.shift();const x={k:'p'+Date.now().toString(36),n:(f.name||'Propio').replace(/\.[a-z0-9]+$/i,'').slice(0,14)||'Propio',d:m.toDataURL('image/png'),s:40,sp:.22,rot:true};L.push(x);marcarAj();const B=dibPinPropio(x);await B.cargado;DIB_PIN.splice(DIB_PIN.length-1,0,B);const row=bar.querySelector('[data-pin]').parentElement;row.insertAdjacentHTML('beforeend',`<button class="dib-b" data-pin="${B.k}" title="${esc(B.n)}"><span>${B.i}</span><small>${esc(B.n)}</small></button>`);pon(B.k);toast('Pincel «'+B.n+'» agregado')}catch(er){console.error(er);toast('No pude usar esa imagen como pincel')}});
-  bar.addEventListener('input',e=>{const d=e.target.dataset.d;if(d==='size')D.size=+e.target.value;else if(d==='op')D.op=e.target.value/100;else if(d==='color'){D.col=e.target.value;if(D.b==='borrador')pon('lapiz');sel()}});
+  bar.addEventListener('input',e=>{const d=e.target.dataset.d;if(d==='size')D.size=+e.target.value;else if(d==='fps'){D.fps=+e.target.value;if(D.play){dibPlay(D,false);dibPlay(D,true)}}else if(d==='op')D.op=e.target.value/100;else if(d==='color'){D.col=e.target.value;if(D.b==='borrador')pon('lapiz');sel()}});
   let cur=null;const pt=(e)=>{const r=D.live.getBoundingClientRect(),pr=e.pointerType==='pen'?(e.pressure||.5):1;return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,pr]};
   D.live.addEventListener('pointerdown',e=>{if(!D.on)return;if(e.pointerType==='pen')D.pen=true;if(D.pen&&e.pointerType!=='pen')return;e.preventDefault();try{D.live.setPointerCapture(e.pointerId)}catch{}
     const r=D.live.getBoundingClientRect();cur={b:D.b,c:D.col,s:D.size/Math.max(1,r.width),o:D.op,p:[pt(e)],id:e.pointerId};D.redo=[];dibMueve(D,cur,true)});
   D.live.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;e.preventDefault();for(const q of (e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]))cur.p.push(pt(q));dibMueve(D,cur,false)});
-  const fin=e=>{if(!cur||e.pointerId!==cur.id)return;const st=cur;cur=null;D.tr.push(st);const c=D.live.getContext('2d');c.clearRect(0,0,D.live.width,D.live.height);if(st.b!=='borrador')dibTrazo(D.base.getContext('2d'),st,D.base.width,D.base.height,D.tmp)};
+  const fin=e=>{if(!cur||e.pointerId!==cur.id)return;const st=cur;cur=null;st.l=D.ca;D.meta[D.ca].vis=true;D.tr.push(st);const c=D.live.getContext('2d');c.clearRect(0,0,D.live.width,D.live.height);const cc=D.cap[st.l];if(st.b!=='borrador')dibTrazo(cc.getContext('2d'),st,cc.width,cc.height,D.tmp);dibComponBase(D)};
   D.live.addEventListener('pointerup',fin);D.live.addEventListener('pointercancel',fin);
   D.iv=setInterval(()=>{if(!D.host.isConnected)dibCierra(D)},800);D.obs=new ResizeObserver(()=>dibAjusta(D));D.obs.observe(host);dibAjusta(D);dibActiva(D,true)}
 function dibMueve(D,st,primero){const B=st.b,W=D.live.width,H=D.live.height;
-  if(B==='borrador'){const n=st.p.length,seg={...st,p:n>1?st.p.slice(n-2):st.p};dibTrazo(D.base.getContext('2d'),seg,D.base.width,D.base.height,D.tmp);return}
+  if(B==='borrador'){const n=st.p.length,seg={...st,p:n>1?st.p.slice(n-2):st.p};const cc=D.cap[D.ca];dibTrazo(cc.getContext('2d'),seg,cc.width,cc.height,D.tmp);dibComponBase(D);return}
   const c=D.live.getContext('2d');c.clearRect(0,0,W,H);dibTrazo(c,st,W,H,D.tmp)}
 /* ============ Rostro 3D con expresiones + cara y manos copiadas de una foto o de tu cámara ============
    El rostro (ojos, párpados, cejas, nariz, boca) se pega a la cabeza igual que las orejas y los cuernos, y sigue su forma y su cuello.
@@ -15117,6 +15153,33 @@ async function v3dCamIni(){const msg=t=>{const m=$('#v3d-foto-msg');if(m)m.textC
   lazo()}
 async function v3dCamFoto(){const v=$('#v3d-camv');if(!v||!v.videoWidth){v3dCamStop();v3dPanel();return}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));v3dCamStop();v3dPanel();v3dPoseDeFoto(blob)}
+/* ============ Reto del día: una foto de tu Biblioteca, un ejercicio de 15 min y dibujar encima ============
+   Cada día toca una foto y una tarea distinta (siempre la misma ese día). Se guarda cuándo lo hiciste y cuántos días seguidos llevas. */
+const RETO_TAREAS=[
+ ['Línea de acción',10,'Dibuja encima UNA línea larga que recorra la pose de la cabeza a los pies. Después, tres líneas de ritmo que la acompañen. Nada de contornos todavía.'],
+ ['Silueta plana',15,'En una capa nueva, rellena toda la figura con un solo color oscuro, sin detalle. Si se reconoce sola, la silueta funciona.'],
+ ['Tres valores',20,'Capa 1: pinta las sombras en un gris con la capa en modo × (multiplicar). Capa 2: las luces en blanco. Solo tres valores: luz, medio y sombra.'],
+ ['Formas básicas',15,'Encuentra cajas, cilindros y esferas dentro de cada masa (cabeza, torso, caderas, extremidades). Dibújalas encima, transparentes, como si fueran vidrio.'],
+ ['De dónde viene la luz',15,'Decide de dónde viene la luz y márcala con una flecha. Después pinta la sombra que cae al piso en una capa × (multiplicar).'],
+ ['Horizonte y fugas',15,'Encuentra la línea del horizonte en la foto y dibújala. Después traza las líneas que se alejan hasta sus puntos de fuga: ¿coinciden?'],
+ ['Diez gestos',10,'Diez gestos de 30 segundos cada uno, encima de la foto, sin levantar el lápiz. Usa un cuadro nuevo (＋) para cada intento si quieres compararlos.'],
+ ['Rediséñala',20,'Dibuja encima cómo la rediseñarías: exagera UN rasgo (hombros enormes, cuello largo, manos gigantes) y mantén todo lo demás simple.'],
+ ['Masas y huecos',15,'Pinta de un color las zonas de aire entre los brazos, las piernas y el cuerpo. Las formas negativas te dicen si la pose está bien construida.']];
+function retoFecha(){return new Date().toLocaleDateString('sv')}
+function retoHash(t){let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function retoRefs(){return (herrP().refs||[]).filter(r=>(r.src||r.asset)&&!/\.(pdf|mp4|mov)$/i.test(r.archivo||''))}
+function retoHoy(){const R=S.ajustes.retoDia=S.ajustes.retoDia||{hechos:{},sal:{}},f=retoFecha(),L=retoRefs();if(!L.length)return {f,R,L,ref:null,t:null};const sal=R.sal[f]||0,h=retoHash(f+'|'+sal);return {f,R,L,ref:L[h%L.length],t:RETO_TAREAS[(h>>>8)%RETO_TAREAS.length]}}
+function retoRacha(R){let n=0;const d=new Date(),k=x=>x.toLocaleDateString('sv');if(!R.hechos[k(d)])d.setDate(d.getDate()-1);while(R.hechos[k(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function retoDiaHTML(){const {f,R,L,ref,t}=retoHoy(),hecho=R.hechos[f],racha=retoRacha(R),tot=Object.keys(R.hechos).length;
+  if(!ref)return `<div class="box" style="border-top:3px solid var(--accent)"><h3>Reto del día</h3><p class="hint" style="margin:0">Cada día te toca una foto de tu Biblioteca y un ejercicio de 15 minutos para dibujar encima. Todavía no tienes imágenes en la Biblioteca: pega o arrastra unas cuantas ahí y vuelve.</p></div>`;
+  return `<div class="box" style="border-top:3px solid var(--accent)"><h3>Reto del día · ${t[1]} min</h3>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><img ${imgAttrs(ref)} alt="Foto del reto de hoy" style="width:132px;height:132px;object-fit:cover;border-radius:12px;flex:none">
+   <div style="flex:1;min-width:200px"><p style="margin:0"><b>${esc(t[0])}</b></p><p class="hint" style="margin:4px 0 8px">${esc(t[2])}</p>
+   <div class="prow"><button class="btn pri" data-act="reto-abre">✏️ Abrir y dibujar encima</button>${hecho?'<span class="chip on">✓ Hecho hoy</span>':'<button class="btn" data-act="reto-hecho">Marcar como hecho</button>'}<button class="btn sm" data-act="reto-otra" title="Cambiar la foto y el ejercicio de hoy">Otra foto</button></div>
+   <p class="hint" style="margin:8px 0 0">${racha?'🔥 '+racha+(racha===1?' día seguido':' días seguidos')+' · ':''}${tot} reto${tot===1?'':'s'} hecho${tot===1?'':'s'} en total. Cuando termines, baja tu dibujo con ⬇ PNG o guárdalo en la Biblioteca (📚).</p></div></div></div>`}
+async function retoAbre(){const {ref}=retoHoy();if(!ref)return;let url;try{const b=await blobDeRef(ref);url=URL.createObjectURL(b)}catch{toast('No pude abrir esa imagen');return}
+  $('#overlay').innerHTML=`<div class="lightbox" data-act="unzoom"><img src="${url}" alt=""><button class="btn" data-act="dib-ref" style="position:absolute;top:14px;left:14px;z-index:2">✏️ Dibujar encima</button></div>`;
+  const im=$('#overlay .lightbox img');try{await im.decode()}catch{}$('#overlay [data-act=dib-ref]')?.click()}
 /* ---- escena descrita con palabras: «tres personajes peleando, uno da una patada karateka al otro» ---- */
 const V3_REL=[[/espalda con espalda/,'espalda'],[/de la mano|tomad\w* de la mano/,'mano'],[/abraz/,'abrazo'],[/persigu|persecu|corriendo tras/,'persigue'],[/proteg|defiend\w* al? (otro|ni)/,'protege'],[/arrodill|ante el|se inclina ante/,'ante'],[/formacion/,'v'],[/circulo/,'circulo'],[/convers|habl|platic/,'conversa'],[/pele|combat|luch|karate|patad|golpe|ataca|puñet|punet|boxe/,'pelea'],[/camin\w* juntos|grupo/,'grupo']];
 const V3_ATAQUE_RE=/Patada|Golpe|Estocada|Gancho|Uppercut|Codazo|Rodillazo|Corte|Embestida|Salto de ataque/;
@@ -18293,6 +18356,9 @@ async function accionBase(a,el){
       try{const r=await fetch(u);if(!r.ok)throw new Error('http');const b=await r.blob();if(b.size>150*1048576){toast('Ese archivo pesa demasiado (máx. 150 MB)');return}let nom='modelo.glb';try{nom=decodeURIComponent(u.split('?')[0].split('/').pop()||nom)}catch{}await v3dCargaArchivo(new File([b],nom))}catch{toast('Ese sitio no deja cargar el archivo desde aquí. Descárgalo y súbelo con «Cargar un modelo».')}break}
     case 'v3d-pose-copiar':copiarTexto(v3dPosePedido(),'Petición copiada: pégamela en el chat con tu imagen de la pose');break;
     case 'v3d-bz-ajusta':bzEditor();break;
+    case 'reto-abre':{retoAbre();break}
+    case 'reto-hecho':{const h=retoHoy();h.R.hechos[h.f]={ref:h.ref?.id||'',t:h.t?.[0]||''};marcarAj();renderMain();toast('Reto del día hecho. Eso es constancia.');break}
+    case 'reto-otra':{const h=retoHoy();h.R.sal[h.f]=(h.R.sal[h.f]||0)+1;marcarAj();renderMain();break}
     case 'dib-3d':{dibAbre($('#v3d-cv'),{tipo:'3d',bottom:84});break}
     case 'dib-ref':{const lb=$('#overlay .lightbox'),im=lb?.querySelector('img');if(!im)return true;if(!im.complete||!im.naturalWidth){toast('Espera a que cargue la imagen');return true}
       const h=document.createElement('div');h.className='dib-host';im.replaceWith(h);h.append(im);lb.removeAttribute('data-act');lb.style.cursor='default';$('[data-act=dib-ref]')?.remove();dibAbre(h,{tipo:'img',img:im,alCerrar:()=>{$('#overlay').innerHTML=''}});break}
