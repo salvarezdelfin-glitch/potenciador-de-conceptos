@@ -477,7 +477,7 @@ textarea,input[type=text],.field select,.prow select,.prow input{background:var(
 .dib-bar{position:fixed;left:8px;right:8px;margin:0 auto;width:fit-content;max-width:calc(100vw - 16px);z-index:9999;display:flex;flex-direction:column;gap:6px;max-width:96vw;padding:8px;border-radius:16px;background:var(--surface,#16181d);border:1px solid var(--line,#333);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .dib-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}.dib-p{flex-direction:column;gap:6px}
 .dib-b{min-height:38px;min-width:38px;padding:2px 8px;border-radius:10px;border:1px solid var(--line,#333);background:transparent;color:inherit;font:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.dib-b small{font-size:10px;opacity:.8}@media(max-width:760px){.dib-b small{display:none}.dib-r{gap:4px}}.dib-b.on{background:var(--accent,#ff6a3d);color:#000;border-color:transparent}
-.dib-n{font-size:12px;padding:0 4px}.dib-bar select{background:transparent;color:inherit;border:1px solid var(--line,#333);border-radius:8px;padding:4px;font:inherit;font-size:12px}.dib-c{width:34px;height:34px;border-radius:50%;border:2px solid var(--line,#555);cursor:pointer;padding:0}.dib-c.on{outline:3px solid var(--accent,#ff6a3d)}.dib-bar label{display:flex;gap:6px;align-items:center;font-size:12px}
+.dib-n{font-size:12px;padding:0 4px}.dib-sep{width:1px;height:26px;background:var(--line,#444);margin:0 2px}.dib-tabs .dib-b{font-size:13px;padding:4px 10px}.dib-sec{display:flex;flex-direction:column;gap:6px}.dib-bar{max-width:min(620px,calc(100vw - 16px))}.dib-bar input[type=range]{max-width:120px}.dib-bar select{background:transparent;color:inherit;border:1px solid var(--line,#333);border-radius:8px;padding:4px;font:inherit;font-size:12px}.dib-c{width:34px;height:34px;border-radius:50%;border:2px solid var(--line,#555);cursor:pointer;padding:0}.dib-c.on{outline:3px solid var(--accent,#ff6a3d)}.dib-bar label{display:flex;gap:6px;align-items:center;font-size:12px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:14px;z-index:60}
 .banner{background:var(--warn-bg);color:var(--ink);border-radius:6px;padding:8px 12px;font-size:13px}
 /* ---------- Cerebro del proyecto ---------- */
@@ -1446,7 +1446,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxqg7awj').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxtcxhog').catch(()=>{}))}</script>
 <script>
 const IA = (() => {
 // Núcleo del Director de Arte: rúbricas, modos, esquemas de respuesta, contexto del proyecto e instrucciones.
@@ -15624,7 +15624,7 @@ function dibCompon(D,tr,W,H,g){const lc=document.createElement('canvas'),tmp=doc
   D.meta.forEach((m,l)=>{if(!m.vis)return;const mine=tr.filter(x=>(x.l||0)===l);if(!mine.length)return;lg.clearRect(0,0,W,H);for(const st of mine)dibTrazo(lg,st,W,H,tmp);g.save();g.globalCompositeOperation=m.mix==='m'?'multiply':'source-over';g.drawImage(lc,0,0);g.restore()})}
 function dibOnion(D){if(!D.onion||D.f<1){D.oni.style.display='none';return}D.oni.style.display='block';const g=D.oni.getContext('2d');g.clearRect(0,0,D.oni.width,D.oni.height);dibCompon(D,D.fr[D.f-1].tr,D.oni.width,D.oni.height,g)}
 function dibIr(D,i){D.f=clamp(i,0,D.fr.length-1);D.tr=D.fr[D.f].tr;D.redo=[];dibRedibuja(D);dibOnion(D);dibUi(D)}
-function dibUi(D){const q=k=>D.bar.querySelector('[data-d='+k+']');
+function dibUi(D){dibMarca(D);const q=k=>D.bar.querySelector('[data-d='+k+']');
   q('capas').innerHTML=D.meta.map((m,i)=>`<button class="dib-b ${i===D.ca?'on':''}" data-capa="${i}">${m.nom}</button><button class="dib-b" data-vis="${i}" title="Mostrar u ocultar">${m.vis?'👁':'🚫'}</button><button class="dib-b ${m.mix==='m'?'on':''}" data-mix="${i}" title="Multiplicar: oscurece lo de abajo, ideal para sombras sobre la imagen">×</button>`).join('')+(D.meta.length<4?'<button class="dib-b" data-d="addcapa">＋ Capa</button>':'');
   q('cuadros').innerHTML=`<button class="dib-b" data-fr="prev" title="Cuadro anterior">◀</button><span class="dib-n">Cuadro ${D.f+1}/${D.fr.length}</span><button class="dib-b" data-fr="next" title="Cuadro siguiente">▶</button><button class="dib-b" data-fr="add" title="Cuadro nuevo en blanco">＋</button><button class="dib-b" data-fr="dup" title="Duplicar este cuadro">⧉</button><button class="dib-b" data-fr="del" title="Borrar este cuadro">🗑</button><button class="dib-b ${D.play?'on':''}" data-fr="play">${D.play?'⏹ Parar':'▶ Ver'}</button><button class="dib-b ${D.onion?'on':''}" data-fr="onion" title="Ver el cuadro anterior en tenue">🧅</button><select data-d="fps" aria-label="Cuadros por segundo">${[4,6,8,12,16].map(v=>`<option value="${v}" ${v===D.fps?'selected':''}>${v} fps</option>`).join('')}</select><button class="dib-b" data-fr="anim" title="Descargar la animación">⬇ Video</button><button class="dib-b" data-fr="hoja" title="Descargar todos los cuadros en una hoja">⬇ Hoja</button>`}
 function dibPlay(D,on){clearInterval(D.play);D.play=0;if(on&&D.fr.length>1){const W=D.base.width,H=D.base.height;D.pc=D.fr.map(fr=>{const c=document.createElement('canvas');c.width=W;c.height=H;dibCompon(D,fr.tr,W,H,c.getContext('2d'));return c});let i=D.f;D.oni.style.display='none';D.play=setInterval(()=>{i=(i+1)%D.pc.length;const a=D.base.getContext('2d');a.clearRect(0,0,W,H);D.basem.getContext('2d').clearRect(0,0,W,H);a.drawImage(D.pc[i],0,0);const n=D.bar.querySelector('.dib-n');if(n)n.textContent='Cuadro '+(i+1)+'/'+D.fr.length},1000/D.fps)}else{D.pc=null;dibRedibuja(D);dibOnion(D)}dibUi(D)}
@@ -15637,6 +15637,11 @@ function dibCuadro(D,a){if(D.play&&a!=='play'&&a!=='fps'){dibPlay(D,false)}
   else if(a==='onion'){D.onion=!D.onion;dibOnion(D);dibUi(D)}
   else if(a==='anim')dibAnim(D);else if(a==='hoja')dibHoja(D)}
 function dibClick(D,b){const ds=b.dataset;
+  if(ds.sec){D.sec=D.sec===ds.sec?'':ds.sec;dibUi(D);return true}
+  if(ds.tool){D.tool=ds.tool;dibUi(D);return true}
+  if(ds.d==='gotero'){D.gotero=!D.gotero;toast(D.gotero?'Toca la imagen para tomar un color':'Gotero apagado');dibUi(D);return true}
+  if(ds.d==='psd'){dibPsdBaja(D,false);return true}
+  if(ds.d==='share'){dibPsdBaja(D,true);return true}
   if(ds.capa!==undefined){D.ca=+ds.capa;D.meta[D.ca].vis=true;dibComponBase(D);dibUi(D);return true}
   if(ds.vis!==undefined){const m=D.meta[+ds.vis];m.vis=!m.vis;dibComponBase(D);dibUi(D);return true}
   if(ds.mix!==undefined){const m=D.meta[+ds.mix];m.mix=m.mix==='m'?'n':'m';dibComponBase(D);dibUi(D);return true}
@@ -15655,26 +15660,73 @@ async function dibAnim(D){if(typeof MediaRecorder==='undefined'||!HTMLCanvasElem
 
 function dibAjusta(D){const r=D.host.getBoundingClientRect(),k=Math.min(window.devicePixelRatio||1,2),W=Math.max(2,Math.round(r.width*k)),H=Math.max(2,Math.round(r.height*k));
   if(D.base.width===W&&D.base.height===H)return;for(const c of [D.base,D.basem,D.oni,D.live,...D.cap]){c.width=W;c.height=H}dibRedibuja(D);dibOnion(D)}
-function dibFondo(D,max){const c=document.createElement('canvas');let W,H;
+function dibFondo(D,max,crudo){const c=document.createElement('canvas');let W,H;
   if(D.tipo==='img'){const im=D.img,k=Math.min(1,(max||3000)/Math.max(im.naturalWidth,im.naturalHeight));W=Math.round(im.naturalWidth*k);H=Math.round(im.naturalHeight*k);c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H)}
   else{const rd=V3.renderer;rd.render(V3.scene,V3.camera);const dom=rd.domElement,k=Math.min(1,(max||4000)/Math.max(dom.width,dom.height));W=Math.round(dom.width*k);H=Math.round(dom.height*k);c.width=W;c.height=H;c.getContext('2d').drawImage(dom,0,0,W,H)}
+  if(D.fondoOp<1&&!crudo){const w=document.createElement('canvas');w.width=W;w.height=H;const g=w.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.globalAlpha=D.fondoOp;g.drawImage(c,0,0);return {c:w,W,H}}
   return {c,W,H}}
 async function dibExporta(D){const f=dibFondo(D);dibCompon(D,D.tr,f.W,f.H,f.c.getContext('2d'));return new Promise(r=>f.c.toBlob(r,'image/png'))}
-function dibCierra(D){clearInterval(D.iv);D.obs?.disconnect();clearInterval(D.play);for(const c of [D.base,D.basem,D.oni,D.live])c.remove();D.bar.remove();D.host.__dib=null;if(D.tipo==='3d'&&V3.controls)V3.controls.enabled=true}
+/* ============ Escritor mínimo de PSD (RGB 8 bits, capas sin comprimir) ============
+   capas: de abajo hacia arriba [{nom, rgba:Uint8ClampedArray(W*H*4), mix:'norm'|'mul ', op:0..255, vis:bool}]
+   comp: RGBA ya compuesto (imagen plana que ven los programas que no leen capas).  Photoshop y Procreate abren este formato. */
+function psdEscribe(W,H,capas,comp){
+  const px=W*H,pad4=n=>(4-n%4)%4,nombre=n=>{let t=String(n||'Capa').replace(/[^\x20-\x7e]/g,'?').slice(0,120);const b=new Uint8Array(1+t.length+pad4(1+t.length));b[0]=t.length;for(let i=0;i<t.length;i++)b[1+i]=t.charCodeAt(i);return b};
+  const nm=capas.map(c=>nombre(c.nom));
+  const recLen=capas.map((c,i)=>16+2+4*6+4+4+1+1+1+1+4+4+4+nm[i].length);
+  const dataLen=capas.length*4*(2+px);
+  let liLen=2+recLen.reduce((a,b)=>a+b,0)+dataLen;if(liLen%2)liLen++;
+  const total=26+4+4+4+4+liLen+4+2+3*px,out=new Uint8Array(total),dv=new DataView(out.buffer);let o=0;
+  const w8=v=>{out[o++]=v},w16=v=>{dv.setUint16(o,v);o+=2},w32=v=>{dv.setUint32(o,v>>>0);o+=4},wi16=v=>{dv.setInt16(o,v);o+=2},wi32=v=>{dv.setInt32(o,v);o+=4},wt=s=>{for(const ch of s)out[o++]=ch.charCodeAt(0)};
+  wt('8BPS');w16(1);o+=6;w16(3);w32(H);w32(W);w16(8);w16(3);
+  w32(0);w32(0);
+  w32(4+liLen+4);w32(liLen);wi16(capas.length);
+  capas.forEach((c,i)=>{wi32(0);wi32(0);wi32(H);wi32(W);w16(4);for(const id of [-1,0,1,2]){wi16(id);w32(2+px)}
+    wt('8BIM');wt(c.mix||'norm');w8(c.op==null?255:c.op);w8(0);w8(c.vis===false?2:0);w8(0);w32(4+4+nm[i].length);w32(0);w32(0);out.set(nm[i],o);o+=nm[i].length});
+  capas.forEach(c=>{const d=c.rgba;for(const ch of [3,0,1,2]){w16(0);for(let p=0,k=ch;p<px;p++,k+=4)out[o++]=d[k]}});
+  o=26+4+4+4+4+liLen;w32(0);
+  w16(0);for(const ch of [0,1,2])for(let p=0,k=ch;p<px;p++,k+=4)out[o++]=comp[k];
+  return out}
+/* herramientas de forma, gotero, fondo y exportar a PSD */
+function dibForma(st){const a=st.p[0],b=st.p[st.p.length-1],q=(x,y)=>[x,y,.6];
+  if(st.tool==='linea')return [q(a[0],a[1]),q(b[0],b[1])];
+  if(st.tool==='caja')return [q(a[0],a[1]),q(b[0],a[1]),q(b[0],b[1]),q(a[0],b[1]),q(a[0],a[1])];
+  const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,rx=Math.abs(b[0]-a[0])/2,ry=Math.abs(b[1]-a[1])/2,P=[];for(let i=0;i<=48;i++){const t=i/48*Math.PI*2;P.push(q(cx+Math.cos(t)*rx,cy+Math.sin(t)*ry))}return P}
+function dibMarca(D){const b=D.bar;b.querySelectorAll('[data-sec]').forEach(x=>x.classList.toggle('on',x.dataset.sec===D.sec));b.querySelectorAll('[data-s]').forEach(x=>x.style.display=x.dataset.s===D.sec?'':'none');
+  b.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x.dataset.tool===D.tool));b.querySelectorAll('[data-pin]').forEach(x=>x.classList.toggle('on',x.dataset.pin===D.b));b.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x.dataset.col===D.col));
+  const g=b.querySelector('[data-d=gotero]');if(g)g.classList.toggle('on',!!D.gotero);D.live.style.cursor=D.on?(D.gotero?'copy':'crosshair'):'default'}
+function dibGotero(D,p){D.gotero=false;try{const f=dibFondo(D,Math.max(D.base.width,D.base.height)),g=f.c.getContext('2d');dibCompon(D,D.tr,f.W,f.H,g);const d=g.getImageData(Math.min(f.W-1,Math.round(p[0]*f.W)),Math.min(f.H-1,Math.round(p[1]*f.H)),1,1).data,h='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+  D.col=h;if(D.b==='borrador')D.bar.querySelector('[data-pin=lapiz]')?.click();const ci=D.bar.querySelector('[data-d=color]');if(ci)ci.value=h;toast('Color tomado: '+h)}catch(e){console.error(e);toast('No pude tomar el color')}dibMarca(D)}
+function dibFondoOp(D){try{(D.tipo==='img'?D.img:V3.renderer.domElement).style.opacity=D.fondoOp<1?D.fondoOp:''}catch{}}
+async function dibPsdBlob(D){const f=dibFondo(D,2400,true),W=f.W,H=f.H,gd=c=>c.getContext('2d').getImageData(0,0,W,H).data,tmp=document.createElement('canvas'),
+    capas=[{nom:'Pose (fondo)',rgba:gd(f.c),mix:'norm',op:Math.round(D.fondoOp*255),vis:true}];
+  D.meta.forEach((m,l)=>{const lc=document.createElement('canvas');lc.width=W;lc.height=H;const g=lc.getContext('2d');for(const st of D.tr)if((st.l||0)===l)dibTrazo(g,st,W,H,tmp);capas.push({nom:m.nom,rgba:gd(lc),mix:m.mix==='m'?'mul ':'norm',op:255,vis:m.vis})});
+  const cc=document.createElement('canvas');cc.width=W;cc.height=H;const cg=cc.getContext('2d');cg.fillStyle='#fff';cg.fillRect(0,0,W,H);cg.globalAlpha=D.fondoOp;cg.drawImage(f.c,0,0);cg.globalAlpha=1;dibCompon(D,D.tr,W,H,cg);
+  return new Blob([psdEscribe(W,H,capas,cg.getImageData(0,0,W,H).data)],{type:'image/vnd.adobe.photoshop'})}
+async function dibPsdBaja(D,compartir){try{toast('Armando el PSD…');const bl=await dibPsdBlob(D),nom='dibujo-sobre-pose.psd';
+  if(compartir&&navigator.canShare){const file=new File([bl],nom,{type:bl.type});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Dibujo con capas'});return}catch(e){if(e.name==='AbortError')return}}}
+  dibBaja(bl,nom);toast('PSD descargado: ábrelo en Photoshop o impórtalo en Procreate')}catch(e){console.error(e);toast('No pude armar el PSD')}}
+function dibCierra(D){clearInterval(D.iv);D.fondoOp=1;dibFondoOp(D);D.obs?.disconnect();clearInterval(D.play);for(const c of [D.base,D.basem,D.oni,D.live])c.remove();D.bar.remove();D.host.__dib=null;if(D.tipo==='3d'&&V3.controls)V3.controls.enabled=true}
 function dibActiva(D,on){D.on=on;D.live.style.pointerEvents=on?'auto':'none';D.live.style.cursor=on?'crosshair':'default';if(D.tipo==='3d'&&V3.controls)V3.controls.enabled=!on;D.bar.querySelector('[data-d=modo]').textContent=on?'✋ Mover la vista':'✏️ Dibujar';D.bar.querySelector('[data-d=panel]').style.display=on?'flex':'none'}
 function dibAbre(host,o){if(!host)return;if(host.__dib){dibActiva(host.__dib,!host.__dib.on);return}
   if(getComputedStyle(host).position==='static')host.style.position='relative';
   const mk=z=>{const c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:'+z+';touch-action:none';host.append(c);return c};
-  const D={host,tipo:o.tipo,img:o.img,redo:[],tmp:document.createElement('canvas'),b:'lapiz',col:'#111111',size:3,op:.9,on:false,pen:false,oni:mk(3),base:mk(4),basem:mk(5),live:mk(6),meta:[{vis:true,mix:'n',nom:'Capa 1'}],ca:0,fr:[{tr:[]}],f:0,fps:8,onion:false,play:0,cap:[0,1,2,3].map(()=>document.createElement('canvas'))};D.tr=D.fr[0].tr;host.__dib=D;for(const c of [D.oni,D.base,D.basem])c.style.pointerEvents='none';D.oni.style.opacity='.3';D.oni.style.display='none';D.basem.style.mixBlendMode='multiply';
+  const D={host,tipo:o.tipo,img:o.img,redo:[],tmp:document.createElement('canvas'),b:'lapiz',col:'#111111',size:3,op:.9,on:false,pen:false,oni:mk(3),base:mk(4),basem:mk(5),live:mk(6),meta:[{vis:true,mix:'n',nom:'Capa 1'}],ca:0,fr:[{tr:[]}],f:0,fps:8,onion:false,play:0,sec:'pin',tool:'libre',suav:0,fondoOp:1,gotero:false,dos:0,tch:new Map(),cap:[0,1,2,3].map(()=>document.createElement('canvas'))};D.tr=D.fr[0].tr;host.__dib=D;for(const c of [D.oni,D.base,D.basem])c.style.pointerEvents='none';D.oni.style.opacity='.3';D.oni.style.display='none';D.basem.style.mixBlendMode='multiply';
   const bar=D.bar=document.createElement('div');bar.className='dib-bar';bar.style.bottom=(o.bottom||12)+'px';
   const btn=(d,t,tt)=>`<button class="dib-b" data-d="${d}" title="${tt||t}" aria-label="${tt||t}">${t}</button>`;
-  bar.innerHTML=`<div class="dib-r">${btn('modo','✏️ Dibujar','Activar o desactivar el dibujo')}${btn('undo','↶','Deshacer')}${btn('redo','↷','Rehacer')}${btn('clear','🗑','Borrar todo')}${btn('png','⬇ PNG','Descargar imagen')}${btn('bib','📚','Guardar en mi Biblioteca')}${btn('x','✕','Quitar el dibujo')}</div>
-   <div class="dib-p" data-d="panel" style="display:none"><div class="dib-r" data-d="capas"></div><div class="dib-r" data-d="cuadros"></div><div class="dib-r">${DIB_PIN.map(b=>`<button class="dib-b" data-pin="${b.k}" title="${b.n}"><span>${b.i}</span><small>${b.n}</small></button>`).join('')}</div>
-   <div class="dib-r">${DIB_COL.map(c=>`<button class="dib-c" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}<input type="color" data-d="color" value="#111111" aria-label="Otro color"></div>
-   ${(()=>{const P=dibPaleta();return P.length?`<div class="dib-r"><small class="muted">Tu paleta</small>${P.map(c=>`<button class="dib-c" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>`:''})()}
-   <div class="dib-r"><label class="dib-b" title="Usa una imagen tuya (la punta de uno de tus pinceles) como pincel"><span>＋</span><small>Pincel propio</small><input type="file" accept="image/*" data-d="propio" hidden></label></div>
-   <div class="dib-r"><label>Tamaño <input type="range" min="1" max="90" value="3" data-d="size"></label><label>Opacidad <input type="range" min="5" max="100" value="90" data-d="op"></label></div></div>`;
-  dibCargaPropios();bar.querySelector('[data-pin]').parentElement.innerHTML=DIB_PIN.map(b=>`<button class="dib-b" data-pin="${b.k}" title="${esc(b.n)}"><span>${b.i}</span><small>${esc(b.n)}</small></button>`).join('');
+  dibCargaPropios();
+  const pinsH=DIB_PIN.map(b=>`<button class="dib-b" data-pin="${b.k}" title="${esc(b.n)}"><span>${b.i}</span><small>${esc(b.n)}</small></button>`).join('');
+  const palH=(()=>{const P=dibPaleta();return P.length?`<div class="dib-r"><small class="muted">Tu paleta</small>${P.map(c=>`<button class="dib-c" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>`:''})();
+  bar.innerHTML=`<div class="dib-r">${btn('modo','✏️ Dibujar','Dibujar o mover la vista')}${btn('undo','↶','Deshacer (también: toca con dos dedos)')}${btn('redo','↷','Rehacer')}${btn('gotero','💧','Gotero: toca la imagen para tomar un color')}<span class="dib-sep"></span>${[['libre','✏','A mano alzada'],['linea','╱','Línea recta'],['ovalo','◯','Óvalo'],['caja','▭','Rectángulo']].map(([k,i,t])=>`<button class="dib-b" data-tool="${k}" title="${t}" aria-label="${t}">${i}</button>`).join('')}</div>
+   <div class="dib-p" data-d="panel" style="display:none">
+    <div class="dib-r dib-tabs">${[['pin','🖌 Pincel'],['col','🎨 Color'],['cap','▤ Capas'],['cua','🎞 Cuadros'],['gua','⬇ Guardar']].map(([k,t])=>`<button class="dib-b" data-sec="${k}">${t}</button>`).join('')}</div>
+    <div class="dib-sec" data-s="pin"><div class="dib-r">${pinsH}</div>
+     <div class="dib-r"><label>Tamaño <input type="range" min="1" max="90" value="3" data-d="size"></label><label>Opacidad <input type="range" min="5" max="100" value="90" data-d="op"></label><label>Suavizado <input type="range" min="0" max="90" value="0" data-d="suav" title="Alisa el trazo: más alto = línea más limpia pero con retraso"></label></div>
+     <div class="dib-r"><label class="dib-b" title="Usa una imagen tuya (la punta de uno de tus pinceles) como pincel"><span>＋</span><small>Pincel propio</small><input type="file" accept="image/*" data-d="propio" hidden></label></div></div>
+    <div class="dib-sec" data-s="col" style="display:none"><div class="dib-r">${DIB_COL.map(c=>`<button class="dib-c" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}<input type="color" data-d="color" value="#111111" aria-label="Otro color"></div>${palH}</div>
+    <div class="dib-sec" data-s="cap" style="display:none"><div class="dib-r" data-d="capas"></div><div class="dib-r"><label>Pose de fondo <input type="range" min="0" max="100" value="100" data-d="fondo" title="Baja esto para ver mejor tu dibujo sobre la pose"></label></div><p class="hint" style="margin:0">«×» = multiplicar: la capa oscurece lo de abajo (ideal para sombras). El dibujo queda en la pantalla: si mueves la vista 3D, la pose se mueve y el dibujo no.</p></div>
+    <div class="dib-sec" data-s="cua" style="display:none"><div class="dib-r" data-d="cuadros"></div></div>
+    <div class="dib-sec" data-s="gua" style="display:none"><div class="dib-r">${btn('psd','⬇ PSD con capas','Archivo con tus capas y la pose de fondo: ábrelo en Photoshop o impórtalo en Procreate')}${btn('share','↗ Enviar…','Compartir el PSD (en iPad: Guardar en Archivos, Procreate…)')}${btn('png','⬇ PNG','Imagen plana')}${btn('bib','📚 Biblioteca','Guardar en tu Biblioteca')}</div><div class="dib-r">${btn('clear','🗑 Borrar todo','Borrar todo el dibujo')}${btn('x','✕ Quitar dibujo','Cerrar el dibujo')}</div><p class="hint" style="margin:0">El PSD lleva la pose como capa de fondo y cada capa tuya aparte (las de «×» salen en modo Multiplicar).</p></div>
+   </div>`;
   document.body.append(bar);dibUi(D);const sel=()=>{bar.querySelectorAll('[data-pin]').forEach(b=>b.classList.toggle('on',b.dataset.pin===D.b));bar.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('on',b.dataset.col===D.col))};
   const pon=k=>{const B=DIB_PIN.find(b=>b.k===k);D.b=k;D.size=B.s;D.op=B.o;bar.querySelector('[data-d=size]').value=B.s;bar.querySelector('[data-d=op]').value=Math.round(B.o*100);sel()};sel();
   bar.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;if(dibClick(D,b))return;
@@ -15682,19 +15734,23 @@ function dibAbre(host,o){if(!host)return;if(host.__dib){dibActiva(host.__dib,!ho
     if(d==='modo')dibActiva(D,!D.on);else if(d==='undo'){const s=D.tr.pop();if(s){D.redo.push(s);dibRedibuja(D)}}else if(d==='redo'){const s=D.redo.pop();if(s){D.tr.push(s);dibRedibuja(D)}}
     else if(d==='clear'){if(D.tr.length&&confirm('¿Borrar todo el dibujo?')){D.redo=D.tr.splice(0).reverse();dibRedibuja(D)}}
     else if(d==='png'||d==='bib'){try{const bl=await dibExporta(D);if(!bl)throw 0;if(d==='png'){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='dibujo-encima.png';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Imagen descargada')}else{await bibSube([new File([bl],'dibujo-encima.png',{type:'image/png'})]);toast('Guardado en tu Biblioteca (Por clasificar)')}}catch{toast('No se pudo exportar')}}
-    else if(d==='x'){dibCierra(D);o.alCerrar?.()}});
+    else if(d==='x'){if(D.fr.some(f=>f.tr.length)&&!confirm('¿Quitar el dibujo? Si no lo guardaste (PSD, PNG o Biblioteca) se pierde.'))return;dibCierra(D);o.alCerrar?.()}});
   bar.addEventListener('change',async e=>{if(e.target.dataset.d!=='propio'||!e.target.files?.[0])return;const f=e.target.files[0];e.target.value='';try{const m=await dibMascara(f),L=S.ajustes.dibPinceles=S.ajustes.dibPinceles||[];if(L.length>=12)L.shift();const x={k:'p'+Date.now().toString(36),n:(f.name||'Propio').replace(/\.[a-z0-9]+$/i,'').slice(0,14)||'Propio',d:m.toDataURL('image/png'),s:40,sp:.22,rot:true};L.push(x);marcarAj();const B=dibPinPropio(x);await B.cargado;DIB_PIN.splice(DIB_PIN.length-1,0,B);const row=bar.querySelector('[data-pin]').parentElement;row.insertAdjacentHTML('beforeend',`<button class="dib-b" data-pin="${B.k}" title="${esc(B.n)}"><span>${B.i}</span><small>${esc(B.n)}</small></button>`);pon(B.k);toast('Pincel «'+B.n+'» agregado')}catch(er){console.error(er);toast('No pude usar esa imagen como pincel')}});
-  bar.addEventListener('input',e=>{const d=e.target.dataset.d;if(d==='size')D.size=+e.target.value;else if(d==='fps'){D.fps=+e.target.value;if(D.play){dibPlay(D,false);dibPlay(D,true)}}else if(d==='op')D.op=e.target.value/100;else if(d==='color'){D.col=e.target.value;if(D.b==='borrador')pon('lapiz');sel()}});
+  bar.addEventListener('input',e=>{const d=e.target.dataset.d;if(d==='size')D.size=+e.target.value;else if(d==='suav')D.suav=e.target.value/100;else if(d==='fondo'){D.fondoOp=e.target.value/100;dibFondoOp(D)}else if(d==='fps'){D.fps=+e.target.value;if(D.play){dibPlay(D,false);dibPlay(D,true)}}else if(d==='op')D.op=e.target.value/100;else if(d==='color'){D.col=e.target.value;if(D.b==='borrador')pon('lapiz');sel()}});
   let cur=null;const pt=(e)=>{const r=D.live.getBoundingClientRect(),pr=e.pointerType==='pen'?(e.pressure||.5):1;return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,pr]};
-  D.live.addEventListener('pointerdown',e=>{if(!D.on)return;if(e.pointerType==='pen')D.pen=true;if(D.pen&&e.pointerType!=='pen')return;e.preventDefault();try{D.live.setPointerCapture(e.pointerId)}catch{}
-    const r=D.live.getBoundingClientRect();cur={b:D.b,c:D.col,s:D.size/Math.max(1,r.width),o:D.op,p:[pt(e)],id:e.pointerId};D.redo=[];dibMueve(D,cur,true)});
-  D.live.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;e.preventDefault();for(const q of (e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]))cur.p.push(pt(q));dibMueve(D,cur,false)});
-  const fin=e=>{if(!cur||e.pointerId!==cur.id)return;const st=cur;cur=null;st.l=D.ca;D.meta[D.ca].vis=true;D.tr.push(st);const c=D.live.getContext('2d');c.clearRect(0,0,D.live.width,D.live.height);const cc=D.cap[st.l];if(st.b!=='borrador')dibTrazo(cc.getContext('2d'),st,cc.width,cc.height,D.tmp);dibComponBase(D)};
+  D.live.addEventListener('pointerdown',e=>{if(!D.on)return;if(e.pointerType==='pen')D.pen=true;if(D.pen&&e.pointerType!=='pen')return;e.preventDefault();if(D.gotero){dibGotero(D,pt(e));return}try{D.live.setPointerCapture(e.pointerId)}catch{}
+    const r=D.live.getBoundingClientRect();cur={b:D.b,c:D.col,s:D.size/Math.max(1,r.width),o:D.op,tool:D.tool,p:[pt(e)],id:e.pointerId};D.redo=[];dibMueve(D,cur,true)});
+  D.live.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;e.preventDefault();for(const q of (e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])){const n=pt(q);if(cur.tool==='libre'){const l=cur.p[cur.p.length-1];if(D.suav>0){n[0]=l[0]+(n[0]-l[0])*(1-D.suav);n[1]=l[1]+(n[1]-l[1])*(1-D.suav)}cur.p.push(n)}else cur.p[1]=n}dibMueve(D,cur,false)});
+  const fin=e=>{if(!cur||e.pointerId!==cur.id)return;const st=cur;cur=null;if(st.tool&&st.tool!=='libre')st.p=dibForma(st);st.l=D.ca;D.meta[D.ca].vis=true;D.tr.push(st);const c=D.live.getContext('2d');c.clearRect(0,0,D.live.width,D.live.height);const cc=D.cap[st.l];if(st.b!=='borrador')dibTrazo(cc.getContext('2d'),st,cc.width,cc.height,D.tmp);dibComponBase(D)};
   D.live.addEventListener('pointerup',fin);D.live.addEventListener('pointercancel',fin);
+  {const tc=D.tch;D.live.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;tc.set(e.pointerId,{x:e.clientX,y:e.clientY,m:0});if(tc.size===2){D.dos=Date.now();if(cur){cur=null;D.live.getContext('2d').clearRect(0,0,D.live.width,D.live.height)}}});
+   D.live.addEventListener('pointermove',e=>{const t=tc.get(e.pointerId);if(t)t.m=Math.max(t.m,Math.hypot(e.clientX-t.x,e.clientY-t.y))});
+   const up=e=>{const t=tc.get(e.pointerId);if(!t)return;if(D.dos&&Date.now()-D.dos<400&&[...tc.values()].every(v=>v.m<14)){D.dos=0;const x=D.tr.pop();if(x){D.redo.push(x);dibRedibuja(D);toast('Deshacer')}}tc.delete(e.pointerId);if(!tc.size)D.dos=0};
+   D.live.addEventListener('pointerup',up);D.live.addEventListener('pointercancel',up)}
   D.iv=setInterval(()=>{if(!D.host.isConnected)dibCierra(D)},800);D.obs=new ResizeObserver(()=>dibAjusta(D));D.obs.observe(host);dibAjusta(D);dibActiva(D,true)}
 function dibMueve(D,st,primero){const B=st.b,W=D.live.width,H=D.live.height;
   if(B==='borrador'){const n=st.p.length,seg={...st,p:n>1?st.p.slice(n-2):st.p};const cc=D.cap[D.ca];dibTrazo(cc.getContext('2d'),seg,cc.width,cc.height,D.tmp);dibComponBase(D);return}
-  const c=D.live.getContext('2d');c.clearRect(0,0,W,H);dibTrazo(c,st,W,H,D.tmp)}
+  const c=D.live.getContext('2d');c.clearRect(0,0,W,H);dibTrazo(c,st.tool&&st.tool!=='libre'?{...st,p:dibForma(st)}:st,W,H,D.tmp)}
 /* ============ Rostro 3D con expresiones + cara y manos copiadas de una foto o de tu cámara ============
    El rostro (ojos, párpados, cejas, nariz, boca) se pega a la cabeza igual que las orejas y los cuernos, y sigue su forma y su cuello.
    Lados: «◀» es el lado izquierdo de la pantalla y «▶» el derecho (como un espejo: lo que haces con tu ojo izquierdo lo hace el ojo ◀). */
