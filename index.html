@@ -1446,7 +1446,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxtduon2').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mxte1vdn').catch(()=>{}))}</script>
 <script>
 const IA = (() => {
 // Núcleo del Director de Arte: rúbricas, modos, esquemas de respuesta, contexto del proyecto e instrucciones.
@@ -15593,7 +15593,21 @@ function v3dPoseDeLandmarks(W){const T=V3.T,V=T.Vector3,rad=Math.PI/180,deg=180/
 /* ============ Dibujar encima (Apple Pencil): sobre el visor 3D y sobre cualquier referencia ampliada ============
    Capa de dibujo con pinceles, presión, deshacer/rehacer y exportación. Los trazos se guardan normalizados, así que se pueden reexportar a cualquier tamaño.
    Con el Apple Pencil dibuja solo el lápiz (la palma y los dedos se ignoran); con mouse o dedo dibuja si no se ha usado un lápiz. */
-const DIB_PIN=[['lapiz','Lápiz','✏️',3,.9,.35,'duro','source-over'],['pluma','Tinta','🖋',4,1,.6,'duro','source-over'],['pincel','Pincel','🖌',16,1,.15,'suave','source-over'],['marcador','Marcador','🖍',16,.55,null,'duro','multiply'],['resaltador','Resaltador','🟨',28,.3,null,'duro','multiply'],['aero','Aerógrafo','💨',48,.2,null,'acum','source-over'],['carbon','Carboncillo','▓',12,.5,.4,'rugoso','source-over'],['oleo','Óleo','🎨',22,.85,.4,'suave','source-over'],['lapiz6b','Lápiz 6B','✎',6,.7,.5,'rugoso','source-over'],['salpica','Salpicado','✴️',26,.9,null,'splat','source-over'],['borrador','Borrador','🧽',24,1,null,'duro','destination-out']].map(([k,n,i,s,o,pr,m,c])=>({k,n,i,s,o,pr,m,c}));
+const DIB_PIN=[
+ {k:'lapiz',n:'Lápiz HB',i:'✏️',s:3.5,o:.95,pr:.3,m:'grafito',c:'source-over',g:.28,fl:.8,sp:.1},
+ {k:'lapiz6b',n:'Lápiz 6B',i:'✎',s:9,o:.9,pr:.22,m:'grafito',c:'source-over',g:.55,fl:.5,sp:.1},
+ {k:'carbon',n:'Carboncillo',i:'▓',s:18,o:.95,pr:.12,m:'grafito',c:'source-over',g:.8,fl:.55,sp:.12},
+ {k:'tiza',n:'Tiza / pastel',i:'🖍',s:22,o:.9,pr:.3,m:'cincel',c:'source-over',g:.85,fl:1,sp:.14},
+ {k:'pluma',n:'Tinta',i:'🖋',s:4,o:1,pr:.35,m:'duro',c:'source-over',tp:18,sp:.1},
+ {k:'pincelT',n:'Pincel tinta',i:'🖌',s:13,o:1,pr:.06,m:'duro',c:'source-over',tp:46,sp:.08},
+ {k:'marcador',n:'Marcador',i:'🖊',s:14,o:.62,pr:null,m:'cincel',c:'multiply',sp:.1},
+ {k:'resaltador',n:'Resaltador',i:'🟨',s:30,o:.3,pr:null,m:'cincel',c:'multiply',sp:.1},
+ {k:'pincel',n:'Gouache plano',i:'🎨',s:22,o:1,pr:.45,m:'cerdas',c:'source-over',fl:.95,nb:34,va:.1,sp:.14},
+ {k:'oleo',n:'Óleo',i:'🫕',s:30,o:1,pr:.5,m:'cerdas',c:'source-over',fl:.92,nb:48,va:.22,sp:.12},
+ {k:'acuarela',n:'Acuarela',i:'💧',s:44,o:.4,pr:.3,m:'suave',c:'multiply',g:.45,fl:.14,sp:.12},
+ {k:'aero',n:'Aerógrafo',i:'💨',s:52,o:.7,pr:.4,m:'suave',c:'source-over',fl:.1,sp:.1},
+ {k:'salpica',n:'Salpicado',i:'✴️',s:26,o:.9,pr:null,m:'splat',c:'source-over',sp:.28},
+ {k:'borrador',n:'Borrador',i:'🧽',s:24,o:1,pr:null,m:'duro',c:'destination-out',sp:.28}];
 const DIB_COL=['#111111','#ffffff','#ff5a36','#f5b82e','#3fbf6f','#2f7bff','#8b5cf6','#e11d48'];
 function dibTinte(B,col){B._t=B._t||{};if(B._t[col])return B._t[col];const m=B.mask,c=document.createElement('canvas');c.width=m.width;c.height=m.height;const g=c.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return B._t[col]=c}
 async function dibMascara(blob){const bm=await createImageBitmap(blob),N=128,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),k=Math.min(N/bm.width,N/bm.height);g.drawImage(bm,(N-bm.width*k)/2,(N-bm.height*k)/2,bm.width*k,bm.height*k);bm.close?.();
@@ -15603,20 +15617,34 @@ function dibPinPropio(x){const img=new Image(),B={k:x.k,n:x.n,i:'◼',s:x.s||40,
 function dibCargaPropios(){for(const x of (S.ajustes.dibPinceles||[]))if(!DIB_PIN.some(b=>b.k===x.k))DIB_PIN.splice(DIB_PIN.length-1,0,dibPinPropio(x))}
 function dibPaleta(){const a=[...(S.P[S.cur]?.mood?.paleta||[]),...(typeof herrP==='function'?herrP().mood?.paleta||[]:[])].filter(c=>/^#[0-9a-f]{6}$/i.test(c));return [...new Set(a.map(c=>c.toLowerCase()))].slice(0,14)}
 function dibRgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
-function dibSello(c,x,y,r,col,B,a){
-  if(B.m==='suave'||B.m==='acum'){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,dibRgba(col,a));g.addColorStop(B.m==='suave'?.65:0,dibRgba(col,a));g.addColorStop(1,dibRgba(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+let DIB_GR=null;function dibGrano(){if(DIB_GR)return DIB_GR;const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),d=g.createImageData(N,N);let s=20241218;const rnd=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+  const A=new Float32Array(N*N);for(let i=0;i<N*N;i++)A[i]=rnd();const B=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)v+=A[((y+dy+N)%N)*N+(x+dx+N)%N];B[y*N+x]=v/9}
+  for(let i=0;i<N*N;i++){const v=.5*B[i]+.5*A[i],t=Math.max(0,Math.min(1,(.52-v)/.2+.5));/* los huecos del papel (valores bajos) quitan tinta */const q=t*t*(3-2*t);d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=0;d.data[i*4+3]=Math.round(255*q)}
+  g.putImageData(d,0,0);return DIB_GR=c}
+function dibShade(hex,d){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(d>0?v+(255-v)*d:v*(1+d))));return '#'+[n>>16&255,n>>8&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')}
+function dibCerdas(st,B){const h=k=>{const v=Math.sin((st.p[0][0]*977+st.p[0][1]*613+k)*12.9898)*43758.5453;return v-Math.floor(v)},n=B.nb||14,L=[];for(let i=0;i<n;i++)L.push({u:(h(i)-.5)*.5,v:(h(i+50)-.5)*2*.92,w:(n>40?.09:.12)+h(i+130)*.1,a:.65+h(i+170)*.35,c:dibShade(st.c,(h(i+90)-.5)*(B.va||.12))});return L}
+function dibSello(c,x,y,r,col,B,a,th,bs){if(r<.35)r=.35;
+  if(B.m==='grafito'){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,dibRgba(col,a));g.addColorStop(.5,dibRgba(col,a*.85));g.addColorStop(1,dibRgba(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+  else if(B.m==='suave'||B.m==='acum'){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,dibRgba(col,a));g.addColorStop(.4,dibRgba(col,a*.6));g.addColorStop(1,dibRgba(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+  else if(B.m==='cincel'){c.save();c.translate(x,y);c.rotate(-.7);c.fillStyle=a<1?dibRgba(col,a):col;c.beginPath();c.ellipse(0,0,r,r*.36,0,0,6.283);c.fill();c.restore()}
+  else if(B.m==='cerdas'&&bs){c.save();c.translate(x,y);c.rotate(th||0);for(const b of bs){c.globalAlpha=a*b.a;c.fillStyle=b.c;const w=Math.max(.6,b.w*r);c.beginPath();c.ellipse(b.u*r,b.v*r,w*1.5,w,0,0,6.283);c.fill()}c.restore()}
   else if(B.m==='splat'){c.fillStyle=dibRgba(col,a);const h=k=>{const v=Math.sin(x*12.9898+y*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};for(let i=0;i<4;i++){const t=h(i)*6.283,d=h(i+7)*r*2.2;c.beginPath();c.arc(x+Math.cos(t)*d,y+Math.sin(t)*d,Math.max(.7,r*(.1+h(i+3)*.28)),0,6.283);c.fill()}}
   else if(B.m==='sello'&&B.mask){const t=dibTinte(B,col);c.save();c.globalAlpha=a;c.translate(x,y);if(B.rot){const v=Math.sin(x*12.9898+y*78.233)*43758.5453;c.rotate((v-Math.floor(v))*6.283)}c.drawImage(t,-r,-r,2*r,2*r);c.restore()}
   else if(B.m==='rugoso'){c.fillStyle=dibRgba(col,a);const h=k=>{const v=Math.sin(x*12.9898+y*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};for(let i=0;i<7;i++){const t=h(i)*6.283,d=Math.sqrt(h(i+9))*r;c.beginPath();c.arc(x+Math.cos(t)*d,y+Math.sin(t)*d,Math.max(.6,r*.22),0,6.283);c.fill()}}
   else{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()}}
+function dibVecOk(s){const B=DIB_PIN.find(b=>b.k===s.b)||DIB_PIN[0];return !s.px&&s.b!=='borrador'&&B.m==='duro'&&!B.tp&&!B.g&&B.fl==null}
 function dibTrazo1(ctx,st,W,H,tmp){const B=DIB_PIN.find(b=>b.k===st.b)||DIB_PIN[0],P=st.p;if(!P.length)return;
-  const directo=B.k==='borrador'||B.m==='acum'||B.m==='rugoso',c=directo?ctx:tmp.getContext('2d');
-  if(!directo){tmp.width=W;tmp.height=H}else{ctx.save();ctx.globalCompositeOperation=B.c}
-  const PR=st.pr!==undefined?st.pr:B.pr,SP=st.sp||B.sp,a=directo?st.o:1,rad=pr=>st.s*W/2*(PR!=null?PR+(1-PR)*pr:1);
-  let px=P[0][0]*W,py=P[0][1]*H,pr0=P[0][2];dibSello(c,px,py,rad(pr0),st.c,B,a);
-  for(let i=1;i<P.length;i++){const x=P[i][0]*W,y=P[i][1]*H,r1=rad(P[i][2]),d=Math.hypot(x-px,y-py),n=Math.max(1,Math.ceil(d/Math.max(1,r1*(SP||.28))));
-    for(let k=1;k<=n;k++){const t=k/n;dibSello(c,px+(x-px)*t,py+(y-py)*t,rad(pr0+(P[i][2]-pr0)*t),st.c,B,a)}px=x;py=y;pr0=P[i][2]}
-  if(directo)ctx.restore();else{ctx.save();ctx.globalAlpha=st.o;ctx.globalCompositeOperation=B.c;ctx.drawImage(tmp,0,0);ctx.restore()}}
+  const dir=B.k==='borrador',PR=st.pr!==undefined?st.pr:B.pr,SP=st.sp||B.sp||.28,fl=B.fl==null?1:B.fl,tp=B.tp||0,gr=B.g||0,c=dir?ctx:tmp.getContext('2d');
+  if(!dir){tmp.width=W;tmp.height=H}else{ctx.save();ctx.globalCompositeOperation=B.c}
+  const rad0=pr=>st.s*W/2*(PR!=null?PR+(1-PR)*pr:1),X=P.map(q=>q[0]*W),Y=P.map(q=>q[1]*H),Ls=[0];for(let i=1;i<P.length;i++)Ls.push(Ls[i-1]+Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]));const Lt=Ls[Ls.length-1];
+  const taper=s=>{if(!tp)return 1;const a=Math.min(1,s/tp),b=st.live?1:Math.min(1,(Lt-s)/tp),f=Math.min(a,b);return .1+.9*f*f*(3-2*f)};
+  const bs=B.m==='cerdas'?dibCerdas(st,B):null,al=dir?st.o:fl,th=i=>{const j=Math.min(P.length-1,i+1),k=Math.max(0,j-1);return Math.atan2(Y[j]-Y[k],X[j]-X[k])};
+  dibSello(c,X[0],Y[0],rad0(P[0][2])*taper(0),st.c,B,al,P.length>1?th(0):0,bs);let pr0=P[0][2];
+  for(let i=1;i<P.length;i++){const d=Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]),r1=rad0(P[i][2])*taper(Ls[i]),n=Math.max(1,Math.ceil(d/Math.max(.8,r1*SP))),ta=th(i-1);
+    for(let k=1;k<=n;k++){const t=k/n;dibSello(c,X[i-1]+(X[i]-X[i-1])*t,Y[i-1]+(Y[i]-Y[i-1])*t,rad0(pr0+(P[i][2]-pr0)*t)*taper(Ls[i-1]+d*t),st.c,B,al,ta,bs)}pr0=P[i][2]}
+  if(dir){ctx.restore();return}
+  if(gr){const av=P.reduce((a,q)=>a+q[2],0)/P.length;c.save();c.globalCompositeOperation='destination-out';c.globalAlpha=Math.min(1,gr*(1.12-.55*Math.min(1,av)));c.fillStyle=c.createPattern(dibGrano(),'repeat');c.fillRect(0,0,W,H);c.restore()}
+  ctx.save();ctx.globalAlpha=st.o;ctx.globalCompositeOperation=B.c;ctx.drawImage(tmp,0,0);ctx.restore()}
 function dibRedibuja(D){const W=D.base.width,H=D.base.height;D.meta.forEach((m,l)=>{const c=D.cap[l];if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.clearRect(0,0,W,H);for(const st of D.tr)if((st.l||0)===l)dibTrazo(g,st,W,H,D.tmp)});dibComponBase(D)}
 function dibComponBase(D){const W=D.base.width,H=D.base.height,a=D.base.getContext('2d'),b=D.basem.getContext('2d');a.clearRect(0,0,W,H);b.clearRect(0,0,W,H);D.meta.forEach((m,l)=>{if(!m.vis)return;const t=m.mix==='m'?b:a;t.save();t.globalAlpha=m.op==null?1:m.op;t.drawImage(D.cap[l],0,0);t.restore()})}
 /* junta los trazos de un cuadro en un lienzo cualquiera (para exportar y para la animación) */
@@ -15770,7 +15798,7 @@ const DIB_VEC={duro:1,suave:1};
 async function dibSvgBlob(D){const f=dibFondo(D,1600,true),W=f.W,H=f.H,tmp=document.createElement('canvas'),X=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),r=n=>Math.round(n*10)/10;let raster=0;
   const p=[`<?xml version="1.0" encoding="UTF-8"?>`,`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,
     `<g id="Pose-fondo" inkscape:groupmode="layer" inkscape:label="Pose (fondo)" opacity="${D.fondoOp}"><image width="${W}" height="${H}" xlink:href="${f.c.toDataURL('image/jpeg',.9)}"/></g>`];
-  D.meta.forEach((m,l)=>{const S1=D.tr.filter(s=>(s.l||0)===l),vec=S1.every(s=>!s.px&&s.b!=='borrador'&&DIB_VEC[(DIB_PIN.find(b=>b.k===s.b)||DIB_PIN[0]).m]);let body='';
+  D.meta.forEach((m,l)=>{const S1=D.tr.filter(s=>(s.l||0)===l),vec=S1.every(dibVecOk);let body='';
     if(vec)for(const s of S1){const B=DIB_PIN.find(b=>b.k===s.b)||DIB_PIN[0],PR=s.pr!==undefined?s.pr:B.pr,av=s.p.reduce((a,q)=>a+q[2],0)/s.p.length,w=r(s.s*W*(PR!=null?PR+(1-PR)*av:1)),mix=B.c==='multiply'?' style="mix-blend-mode:multiply"':'';
       for(const P of (s.sim?[s.p,s.p.map(q=>[1-q[0],q[1],q[2]])]:[s.p]))body+=P.length<2?`<circle cx="${r(P[0][0]*W)}" cy="${r(P[0][1]*H)}" r="${r(w/2)}" fill="${s.c}" opacity="${s.o}"${mix}/>`:`<path d="M${P.map(q=>r(q[0]*W)+' '+r(q[1]*H)).join('L')}" fill="none" stroke="${s.c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${s.o}"${mix}/>`}
     else{raster++;const lc=document.createElement('canvas');lc.width=W;lc.height=H;const g=lc.getContext('2d');for(const s of S1)dibTrazo(g,s,W,H,tmp);body=`<image width="${W}" height="${H}" xlink:href="${lc.toDataURL('image/png')}"/>`}
@@ -15853,7 +15881,7 @@ function dibAbre(host,o){if(!host)return;if(host.__dib){dibActiva(host.__dib,!ho
   dibTeclas(D,s=>bar.querySelector(s));D.iv=setInterval(()=>{if(!D.host.isConnected)dibCierra(D)},800);D.av=setInterval(()=>{if(D.pagId&&dibSig(D)!==D.sig)dibGuardaPagina(D,true)},3000);D.obs=new ResizeObserver(()=>dibAjusta(D));D.obs.observe(host);if(o.el)D.obs.observe(o.el);dibAjusta(D);dibActiva(D,true)}
 function dibMueve(D,st,primero){const B=st.b,W=D.live.width,H=D.live.height;
   if(B==='borrador'){const n=st.p.length,seg={...st,p:n>1?st.p.slice(n-2):st.p};const cc=D.cap[D.ca];dibTrazo(cc.getContext('2d'),seg,cc.width,cc.height,D.tmp);dibComponBase(D);return}
-  const c=D.live.getContext('2d');c.clearRect(0,0,W,H);dibTrazo(c,st.tool&&st.tool!=='libre'?{...st,p:dibForma(st)}:st,W,H,D.tmp)}
+  const c=D.live.getContext('2d');c.clearRect(0,0,W,H);{const S0=st.tool&&st.tool!=='libre'?{...st,p:dibForma(st)}:st;dibTrazo(c,{...S0,live:1},W,H,D.tmp)}}
 /* ============ Rostro 3D con expresiones + cara y manos copiadas de una foto o de tu cámara ============
    El rostro (ojos, párpados, cejas, nariz, boca) se pega a la cabeza igual que las orejas y los cuernos, y sigue su forma y su cuello.
    Lados: «◀» es el lado izquierdo de la pantalla y «▶» el derecho (como un espejo: lo que haces con tu ojo izquierdo lo hace el ojo ◀). */
