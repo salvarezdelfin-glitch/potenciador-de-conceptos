@@ -1035,7 +1035,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .v3-g{border-top-color:var(--line);padding-top:10px}
 .v3-g>b,.v3-g>.lbl:first-child{font-family:var(--display);font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
 /* ===== Visor 3D pensado primero para iPad: lienzo completo, dock de iconos redondos, hoja lateral con tarjetas ===== */
-.v3d .v3d-cv{position:absolute;inset:0;margin:0}
+.v3d #v3d-cv{margin:0}
 .v3d .v3d-top{position:absolute;left:0;right:0;top:0;z-index:8;justify-content:flex-end;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;background:none;pointer-events:none}
 .v3d .v3d-top>*{pointer-events:auto}
 .v3d .v3d-hint{display:none}
@@ -1064,8 +1064,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .v3d .v3d-tabs button .ic{width:62px;height:62px;border-radius:50%;background:#000;border:2px solid rgba(255,255,255,.95);display:grid;place-items:center}
 .v3d .v3d-tabs button.on .ic{background:#fff;color:#000}
 .v3d .v3d-tabs button:active .ic{transform:scale(.93)}
-@media(max-width:1100px) and (orientation:portrait){.v3d .v3d-panel{left:12px;right:12px;top:auto;bottom:118px;width:auto;max-height:44vh}.v3d:not(.sheet-off) .v3d-cv{bottom:calc(44vh + 126px)}}
-@media(max-width:700px){.v3d .v3d-panel{max-height:46vh}.v3d:not(.sheet-off) .v3d-cv{bottom:calc(46vh + 126px)}.v3-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px) and (orientation:portrait){.v3d .v3d-panel{left:12px;right:12px;top:auto;bottom:118px;width:auto;max-height:44vh}.v3d:not(.sheet-off) #v3d-cv{margin-bottom:calc(44vh + 126px)}}
+@media(max-width:700px){.v3d .v3d-panel{max-height:46vh}.v3d:not(.sheet-off) #v3d-cv{margin-bottom:calc(46vh + 126px)}.v3-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .v3-d{background:rgba(255,255,255,.02);border-color:var(--line);padding:8px 11px;transition:border-color var(--t),background var(--t)}
 .v3-d[open]{background:rgba(255,255,255,.035);border-color:var(--line2)}
 .v3-d summary{padding:2px 0;transition:color var(--t)}
@@ -1520,8 +1520,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=my861xyx').catch(()=>{}))}</script>
-<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión my861xyx)';b.setAttribute('aria-label','Actualizar la app');
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=my866m1h').catch(()=>{}))}</script>
+<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión my866m1h)';b.setAttribute('aria-label','Actualizar la app');
 b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:99990;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(28,28,32,.82);color:#fff;font:600 20px system-ui;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:0;opacity:.75';
 if(matchMedia('(max-width:860px)').matches)b.style.bottom='calc(env(safe-area-inset-bottom,0px) + 92px)';
 b.onclick=async()=>{if(b.dataset.on)return;b.dataset.on=1;b.style.opacity='1';b.style.animation='pcspin 1s linear infinite';try{const r=await fetch('sw.js?x='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0}catch(e){b.style.animation='';delete b.dataset.on;b.textContent='✕';b.title='Sin conexión: no pude buscar la versión nueva';setTimeout(()=>{b.textContent='⟳'},2500);return}
@@ -16680,7 +16680,40 @@ function v3dRendimiento(){const r=V3.renderer;if(!r)return;const lig=v3dLigero()
 function v3dResize(){const box=$('#v3d-cv');if(!box||!V3.renderer)return;const w=box.clientWidth||600,h=box.clientHeight||400,P=S.v3d?.persp,cv=V3.renderer.domElement;
   if(P){const A=P.M.w/P.M.h;let W=w,H=w/A;if(H>h){H=h;W=h*A}W=Math.max(50,Math.floor(W));H=Math.max(50,Math.floor(H));V3.renderer.setSize(W,H);cv.style.position='absolute';cv.style.left=Math.round((w-W)/2)+'px';cv.style.top=Math.round((h-H)/2)+'px';v3dPerspCam()}
   else{cv.style.position='';cv.style.left='';cv.style.top='';V3.renderer.setSize(w,h);V3.camera.aspect=w/h;V3.camera.updateProjectionMatrix()}V3.dirty=true}
-function v3dLuz(){v3dPersistePronto();const L=S.v3d.luz,T=V3.T,az=L.dir*RAD,[dx,dy,dz]=luzDir(L.dir,L.alt);
+/* ===== Luz estilo estudio: esfera para arrastrar la luz, presets con miniatura sobre tu modelo y tus propias luces guardadas ===== */
+const V3_TH_V='v1';
+function v3dThumbsGuarda(){clearTimeout(V3.thSv);V3.thSv=setTimeout(()=>{try{kv.set('th-'+V3_TH_V,V3_TH)}catch{}},1500)}
+async function v3dThumbsCarga(){try{const o=await kv.get('th-'+V3_TH_V);if(o&&typeof o==='object')for(const k in o)if(!(k in V3_TH))V3_TH[k]=o[k]}catch{}}
+function v3dLuzCardsHTML(s){const L=Object.entries(V3_LUCES).map(([k,v])=>v3dCardHTML(v.n,'v3d-luzp',`data-k="${k}"`,s.luzN===v.n,'l')),G=(S.ajustes.lucesGuardadas||[]).map((x,i)=>`<button class="v3-card ${s.luzN===x.n?'on':''}" data-act="v3d-luz-mia" data-i="${i}"><span class="v3-th" style="background-image:url(${x.img})"></span><span class="v3-cn">${esc(x.n)}</span></button>`),
+ sv=`<button class="v3-card" data-act="v3d-luz-guarda"><span class="v3-th" style="display:grid;place-items:center;font-size:46px;color:#fff;font-weight:300">＋</span><span class="v3-cn">Guardar la actual</span></button>`,mia=(S.ajustes.lucesGuardadas||[]).findIndex(x=>x.n===s.luzN);
+ return `<div class="v3-grid">${L.join('')}${G.join('')}${sv}</div>${mia>=0?`<div class="prow"><button class="btn sm ghost danger" data-act="v3d-luz-quita" data-i="${mia}">Quitar «${esc(s.luzN)}» de mis luces</button></div>`:''}`}
+function v3dLuzEsferaHTML(){return `<div class="v3-lsph"><canvas id="v3-lsph" width="260" height="260" aria-label="Esfera de luz: arrastra el punto"></canvas><p class="hint" style="margin:0;text-align:center">Arrastra el punto. Al centro, luz desde arriba; en el borde, rasante; pasando el borde, desde atrás (contraluz).</p></div>`}
+/* proyección: (x,y) en pantalla y z hacia quien mira. Dirección 0=derecha, 90=detrás, 180=izquierda, 270=frente (ver luzDir) */
+function v3dLuzEsfera(){const cv=document.getElementById('v3-lsph');if(!cv||!S.v3d)return;const L=S.v3d.luz,N=cv.width,R=N*.36,c=N/2,g=cv.getContext('2d'),[lx,ly,lz0]=luzDir(L.dir,L.alt),lz=lz0;
+ const im=g.createImageData(N,N),d=im.data,amb=.12+Math.min(.4,(L.amb||0)*.2);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i-c)/R,y=-(j-c)/R,r2=x*x+y*y,o=(j*N+i)*4;if(r2>1){d[o+3]=0;continue}const z=Math.sqrt(1-r2),k=Math.max(0,x*lx+y*ly+z*lz),v=Math.min(255,255*(amb+(1-amb)*Math.pow(k,1.0)*Math.min(1,(L.int||1)/2.2)));d[o]=v;d[o+1]=v;d[o+2]=v;d[o+3]=255}
+ g.clearRect(0,0,N,N);g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=2;g.beginPath();g.arc(c,c,R*1.22,0,7);g.stroke();g.putImageData(im,0,0);
+ g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.beginPath();g.arc(c,c,R,0,7);g.stroke();
+ const frente=lz>=0,rp=frente?Math.hypot(lx,ly):2-Math.hypot(lx,ly),h=Math.hypot(lx,ly)||1,px=c+(lx/h)*rp*R,py=c-(ly/h)*rp*R;
+ g.fillStyle=L.color||'#fff';g.strokeStyle=frente?'#ffb066':'#6aa0ff';g.lineWidth=4;g.beginPath();g.arc(px,py,13,0,7);g.fill();g.stroke()}
+function v3dLuzEsferaMueve(e){const cv=document.getElementById('v3-lsph');if(!cv)return;const b=cv.getBoundingClientRect(),N=cv.width,R=N*.36,u=((e.clientX-b.left)/b.width*N-N/2)/R,v=-((e.clientY-b.top)/b.height*N-N/2)/R;let r=Math.hypot(u,v);if(r<1e-6)r=1e-6;const rc=Math.min(r,1.22),front=rc<=1,rp=front?rc:2-rc,x=u/r*rp,y=v/r*rp,zd=(front?1:-1)*Math.sqrt(Math.max(0,1-rp*rp)),el=Math.asin(Math.max(-1,Math.min(1,y)))/RAD,a=Math.atan2(-zd,x)/RAD,L=S.v3d.luz;
+ L.alt=Math.round(Math.max(-40,Math.min(90,el)));L.dir=Math.round((a+360)%360);S.v3d.luzN=null;v3dLuz();for(const [k,val] of [['luz.dir',L.dir],['luz.alt',L.alt]]){const inp=document.querySelector(`[data-v3="${k}"]`);if(inp)inp.value=val;const lb=document.getElementById('v3v-'+k.replace('.','-'));if(lb)lb.textContent=val+'°'}}
+document.addEventListener('pointerdown',e=>{if(e.target.id!=='v3-lsph')return;e.target.setPointerCapture?.(e.pointerId);V3.lsph=true;v3dLuzEsferaMueve(e)});
+document.addEventListener('pointermove',e=>{if(V3.lsph)v3dLuzEsferaMueve(e)});
+document.addEventListener('pointerup',()=>{V3.lsph=false});
+/* miniatura de una luz sobre el modelo y la pose actuales */
+function v3dLuzThumb(nombre,custom){const s=S.v3d,m=V3.model;if(!s||!V3.renderer||!V3.scene||!m?.userData?.bn||s.modelo!=='maniqui')return null;const key=Object.keys(V3_LUCES).find(k=>V3_LUCES[k].n===nombre),pre=custom||(key?luz3dPre(key):null);if(!pre)return null;
+ const T=V3.T,L0=JSON.parse(JSON.stringify(s.luz)),N0=s.luzN,x2=s.luz2&&s.luz2.on,x3=s.luz3&&s.luz3.on,cv=V3.renderer.domElement,W=cv.width,H=cv.height,bg0=V3.scene.background;if(!W||!H)return null;
+ const ocu=[V3.rej,V3.suelo,V3.anillo,...(V3.propObjs||[]),...((V3.figs||[]).map(x=>x.model).filter(x=>x&&x!==m))].filter(Boolean).map(o=>[o,o.visible]);let url=null;
+ try{m.updateMatrixWorld(true);const hd=m.userData.bn.Head.getWorldPosition(new T.Vector3()),fw=new T.Vector3(0,0,1).applyQuaternion(m.getWorldQuaternion(new T.Quaternion()));fw.y=0;fw.normalize();const rt=new T.Vector3(fw.z,0,-fw.x),cam=new T.PerspectiveCamera(26,W/H,.05,50);
+  cam.position.copy(hd).addScaledVector(fw,1.05*Math.cos(.5)).addScaledVector(rt,1.05*Math.sin(.5));cam.position.y+=.06;cam.lookAt(hd.x,hd.y-.05,hd.z);
+  if(s.luz2)s.luz2.on=false;if(s.luz3)s.luz3.on=false;Object.assign(s.luz,pre);v3dLuz();ocu.forEach(([o])=>{o.visible=false});V3.scene.background=new T.Color(0x16181d);V3.renderer.render(V3.scene,cam);
+  const cw=Math.min(W,Math.round(H*.8)),t=document.createElement('canvas');t.width=144;t.height=180;t.getContext('2d').drawImage(cv,(W-cw)/2,0,cw,H,0,0,144,180);url=t.toDataURL('image/jpeg',.74)}
+ finally{ocu.forEach(([o,v])=>{o.visible=v});V3.scene.background=bg0;for(const k of Object.keys(s.luz))delete s.luz[k];Object.assign(s.luz,L0);s.luzN=N0;if(s.luz2)s.luz2.on=x2;if(s.luz3)s.luz3.on=x3;v3dLuz();V3.dirty=true}
+ return url}
+function v3dLuzGuarda(){const s=S.v3d,L=S.ajustes.lucesGuardadas=S.ajustes.lucesGuardadas||[];const n='Mi luz '+(L.length+1),T=V3,img=(()=>{try{const u=v3dLuzThumbActual();return u}catch{return ''}})();L.push({id:uid(),n,luz:clone(s.luz),luz2:clone(s.luz2||null),luz3:clone(s.luz3||null),img:img||''});s.luzN=n;marcarAj();v3dPanel();toast('Guardé «'+n+'»: queda en tus luces')}
+function v3dLuzThumbActual(){return v3dLuzThumb('actual',JSON.parse(JSON.stringify(S.v3d.luz)))}
+function v3dLuz(){queueMicrotask(()=>{try{v3dLuzEsfera()}catch{}});v3dPersistePronto();const L=S.v3d.luz,T=V3.T,az=L.dir*RAD,[dx,dy,dz]=luzDir(L.dir,L.alt);
   {const c0=V3.luzC||[0,0],d0=V3.luzD||6;V3.key.position.set(c0[0]+dx*d0,dy*d0+.9,c0[1]+dz*d0);V3.key.target.position.set(c0[0],.9,c0[1])}V3.key.color.set(L.color);V3.key.intensity=L.int*(1-.3*(L.suave||0));if(V3.key.shadow)V3.key.shadow.radius=1+(L.suave||0)*7;
   V3.hemi.intensity=L.amb+(L.suave||0)*.5;V3.hemi.color.set(L.color).lerp(new T.Color('#ffffff'),.5);V3.hemi.groundColor.set(L.ambc).lerp(new T.Color(L.color),.55*(L.rebote||0));if(V3.mat){if(L.gloss!=null)V3.mat.roughness=1-L.gloss;if(L.metal!=null)V3.mat.metalness=L.metal}
   for(const [k,o] of [['luz2',V3.l2],['luz3',V3.l3]]){const X=S.v3d[k]||(S.v3d[k]={on:false,color:k==='luz2'?'#cfd8ff':'#ffffff',int:1.2,dir:k==='luz2'?315:90,alt:k==='luz2'?12:35}),[ex,ey,ez]=luzDir(X.dir,X.alt);o.position.set(ex*6,ey*6+.9,ez*6);o.target.position.set(0,.9,0);o.color.set(X.color);o.intensity=X.on?X.int:0}
@@ -17757,9 +17790,9 @@ const v3dThumbKey=(n,kind)=>[S.v3d.modelo,S.v3d.cuerpo||'',kind||'p',n].join('|'
 function v3dCardHTML(nombre,act,data,on,kind){const u=V3_TH[v3dThumbKey(nombre,kind)];return `<button class="v3-card ${on?'on':''}" data-act="${act}" ${data}><span class="v3-th" data-th="${esc(nombre)}" data-thk="${kind||'p'}"${u?` style="background-image:url(${u})"`:''}></span><span class="v3-cn">${esc(nombre)}</span></button>`}
 let V3_THQ=[],V3_THB=false;
 function v3dThumbsObserva(){const pn=document.getElementById('v3d-panel');if(!pn||typeof IntersectionObserver==='undefined')return;if(V3.thIO)V3.thIO.disconnect();V3.thIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){V3.thIO.unobserve(e.target);V3_THQ.push(e.target);if(!V3_THB){V3_THB=true;requestAnimationFrame(v3dThumbBomba)}}},{root:pn,rootMargin:'240px'});pn.querySelectorAll('.v3-th[data-th]').forEach(el=>{if(!el.style.backgroundImage)V3.thIO.observe(el)});clearTimeout(V3.thT);V3.thT=setTimeout(()=>{if(!V3.open||V3_THB||V3_THQ.length)return;const r=pn.getBoundingClientRect();pn.querySelectorAll('.v3-th[data-th]').forEach(el=>{if(el.style.backgroundImage)return;const b=el.getBoundingClientRect();if(b.bottom>r.top-200&&b.top<r.bottom+200)V3_THQ.push(el)});if(V3_THQ.length){V3_THB=true;requestAnimationFrame(v3dThumbBomba)}},700)}
-function v3dThumbBomba(){const t0=performance.now();while(V3_THQ.length&&performance.now()-t0<12){const el=V3_THQ.shift();if(!el.isConnected)continue;let u=null;try{u=v3dThumbHaz(el.dataset.th,el.dataset.thk)}catch(e){u=null}if(u){V3_TH[v3dThumbKey(el.dataset.th,el.dataset.thk)]=u;el.style.backgroundImage=`url(${u})`}}
+function v3dThumbBomba(){const t0=performance.now();while(V3_THQ.length&&performance.now()-t0<12){const el=V3_THQ.shift();if(!el.isConnected)continue;let u=null;try{u=v3dThumbHaz(el.dataset.th,el.dataset.thk)}catch(e){u=null}if(u){V3_TH[v3dThumbKey(el.dataset.th,el.dataset.thk)]=u;el.style.backgroundImage=`url(${u})`;v3dThumbsGuarda()}}
  if(V3_THQ.length&&V3.open)requestAnimationFrame(v3dThumbBomba);else V3_THB=false}
-function v3dThumbHaz(nombre,kind){if(kind==='e'){const k=v3dEscKey(nombre);return k?v3dEscThumb(k):null}const s=S.v3d,m=V3.model;if(!s||!V3.renderer||!V3.scene||!m||!m.userData||!m.userData.J||!m.userData.bn||s.modelo!=='maniqui'||s.movPlay)return null;
+function v3dThumbHaz(nombre,kind){if(kind==='l')return v3dLuzThumb(nombre);if(kind==='e'){const k=v3dEscKey(nombre);return k?v3dEscThumb(k):null}const s=S.v3d,m=V3.model;if(!s||!V3.renderer||!V3.scene||!m||!m.userData||!m.userData.J||!m.userData.bn||s.modelo!=='maniqui'||s.movPlay)return null;
  const f=s.figs&&s.figs[s.sel||0],antes={...s.pose},pre=s.preset,act0=s.act,dedos0=f&&f.dedos?clone(f.dedos):null,T3=V3.T,bg0=V3.scene.background;
  const ocultos=[V3.rej,V3.suelo,V3.anillo,...(V3.propObjs||[]),...((V3.figs||[]).map(x=>x.model).filter(x=>x&&x!==m))].filter(Boolean).map(o=>[o,o.visible]);let url=null;
  try{if(kind==='m'){const mv=V3_MOVS.find(x=>x[0]===nombre);if(!mv)return null;const K=v3dMovKF(mv);if(K.length<2)return null;s.pose={...V3_POSES['De pie'],...K[Math.round(v3dMovPico(mv)*(K.length-1))]};v3dPose()}
@@ -17779,7 +17812,7 @@ function v3dPoseGridHTML(s){return `<div id="v3-pg">${v3dPoseGridInner(s,'')}</d
 function v3dPanel(){const s=S.v3d,pn=$('#v3d-panel');if(!pn)return;const k0=v3dPasoKey(s),st=V3.lastTab===k0?pn.scrollTop:0;V3.lastTab=k0;pn.innerHTML=v3dPanelHTML();v3dPlegar();pn.scrollTop=st;
  const root=$('#v3d');if(root)root.classList.toggle('sheet-off',!!s.sheetOff);
  const T=[...(s.persp?[['persp','Perspectiva']]:[]),['modelo','Modelo'],['cuerpo','Cuerpo'],['pose','Pose'],['objetos','Objetos'],['escena','Luz y cámara'],['guardar','Guardar'],['poses','Favoritas']];
- $('#v3d-tabs').innerHTML=T.map(([k,n])=>{const on=k0===k&&!s.sheetOff;return `<button class="${on?'on':''}" data-act="v3d-tab" data-k="${k}" aria-pressed="${on}"><span class="ic">${v3dIc(k==='escena'?'escena':k)}</span><span>${n}</span></button>`}).join('');v3dThumbsObserva()}
+ $('#v3d-tabs').innerHTML=T.map(([k,n])=>{const on=k0===k&&!s.sheetOff;return `<button class="${on?'on':''}" data-act="v3d-tab" data-k="${k}" aria-pressed="${on}"><span class="ic">${v3dIc(k==='escena'?'escena':k)}</span><span>${n}</span></button>`}).join('');v3dThumbsObserva();v3dLuzEsfera()}
 
 /* secciones plegables que se acuerdan de si estaban abiertas */
 const v3dSecAbierta=(id,def)=>{const m=S.v3d?.sec;return m&&id in m?m[id]:def};
@@ -18444,7 +18477,7 @@ async function v3dHojaLuces(modo){const s=S.v3d;if(!V3.renderer||!V3.model){toas
   fr.forEach(([nom,tip,t],i)=>{const x=pad+(i%cols)*cw,y=top+Math.floor(i/cols)*ch;g.drawImage(t,x,y);g.strokeStyle='#2c313c';g.strokeRect(x+.5,y+.5,W-1,H-1);g.fillStyle='#ff9a6b';g.font='700 18px system-ui,sans-serif';g.fillText((i+1)+' · '+nom,x,y+H+24);g.fillStyle='#b8c0d0';g.font='14px system-ui,sans-serif';par(tip,x,y+H+44,W,18)});
   await bajarBlob('hoja-de-luces'+(modo==='notan'?'-3-valores':'')+'.png',await aBlob(sheet));toast('Hoja de luces lista')}
 function v3dHojaLucesHTML(){return `<div class="v3-g"><b>Comparar luces</b><p class="hint" style="margin:0 0 6px">Una sola imagen con tu modelo y tu pose bajo 8 luces distintas (suave, lateral, contraluz, cenital, desde abajo, drama, hora dorada y luna), cada una con qué logra. Ideal para decidir la luz antes de pintar.</p><div class="prow"><button class="btn sm pri" data-act="v3d-hoja-luces" data-k="color">⬇ Hoja de 8 luces</button><button class="btn sm" data-act="v3d-hoja-luces" data-k="notan">⬇ En 3 valores (notan)</button></div></div>`}
-function v3dTabLuz(s,p){const ch=v3Ch,L=s.luz,E=p?.escena;return `<div class="chips">${Object.entries(V3_LUCES).map(([k,v])=>ch('v3d-luzp',k,v.n,s.luzN===v.n)).join('')}</div>
+function v3dTabLuz(s,p){const ch=v3Ch,L=s.luz,E=p?.escena;return `${v3dLuzEsferaHTML()}${v3dLuzCardsHTML(s)}
       ${v3Sl('Dirección','luz.dir',0,360,1,L.dir)}${v3Sl('Altura','luz.alt',-40,90,1,L.alt)}${v3Sl('Intensidad','luz.int',0,5,.05,L.int,'')}${v3Sl('Ambiente','luz.amb',0,2,.05,L.amb,'')}${v3Sl('Luz de borde (rim)','luz.rim',0,3,.05,L.rim||0,'')}${v3Sl('Suavidad de la sombra','luz.suave',0,1,.02,L.suave||0,'')}${v3Sl('Rebote del piso','luz.rebote',0,1,.02,L.rebote||0,'')}${v3Sl('Brillo del material','luz.gloss',0,1,.02,L.gloss!=null?L.gloss:0.2,'')}${v3Sl('Metal','luz.metal',0,1,.02,L.metal||0,'')}
       <div class="prow"><label class="esc-r"><span class="lbl">Color de la luz</span><input type="color" data-v3c="color" value="${esc(L.color)}"></label><label class="esc-r"><span class="lbl">Color de la sombra</span><input type="color" data-v3c="ambc" value="${esc(L.ambc)}"></label></div>
       ${v3dPaletaLuz(s,p)}
@@ -18711,7 +18744,7 @@ async function v3dAbrir(modo,tab){if(V3.open)return;v3dPoseLibMejora();v3dPosesL
   const ov=$('#overlay');ov.innerHTML=`<div class="v3d" id="v3d"><div class="v3d-top"><span class="v3d-hint">Arrastra para girar · rueda para acercar · clic derecho para mover</span><button class="v3-rb" data-act="v3d-tab" data-k="guardar" aria-label="Guardar y exportar">${v3dIc('guardar')}</button><button class="v3-rb" data-act="v3d-cerrar" aria-label="Cerrar el visor">${v3dIc('x')}</button></div><div class="v3d-cv" id="v3d-cv"><div class="v3d-carga" id="v3d-carga">Cargando el motor 3D…</div></div><div class="v3d-panel" id="v3d-panel"></div><nav class="v3d-tabs" id="v3d-tabs"></nav><input type="file" id="v3d-file" accept=".glb,.gltf,.obj,.fbx,.stl" hidden></div>`;
   V3.open=true;const tk=V3.tk=(V3.tk||0)+1;
   try{await v3dLib()}catch(e){V3.open=false;ov.innerHTML='';toast('No pude cargar el motor 3D. Revisa tu conexión e inténtalo de nuevo.');return}
-  if(!V3.open||V3.tk!==tk)return;$('#v3d-carga')?.remove();v3dInit();if(S.v3d.persp)v3dPerspAplica();v3dPanel();v3dModelo();v3dCuerposCarga()}
+  if(!V3.open||V3.tk!==tk)return;$('#v3d-carga')?.remove();v3dInit();if(S.v3d.persp)v3dPerspAplica();await v3dThumbsCarga();v3dPanel();v3dModelo();v3dCuerposCarga()}
 const V3_RT=['renderer','scene','camera','controls','key','hemi','rim','suelo','rej','mat','ro','raf','model','anillo','figs','matsF','matsK','matsC','propObjs','anat','colas','extras'];/* lo que vive solo mientras el visor está abierto */
 const v3dPerspGuardaCfg=()=>{const P=S.v3d?.persp;if(P)S.v3d.perspCfg={camH:P.camH,D:P.D,guias:P.guias,grid:P.grid,fondo:P.fondo}};
 function v3dCerrar(){try{v3dCamStop()}catch{}S.v3d=null;V3.perspTex=null;V3.perspBg=null;clearTimeout(V3.rT);V3.open=false;cancelAnimationFrame(V3.raf);
@@ -19494,6 +19527,9 @@ async function accionBase(a,el){
     case 'v3d-obj-n':{S.v3d.objN=+ds.k;v3dPanel();break}
     case 'v3d-lugar':v3dLugarArma(ds.k);break;
     case 'v3d-esc-arma':v3dEscArma(ds.k);break;
+    case 'v3d-luz-guarda':v3dLuzGuarda();break;
+    case 'v3d-luz-mia':{const x=(S.ajustes.lucesGuardadas||[])[+ds.i];if(!x)break;const s3=S.v3d;for(const k of Object.keys(s3.luz))delete s3.luz[k];Object.assign(s3.luz,clone(x.luz));if(x.luz2)s3.luz2=clone(x.luz2);if(x.luz3)s3.luz3=clone(x.luz3);s3.luzN=x.n;v3dLuz();v3dPanel();break}
+    case 'v3d-luz-quita':{(S.ajustes.lucesGuardadas||[]).splice(+ds.i,1);marcarAj();v3dPanel();break}
     case 'v3d-esc-cat':{S.v3d.escCat=ds.c;const g=document.getElementById('v3-eg');if(g){g.parentElement.innerHTML=v3dEscArmHTML(S.v3d);v3dThumbsObserva()}break}
     case 'v3d-prop-tipo':{const n=v3dPropsQuitaSi(x=>x.k===ds.k);toast('Quitados: '+n);break}
     case 'v3d-prop-cat':{const n=v3dPropsQuitaSi(x=>v3dPropCat(x.k)===ds.k);toast('Quitados: '+n);break}
