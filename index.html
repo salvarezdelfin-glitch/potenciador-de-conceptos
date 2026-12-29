@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Taller">
+<meta name="apple-mobile-web-app-title" content="Fuga">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -17,7 +17,7 @@
 body{margin:0;font-family:system-ui,sans-serif;font-size:14px;-webkit-text-size-adjust:100%}
 img{max-width:100%}[hidden]{display:none!important}
 </style>
-<title>Taller</title>
+<title>Fuga</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -1015,6 +1015,38 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .v3d-tabs button.on{background:linear-gradient(180deg,var(--surface3),var(--surface2));color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(255,106,61,.35)}
 .v3-g{border-top-color:var(--line);padding-top:10px}
 .v3-g>b,.v3-g>.lbl:first-child{font-family:var(--display);font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
+/* ===== Visor 3D pensado primero para iPad: lienzo completo, dock de iconos redondos, hoja lateral con tarjetas ===== */
+.v3d .v3d-cv{position:absolute;inset:0;margin:0}
+.v3d .v3d-top{position:absolute;left:0;right:0;top:0;z-index:8;justify-content:flex-end;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;background:none;pointer-events:none}
+.v3d .v3d-top>*{pointer-events:auto}
+.v3d .v3d-hint{display:none}
+.v3-rb{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:#000;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;min-height:0}
+.v3-rb:active{transform:scale(.94)}
+.v3d .v3d-panel{top:calc(78px + env(safe-area-inset-top,0px));bottom:128px;right:14px;width:min(392px,46vw);background:#0a0a0c;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:0 16px 18px;gap:12px;box-shadow:0 18px 50px rgba(0,0,0,.55);overscroll-behavior:contain}
+.v3d.sheet-off .v3d-panel{display:none}
+.v3-sh{position:sticky;top:0;z-index:3;margin:0 -16px;padding:10px 16px;background:#0a0a0c;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.v3-sh .v3-grab{flex-basis:100%;height:5px;width:44px;margin:0 auto 8px;border-radius:3px;background:rgba(255,255,255,.28)}
+.v3-sh b{font-family:var(--body,inherit);font-size:22px;font-weight:700;color:#fff;text-transform:none;letter-spacing:0}
+.v3-x{width:44px;height:44px;min-height:0;border-radius:50%;border:0;background:rgba(255,255,255,.09);color:#fff;display:grid;place-items:center;padding:0}
+.v3-x svg{width:22px;height:22px}
+.v3-pills{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.v3-pills::-webkit-scrollbar{display:none}
+.v3-pill{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:14px;border:0;background:#1d1e22;color:#fff;font-size:15px;font-weight:600;white-space:nowrap}
+.v3-pill.on{background:#fff;color:#000}
+.v3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.v3-card{position:relative;display:block;border:0;padding:0;border-radius:16px;overflow:hidden;background:#2a2c31;aspect-ratio:4/5;cursor:pointer;min-height:0!important}
+.v3-card .v3-th{position:absolute;inset:0;background-size:cover;background-position:center;background-color:#2a2c31}
+.v3-card .v3-cn{position:absolute;left:0;right:0;bottom:0;padding:8px 6px;background:rgba(0,0,0,.74);color:#fff;font-size:14px;font-weight:600;text-align:center;line-height:1.15}
+.v3-card.on{outline:3px solid #fff;outline-offset:-3px}
+.v3-card:active{transform:scale(.97)}
+.v3d .v3d-tabs{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:8;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 8px;gap:12px;justify-content:safe center;pointer-events:none;overflow-x:auto;scrollbar-width:none}
+.v3d .v3d-tabs::-webkit-scrollbar{display:none}
+.v3d .v3d-tabs button{pointer-events:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:70px;min-height:0;padding:0;background:none!important;border-radius:0;box-shadow:none!important;color:#fff;font-size:12.5px;font-weight:600;transform:none}
+.v3d .v3d-tabs button .ic{width:62px;height:62px;border-radius:50%;background:#000;border:2px solid rgba(255,255,255,.95);display:grid;place-items:center}
+.v3d .v3d-tabs button.on .ic{background:#fff;color:#000}
+.v3d .v3d-tabs button:active .ic{transform:scale(.93)}
+@media(max-width:1100px) and (orientation:portrait){.v3d .v3d-panel{left:12px;right:12px;top:auto;bottom:118px;width:auto;max-height:44vh}.v3d:not(.sheet-off) .v3d-cv{bottom:calc(44vh + 126px)}}
+@media(max-width:700px){.v3d .v3d-panel{max-height:46vh}.v3d:not(.sheet-off) .v3d-cv{bottom:calc(46vh + 126px)}.v3-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .v3-d{background:rgba(255,255,255,.02);border-color:var(--line);padding:8px 11px;transition:border-color var(--t),background var(--t)}
 .v3-d[open]{background:rgba(255,255,255,.035);border-color:var(--line2)}
 .v3-d summary{padding:2px 0;transition:color var(--t)}
@@ -1165,7 +1197,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-/* Taller — capa para GitHub Pages.
+/* Fuga — capa para GitHub Pages.
    Da a la app las mismas piezas que tiene como artifact (db, assets, sample, downloads)
    usando Supabase: login, datos privados por RLS, imágenes en bucket privado y Claude vía Edge Function. */
 (function(){
@@ -1211,7 +1243,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
     document.querySelector('.pcx.login')?.remove();
     let recordado='';try{recordado=localStorage.getItem('pc-email')||''}catch{}
     const v=el(`<div class="pcx login"><form class="pcx-card" id="pcx-login" method="post" action="#" autocomplete="on">
-      <h1>Taller</h1><p>Tu sistema privado de concept art. Entra una vez: la sesión se queda abierta en este aparato.</p>
+      <h1>Fuga</h1><p>Tu sistema privado de concept art. Entra una vez: la sesión se queda abierta en este aparato.</p>
       <input type="email" id="pcx-email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" placeholder="Correo" value="${escH(recordado)}" required>
       <input type="password" id="pcx-pass" name="password" autocomplete="current-password" placeholder="Contraseña" required>
       <div class="pcx-err" id="pcx-err">${escH(msg||'')}</div>
@@ -1446,8 +1478,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=my7lldgi').catch(()=>{}))}</script>
-<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión my7lldgi)';b.setAttribute('aria-label','Actualizar la app');
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=my83i658').catch(()=>{}))}</script>
+<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión my83i658)';b.setAttribute('aria-label','Actualizar la app');
 b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:99990;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(28,28,32,.82);color:#fff;font:600 20px system-ui;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:0;opacity:.75';
 if(matchMedia('(max-width:860px)').matches)b.style.bottom='calc(env(safe-area-inset-bottom,0px) + 92px)';
 b.onclick=async()=>{if(b.dataset.on)return;b.dataset.on=1;b.style.opacity='1';b.style.animation='pcspin 1s linear infinite';try{const r=await fetch('sw.js?x='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0}catch(e){b.style.animation='';delete b.dataset.on;b.textContent='✕';b.title='Sin conexión: no pude buscar la versión nueva';setTimeout(()=>{b.textContent='⟳'},2500);return}
@@ -2323,7 +2355,7 @@ function renderSide(){
   const grupo=([tit,ids])=>`<div class="plist navlinks">${tit?`<span class="lbl nav-g">${tit}</span>`:''}${ids.map(id=>HUBS.find(x=>x[0]===id)).filter(Boolean).map(h=>{const v0=h[3][0][0],cur=!!hubDe(S.vista)&&hubDe(S.vista)===h,nPost=h[0]==='empleo'?lista('postulaciones').filter(x=>!['Oferta','Rechazado'].includes(x.estado)).length:0,nPronto=h[0]==='inicio'?proximos(99).filter(e=>diasHasta(e.fecha)<=3).length:0,badge=h[0]==='mejorar'&&racha()?`<span class="s">${racha()} d</span>`:nPost?`<span class="s">${nPost}</span>`:nPronto?`<span class="s">${nPronto}</span>`:'';return `<button class="pitem" data-act="vista" data-v="${v0}" aria-current="${cur}" title="${esc(h[3].map(x=>x[1]).join(' · '))}">${ICO[h[2]]||ICO.spark}<span class="n">${esc(h[1])}</span>${badge}</button>`}).join('')}</div>`;
   const enSis=['papelera','avisos'].includes(S.vista)||(hubDe(S.vista)||[])[0]==='mas';
   side.innerHTML=`
-    <div class="brand"><img src="icon.svg" alt="" class="brand-ic"><span class="brand-n">Taller</span><small>Sistema de concept art</small></div>
+    <div class="brand"><img src="icon.svg" alt="" class="brand-ic"><span class="brand-n">Fuga</span><small>Luz, perspectiva y concept art</small></div>
     <div style="padding:0 10px"><button class="ir-btn" data-act="ir-abre" aria-label="Ir a cualquier pantalla"><span>Ir a…</span><kbd>Ctrl K</kbd></button></div>
     ${grupo(HUB_GRUPOS[0])}
     <div class="field navlinks nav-proy"><div class="prow" style="justify-content:space-between;padding:0 10px"><span class="lbl nav-g">Proyectos</span><button class="btn sm ghost" data-act="asp-abre" aria-label="Nuevo proyecto">＋ Nuevo</button></div>
@@ -12713,7 +12745,7 @@ async function accionDir(a,el,p,ds){
     case 'd-fb-guardar':{const r=S.ajustes.rutina?.dias?.[hoyKey()];if(!r||!S.anD)return;r.fb={ts:Date.now(),funciona:S.anD.cr.funciona,problemas:S.anD.cr.problemas,experimentos:S.anD.cr.experimentos};S.anD.guardado=true;marcarAj();renderMain();break}
     case 'duplicar':duplicarProyecto(p);break;
     case 'ref-f':S.refF=ds.v;renderMain();break;
-    case 'exp-json':descargar(slug(p.nombre,60)+'.json',JSON.stringify({...clone(p),exportado:new Date().toISOString(),app:'Taller'},null,2),'application/json');break;
+    case 'exp-json':descargar(slug(p.nombre,60)+'.json',JSON.stringify({...clone(p),exportado:new Date().toISOString(),app:'Fuga'},null,2),'application/json');break;
   }
 }
 
@@ -15290,7 +15322,7 @@ function v3dMejorAngulo(){const m=V3.model;if(!m||!V3.camera||!V3.controls)retur
  const c=V3.controls.target.clone(),off=V3.camera.position.clone().sub(c),r=Math.hypot(off.x,off.z)||3,hull=P=>{P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}const H=lo.slice(0,-1).concat(up.slice(0,-1));let a=0;for(let i=0;i<H.length;i++){const p=H[i],q=H[(i+1)%H.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a)/2};
  let best=0,ba=-1;for(let k=0;k<36;k++){const th=k/36*Math.PI*2,rx=Math.cos(th),rz=-Math.sin(th),a=hull(pts.map(p=>[(p.x-c.x)*rx+(p.z-c.z)*rz,p.y]));if(a>ba){ba=a;best=th}}
  V3.camera.position.set(c.x+r*Math.sin(best),c.y+off.y,c.z+r*Math.cos(best));V3.controls.update();V3.dirty=true}
-function v3dMovHTML(s){const k=s.movK||0,al=(s.pose&&s.pose.alt)||0;return `<div class="v3-g"><b>Movimientos</b><p class="hint" style="margin:0 0 6px">Elige un movimiento, dale play o mueve el deslizador y <b>detente en el instante que te sirva</b>: ese momento queda como tu pose y puedes seguir ajustándola.</p><div class="chips">${V3_MOVS.map(([n],i)=>`<button class="ch xs ${k===i?'on':''}" data-act="v3d-mov" data-k="${i}">${esc(n)}</button>`).join('')}</div>${v3Sl('Momento','movT',0,100,1,s.movT||0,' %')}<div class="prow"><button class="btn sm ${s.movPlay?'':'pri'}" data-act="v3d-mov-play">${s.movPlay?'⏸ Pausar':'▶ Reproducir'}</button><button class="btn sm" data-act="v3d-mov-pico">Ir al momento más fuerte</button></div><div class="prow"><button class="btn sm" data-act="v3d-mov-guarda">Quedarme con este momento</button><button class="btn sm" data-act="v3d-mejor-angulo">Mejor ángulo de cámara</button></div>${v3Sl('Despegar del piso (saltos)','pose.alt',0,1.2,.05,al,'')}</div>${mcHTML()}`}
+function v3dMovHTML(s){const k=s.movK||0,al=(s.pose&&s.pose.alt)||0;return `<div class="v3-g"><b>Movimientos</b><p class="hint" style="margin:0 0 6px">Elige un movimiento, dale play o mueve el deslizador y <b>detente en el instante que te sirva</b>: ese momento queda como tu pose y puedes seguir ajustándola.</p><div class="v3-grid">${V3_MOVS.map(([n],i)=>v3dCardHTML(n,'v3d-mov',`data-k="${i}"`,k===i,'m')).join('')}</div>${v3Sl('Momento','movT',0,100,1,s.movT||0,' %')}<div class="prow"><button class="btn sm ${s.movPlay?'':'pri'}" data-act="v3d-mov-play">${s.movPlay?'⏸ Pausar':'▶ Reproducir'}</button><button class="btn sm" data-act="v3d-mov-pico">Ir al momento más fuerte</button></div><div class="prow"><button class="btn sm" data-act="v3d-mov-guarda">Quedarme con este momento</button><button class="btn sm" data-act="v3d-mejor-angulo">Mejor ángulo de cámara</button></div>${v3Sl('Despegar del piso (saltos)','pose.alt',0,1.2,.05,al,'')}</div>${mcHTML()}`}
 /* dedos del pie y fondo propio */
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='mc-q')mcBusca(t.value)});
 document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='v3d-fondo-file'||!t.files||!t.files[0])return;const f=t.files[0];t.value='';try{const bm=await fmCarga(f);if(!bm)throw new Error('x');const c=document.createElement('canvas'),k=Math.min(1,2048/Math.max(bm.width,bm.height));c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const tx=new V3.T.CanvasTexture(c);tx.colorSpace=V3.T.SRGBColorSpace;V3.fondoFoto=tx;S.v3d.fondo='foto';v3dEscena();v3dPanel();toast('Tu imagen quedó de fondo')}catch{toast('No pude abrir esa imagen')}});
@@ -17660,8 +17692,40 @@ let V3_DIS_T=0;document.addEventListener('input',e=>{const t=e.target;if(t.id!==
    El visor tenía de todo mezclado. Ahora va en el orden en que se trabaja: 1 Modelo → 2 Cuerpo → 3 Pose → 4 Objetos → 5 Luz y cámara → 6 Guardar. Cada paso explica qué hacer y trae un botón para pasar al siguiente; dentro de cada paso lo importante está abierto y lo demás plegado (y se acuerda de lo que abriste). */
 const V3_PASOS=[['modelo','1','Modelo','Elige con qué trabajas: el maniquí humano, un animal de cuatro patas, la cabeza de Loomis o tu propio modelo.'],['cuerpo','2','Cuerpo','Define quién es el personaje. Empieza por «¿Qué personaje es?»: escribe qué haces y te propone 5 formas de proporciones. Lo demás (criaturas, cabeza, cola, manos) afina.'],['pose','3','Pose','Elige una pose por actitud (héroe, guerrero, sereno…) y hazlo actuar. Afina con los deslizadores si hace falta.'],['objetos','4','Objetos','Ponle cosas en la mano (con su pose de uso) y arma el lugar: muebles, edificios, bosque, ciudad.'],['escena','5','Luz y cámara','Ilumina y encuadra como en tu dibujo: luz, lente, fondo y guías de perspectiva.'],['guardar','6','Guardar','Baja lo que hiciste: PSD en capas para Photoshop, PNG o el modelo 3D con la pose puesta.']];
 const v3dPasoKey=s=>s.tab==='luz'||s.tab==='camara'?'escena':s.tab;
-function v3dPasoHTML(s){const k=v3dPasoKey(s),i=V3_PASOS.findIndex(p=>p[0]===k);if(i<0)return '';const p=V3_PASOS[i],ant=V3_PASOS[i-1],sig=V3_PASOS[i+1];
-  return `<div class="v3-paso" style="background:#1a1e26;border:1px solid #2b303b;border-radius:10px;padding:8px 10px;margin-bottom:6px"><div class="lbl" style="color:var(--accent)">Paso ${p[1]} de ${V3_PASOS.length}</div><b style="font-size:15px">${p[2]}</b><p class="hint" style="margin:2px 0 6px">${p[3]}</p><div class="prow">${ant?`<button class="btn xs ghost" data-act="v3d-tab" data-k="${ant[0]}">← ${ant[2]}</button>`:''}${sig?`<button class="btn xs pri" data-act="v3d-tab" data-k="${sig[0]}">Siguiente: ${sig[2]} →</button>`:''}</div></div>`}
+/* ===== Visor 3D pensado primero para iPad (dedo y Apple Pencil): lienzo completo, dock de iconos, hoja con tarjetas ===== */
+const V3_IC={persp:'<path d="M3 20L12 5l9 15M7.5 20L12 12l4.5 8"/>',modelo:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',cuerpo:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M6.5 11h11M12 15l-3 6M12 15l3 6"/>',pose:'<circle cx="14" cy="4.5" r="2.3"/><path d="M13 8l-3 5 3 2-1 6M10 13l-4-1M13 8l4 3M13 15l4 1"/>',objetos:'<path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8"/>',escena:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',guardar:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',poses:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const v3dIc=k=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${V3_IC[k]||''}</svg>`;
+function v3dPasoHTML(s){const k=v3dPasoKey(s),p=V3_PASOS.find(x=>x[0]===k),n=p?p[2]:(k==='poses'?'Favoritas':k==='persp'?'Perspectiva':'');if(!n)return '';return `<div class="v3-sh"><span class="v3-grab"></span><b>${n}</b><button class="v3-x" data-act="v3d-sheet" aria-label="Cerrar el panel">${v3dIc('x')}</button></div>`}
+/* miniaturas: se dibujan con el mismo maniquí y la misma luz que estás usando, así lo que ves en la tarjeta es lo que te llevas */
+const V3_TH={};
+const v3dThumbKey=(n,kind)=>[S.v3d.modelo,S.v3d.cuerpo||'',kind||'p',n].join('|');
+function v3dCardHTML(nombre,act,data,on,kind){const u=V3_TH[v3dThumbKey(nombre,kind)];return `<button class="v3-card ${on?'on':''}" data-act="${act}" ${data}><span class="v3-th" data-th="${esc(nombre)}" data-thk="${kind||'p'}"${u?` style="background-image:url(${u})"`:''}></span><span class="v3-cn">${esc(nombre)}</span></button>`}
+let V3_THQ=[],V3_THB=false;
+function v3dThumbsObserva(){const pn=document.getElementById('v3d-panel');if(!pn||typeof IntersectionObserver==='undefined')return;if(V3.thIO)V3.thIO.disconnect();V3.thIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){V3.thIO.unobserve(e.target);V3_THQ.push(e.target);if(!V3_THB){V3_THB=true;requestAnimationFrame(v3dThumbBomba)}}},{root:pn,rootMargin:'240px'});pn.querySelectorAll('.v3-th[data-th]').forEach(el=>{if(!el.style.backgroundImage)V3.thIO.observe(el)});clearTimeout(V3.thT);V3.thT=setTimeout(()=>{if(!V3.open||V3_THB||V3_THQ.length)return;const r=pn.getBoundingClientRect();pn.querySelectorAll('.v3-th[data-th]').forEach(el=>{if(el.style.backgroundImage)return;const b=el.getBoundingClientRect();if(b.bottom>r.top-200&&b.top<r.bottom+200)V3_THQ.push(el)});if(V3_THQ.length){V3_THB=true;requestAnimationFrame(v3dThumbBomba)}},700)}
+function v3dThumbBomba(){const t0=performance.now();while(V3_THQ.length&&performance.now()-t0<12){const el=V3_THQ.shift();if(!el.isConnected)continue;let u=null;try{u=v3dThumbHaz(el.dataset.th,el.dataset.thk)}catch(e){u=null}if(u){V3_TH[v3dThumbKey(el.dataset.th,el.dataset.thk)]=u;el.style.backgroundImage=`url(${u})`}}
+ if(V3_THQ.length&&V3.open)requestAnimationFrame(v3dThumbBomba);else V3_THB=false}
+function v3dThumbHaz(nombre,kind){const s=S.v3d,m=V3.model;if(!s||!V3.renderer||!V3.scene||!m||!m.userData||!m.userData.J||!m.userData.bn||s.modelo!=='maniqui'||s.movPlay)return null;
+ const f=s.figs&&s.figs[s.sel||0],antes={...s.pose},pre=s.preset,act0=s.act,dedos0=f&&f.dedos?clone(f.dedos):null,T3=V3.T,bg0=V3.scene.background;
+ const ocultos=[V3.rej,V3.suelo,V3.anillo,...(V3.propObjs||[]),...((V3.figs||[]).map(x=>x.model).filter(x=>x&&x!==m))].filter(Boolean).map(o=>[o,o.visible]);let url=null;
+ try{if(kind==='m'){const mv=V3_MOVS.find(x=>x[0]===nombre);if(!mv)return null;const K=v3dMovKF(mv);if(K.length<2)return null;s.pose={...V3_POSES['De pie'],...K[Math.round(v3dMovPico(mv)*(K.length-1))]};v3dPose()}
+  else{const P=V3_POSES[nombre];if(!P)return null;s.act=null;s.pose={...P};s.preset=nombre;v3dPose();v3dPosePost();if(s.actAuto!==false&&!/^★/.test(nombre)&&f)v3dActAplica({...v3dActParaPose(nombre),sinAnim:true})}
+  m.updateMatrixWorld(true);const bn=m.userData.bn,pts=['Head','Hips','LeftHand','RightHand','LeftFoot','RightFoot','LeftToeBase','RightToeBase','LeftForeArm','RightForeArm','LeftLeg','RightLeg'].map(n=>bn[n]&&bn[n].getWorldPosition(new T3.Vector3())).filter(Boolean);if(pts.length<8)return null;
+  const b=new T3.Box3().setFromPoints(pts);b.expandByScalar(.24);const c=b.getCenter(new T3.Vector3()),sz=b.getSize(new T3.Vector3()),cv=V3.renderer.domElement,W=cv.width,H=cv.height;if(!W||!H)return null;
+  const cam=new T3.PerspectiveCamera(28,W/H,.05,100),hh=Math.max(sz.y,sz.x*1.2,sz.z*1.2)*.5,d=hh/Math.tan(14*Math.PI/180)*1.1,fw=new T3.Vector3(0,0,1).applyQuaternion(m.getWorldQuaternion(new T3.Quaternion()));fw.y=0;fw.normalize();const rt=new T3.Vector3(fw.z,0,-fw.x);
+  cam.position.copy(c).addScaledVector(fw,d*Math.cos(.55)).addScaledVector(rt,d*Math.sin(.55));cam.position.y+=sz.y*.06;cam.lookAt(c);cam.updateProjectionMatrix();
+  ocultos.forEach(([o])=>{o.visible=false});V3.scene.background=new T3.Color(0x2a2c31);V3.renderer.render(V3.scene,cam);
+  const cw=Math.min(W,Math.round(H*.8)),t=document.createElement('canvas');t.width=144;t.height=180;t.getContext('2d').drawImage(cv,(W-cw)/2,0,cw,H,0,0,144,180);url=t.toDataURL('image/jpeg',.74)}
+ finally{ocultos.forEach(([o,v])=>{o.visible=v});V3.scene.background=bg0;s.pose=antes;s.preset=pre;s.act=act0;if(f&&dedos0)f.dedos=dedos0;v3dPose();V3.dirty=true}
+ return url}
+function v3dPoseGrupos(){const G=V3_POSES_G.map(([n,l])=>[n,l.filter(k=>V3_POSES[k])]).filter(g=>g[0]!=='Por mood (todas)'&&g[1].length),u=new Set(V3_POSES_G.flatMap(g=>g[1])),r=Object.keys(V3_POSES).filter(k=>!u.has(k));if(r.length)G.push(['Otras',r]);return G}
+function v3dPoseGridInner(s,q){const card=k=>v3dCardHTML(k,'v3d-preset',`data-k="${esc(k)}"`,s.preset===k,'p');if(q){const t=nz(q),L=Object.keys(V3_POSES).filter(k=>nz(k).includes(t)).slice(0,60);return L.length?`<div class="v3-grid">${L.map(card).join('')}</div>`:'<p class="hint">No encontré esa pose. Prueba con otra palabra (sentado, patada, espada…).</p>'}
+ const G=v3dPoseGrupos(),ga=G.find(g=>g[0]===s.poseG)||G.find(g=>g[1].includes(s.preset))||G[0];return `<div class="v3-pills">${G.map(g=>`<button class="v3-pill ${g===ga?'on':''}" data-act="v3d-grupo" data-g="${esc(g[0])}">${esc(g[0])}</button>`).join('')}</div><div class="v3-grid">${ga[1].map(card).join('')}</div>`}
+function v3dPoseGridHTML(s){return `<div id="v3-pg">${v3dPoseGridInner(s,'')}</div>`}
+function v3dPanel(){const s=S.v3d,pn=$('#v3d-panel');if(!pn)return;const k0=v3dPasoKey(s),st=V3.lastTab===k0?pn.scrollTop:0;V3.lastTab=k0;pn.innerHTML=v3dPanelHTML();v3dPlegar();pn.scrollTop=st;
+ const root=$('#v3d');if(root)root.classList.toggle('sheet-off',!!s.sheetOff);
+ const T=[...(s.persp?[['persp','Perspectiva']]:[]),['modelo','Modelo'],['cuerpo','Cuerpo'],['pose','Pose'],['objetos','Objetos'],['escena','Luz y cámara'],['guardar','Guardar'],['poses','Favoritas']];
+ $('#v3d-tabs').innerHTML=T.map(([k,n])=>{const on=k0===k&&!s.sheetOff;return `<button class="${on?'on':''}" data-act="v3d-tab" data-k="${k}" aria-pressed="${on}"><span class="ic">${v3dIc(k==='escena'?'escena':k)}</span><span>${n}</span></button>`}).join('');v3dThumbsObserva()}
+
 /* secciones plegables que se acuerdan de si estaban abiertas */
 const v3dSecAbierta=(id,def)=>{const m=S.v3d?.sec;return m&&id in m?m[id]:def};
 const v3dSec=(id,tit,html,ab)=>`<details class="v3-d v3-sec" data-sec="${id}" ${v3dSecAbierta(id,ab)?'open':''}><summary>${tit}</summary>${html}</details>`;
@@ -18044,7 +18108,7 @@ function v3dFigsHTML(s){const L=s.figs?.length?s.figs:[{px:0,pz:0,esc:1,nom:''}]
   <div class="v3-g"><b>Escenas de partida</b><p class="hint" style="margin:0">Acomodan a los personajes en una situación; después ajustas cada pose y su posición. En los contactos (manos, abrazo) afina hombros y brazos hasta que se toquen.</p>${['Combate','Pareja','Acción','Grupo'].map(c=>`<div class="chips"><span class="lbl">${c}</span>${V3_ESCENAS.filter(e=>e.c===c).map(e=>`<button class="ch xs" data-act="v3d-escena-fig" data-k="${e.k}" title="${esc(e.d)}">${esc(e.n)} · ${e.figs.length}</button>`).join('')}</div>`).join('')}</div>
   <div class="v3-g"><b>Ver la escena desde</b><div class="chips">${V3_CAMS.map(([nm,a])=>`<button class="ch xs" data-act="v3d-cam" data-a="${a}">${nm}</button>`).join('')}</div></div>`}
 document.addEventListener('change',e=>{if(e.target.id==='bs-en'){S.bs=S.bs||{};S.bs.en=e.target.value;renderMain()}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='cdr-q'){(S.cdr=S.cdr||{}).q=t.value;const l=$('#cdr-lista');if(l)l.innerHTML=cdrListaHTML();return}if(t.id==='v3d-posebusca'){const q=nz(t.value.trim()),pn=$('#v3d-panel');pn.querySelectorAll('[data-act="v3d-preset"]').forEach(b=>{b.style.display=!q||nz(b.textContent).includes(q)?'':'none'});pn.querySelectorAll('details.v3-d').forEach(d=>{if(d.querySelector('[data-act="v3d-preset"]')){if(q)d.open=true}});return}if(t.dataset?.v3l){const [a,b]=t.dataset.v3l.split('.'),X=S.v3d[a]=S.v3d[a]||{on:false,color:'#ffffff',int:1.2,dir:90,alt:30};X[b]=t.type==='checkbox'?t.checked:t.value;v3dLuz();if(t.type==='checkbox')v3dPanel();return}if(t.dataset?.v3ref){const v=+t.value;S.v3d.refOp=v;const im=$('#v3d-ref');if(im)im.style.opacity=v;const lb=$('#v3v-refOp');if(lb)lb.textContent=Math.round(v*100)+'%';return}const k=t.dataset?.v3f;if(!k||!t.closest?.('#v3d'))return;const S3=S.v3d,f=S3.figs?.[S3.sel||0];if(!f)return;
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='cdr-q'){(S.cdr=S.cdr||{}).q=t.value;const l=$('#cdr-lista');if(l)l.innerHTML=cdrListaHTML();return}if(t.id==='v3d-posebusca'){const q=nz(t.value.trim()),pn=$('#v3d-panel'),gr=document.getElementById('v3-pg');if(gr){gr.innerHTML=v3dPoseGridInner(S.v3d,t.value.trim());v3dThumbsObserva();return}pn.querySelectorAll('[data-act="v3d-preset"]').forEach(b=>{b.style.display=!q||nz(b.textContent).includes(q)?'':'none'});pn.querySelectorAll('details.v3-d').forEach(d=>{if(d.querySelector('[data-act="v3d-preset"]')){if(q)d.open=true}});return}if(t.dataset?.v3l){const [a,b]=t.dataset.v3l.split('.'),X=S.v3d[a]=S.v3d[a]||{on:false,color:'#ffffff',int:1.2,dir:90,alt:30};X[b]=t.type==='checkbox'?t.checked:t.value;v3dLuz();if(t.type==='checkbox')v3dPanel();return}if(t.dataset?.v3ref){const v=+t.value;S.v3d.refOp=v;const im=$('#v3d-ref');if(im)im.style.opacity=v;const lb=$('#v3v-refOp');if(lb)lb.textContent=Math.round(v*100)+'%';return}const k=t.dataset?.v3f;if(!k||!t.closest?.('#v3d'))return;const S3=S.v3d,f=S3.figs?.[S3.sel||0];if(!f)return;
   if(k==='nom'){f.nom=t.value;return}
   {const q=k.split('.');if(q.length===1)f[k]=+t.value;else{let c=f;for(let i=0;i<q.length-1;i++){c=c[q[i]]=c[q[i]]||(/^\d+$/.test(q[i+1])?[]:{})}c[q[q.length-1]]=+t.value}}const lb=$('#v3f-'+k.replace(/\./g,'-'));if(lb)lb.textContent=(Math.round(+t.value*100)/100)+(k==='esc'||k.startsWith('cx.')?'×':/^(pies|dedoPie|cuello\.(arco|curva|onda|plano|caida|adelante|lado)|cola\.(curvaH|curvaV|onda|ondaV|fase))/.test(k)?'°':/^cola\.(largo|grosor|alto|alt)$/.test(k)?' m':'');
   const en=V3.figs?.[S3.sel||0];if(en){v3dColoca(en.model,f);if(k==='px'||k==='pz')v3dColisionDrag(S3.sel||0);v3dAnillo()}V3.dirty=true;v3dPersistePronto()});
@@ -18244,11 +18308,10 @@ function v3dTabModelo0(s){const ch=v3Ch;return `<div class="chips">${ch('v3d-mod
     ${(V3.mio&&s.modelo==='mio')||s.modelo==='maniqui'?`<label class="chk"><input type="checkbox" data-v3chk="arcilla" ${s.arcilla?'checked':''}><span>Ver como arcilla gris <small class="muted">(estudia forma y luz sin texturas)</small></span></label>`:''}`}
 function v3dTabPose0(s){const ch=v3Ch;
     if(s.modelo==='animal')return v3dTabAnimalPose(s);
-    if(s.modelo==='maniqui')return `<p class="hint v3-pista" style="margin:0">✋ <b>Modo Posar:</b> arrastra los puntos de color del cuerpo (manos, codos, rodillas, pies, cabeza). Con dos dedos giras la cámara. Para mover el personaje entero usa «Mover» arriba.</p>
-       <input type="text" id="v3d-posebusca" placeholder="Buscar una pose (ej. sentado, patada, brazos, espada…)" style="width:100%" aria-label="Buscar una pose">
+    if(s.modelo==='maniqui')return `<input type="text" id="v3d-posebusca" placeholder="Buscar una pose (ej. sentado, patada, brazos, espada…)" style="width:100%" aria-label="Buscar una pose">
        ${v3dActHTML(s)}
       ${v3dMoodsHTML(s)}
-             ${(()=>{const G=V3_POSES_G.map(([n,l])=>[n,l.slice()]),usados=new Set(G.flatMap(g=>g[1]));Object.keys(V3_POSES).forEach(k=>{if(!usados.has(k))G[G.length-1][1].push(k)});return G.filter(g=>g[0]!=='Por mood (todas)').map(([n,l],gi)=>gi<3?`<div class="chips"><span class="lbl">${n}</span>${l.map(k=>ch('v3d-preset',k,k,s.preset===k)).join('')}</div>`:`<details class="v3-d" ${l.includes(s.preset)?'open':''}><summary>${n} (${l.length})</summary><div class="chips">${l.map(k=>ch('v3d-preset',k,k,s.preset===k)).join('')}</div></details>`).join('')})()}
+             ${v3dPoseGridHTML(s)}
       <details class="v3-d" open><summary>Torso y cabeza</summary>${v3Sp('Inclinar adelante','tb',s.pose.tb)}${v3Sp('Girar torso','tt',s.pose.tt)}${v3Sp('Ladear torso','tl',s.pose.tl)}${v3Sp('Cadera: giro','py',s.pose.py)}${v3Sp('Cadera: ladeo','pz',s.pose.pz)}${v3Sp('Pelvis: inclinar','pp',s.pose.pp)}${v3Sp('Pecho: curva (cintura aparte)','cb',s.pose.cb)}${v3Sp('Pecho: girar aparte','ct',s.pose.ct)}${v3Sp('Pecho: ladear aparte','cl',s.pose.cl)}${v3Sp('Cabeza: asentir','hn',s.pose.hn)}${v3Sp('Cabeza: girar','hy',s.pose.hy)}${v3Sp('Cabeza: ladear','hl',s.pose.hl)}</details>
       ${[['L','Brazo izquierdo'],['R','Brazo derecho']].map(([l,n])=>`<details class="v3-d"><summary>${n}</summary>${v3Sp('Adelante / atrás','a'+l+'s',s.pose['a'+l+'s'])}${v3Sp('Abrir al costado','a'+l+'p',s.pose['a'+l+'p'])}${v3Sp('Giro del brazo','a'+l+'r',s.pose['a'+l+'r'])}${v3Sp('Doblar codo','a'+l+'e',s.pose['a'+l+'e'])}${v3Sp('Hombro: subir / bajar','a'+l+'h',s.pose['a'+l+'h'])}${v3Sp('Hombro: adelante / atrás','a'+l+'q',s.pose['a'+l+'q'])}${v3Sp('Muñeca: doblar','a'+l+'w',s.pose['a'+l+'w'])}${v3Sp('Muñeca: ladear','a'+l+'d',s.pose['a'+l+'d'])}</details>`).join('')}
       ${[['L','Pierna izquierda'],['R','Pierna derecha']].map(([l,n])=>`<details class="v3-d"><summary>${n}</summary>${v3Sp('Adelante / atrás','l'+l+'s',s.pose['l'+l+'s'])}${v3Sp('Abrir al costado','l'+l+'p',s.pose['l'+l+'p'])}${v3Sp('Doblar rodilla','l'+l+'k',s.pose['l'+l+'k'])}${v3Sp('Pie: abrir la punta','l'+l+'o',s.pose['l'+l+'o'])}${v3Sp('Tobillo: punta / talón','l'+l+'a',s.pose['l'+l+'a'])}</details>`).join('')}
@@ -18433,7 +18496,7 @@ async function v3dObjPoses(){const s=S.v3d,T=V3.T;if(!V3.figs?.length||!T){toast
     V3.figs.forEach((e,i)=>{const g=v3dHorneado([e.model]),b=new T.Box3().setFromObject(g),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;g.children.forEach(m=>m.geometry.translate(-cx,0,-cz));g.updateMatrixWorld(true);const nm='Personaje_'+(i+1)+'-'+slug(s.figs?.[i]?.preset||'pose',20)+'.obj';z.file(nm,ex.parse(g));archivos.push(nm)});
     if(n>1){z.file('Todos-los-personajes.obj',ex.parse(v3dHorneado()));archivos.push('Todos-los-personajes.obj')}
     if((V3.propObjs||[]).length){const g=v3dHorneado();(V3.propObjs||[]).forEach(o=>{o.updateMatrixWorld(true);g.add(o.clone(true))});g.updateMatrixWorld(true);z.file('Escena-completa.obj',ex.parse(g));archivos.push('Escena-completa.obj')}
-    z.file('LEEME.txt','PERSONAJES POSADOS (Taller)\n\n'+archivos.map(a=>'- '+a).join('\n')+'\n\nCada Personaje_N-pose.obj es un personaje con su pose puesta, centrado en el origen y de pie sobre el piso (medidas en metros, Y hacia arriba). Son mallas sin esqueleto ni texturas: sirven para referencia, blockout, escultura y pintar encima. Todos-los-personajes y Escena-completa conservan las posiciones de tu escena.\nPara abrirlos en Blender: File > Import > Wavefront (.obj).\n');
+    z.file('LEEME.txt','PERSONAJES POSADOS (Fuga)\n\n'+archivos.map(a=>'- '+a).join('\n')+'\n\nCada Personaje_N-pose.obj es un personaje con su pose puesta, centrado en el origen y de pie sobre el piso (medidas en metros, Y hacia arriba). Son mallas sin esqueleto ni texturas: sirven para referencia, blockout, escultura y pintar encima. Todos-los-personajes y Escena-completa conservan las posiciones de tu escena.\nPara abrirlos en Blender: File > Import > Wavefront (.obj).\n');
     await bajarBlob(slug(S.P[S.cur]?.nombre||'poses',30)+'-poses-obj.zip',await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}}));toast('Listo: '+archivos.length+' archivo'+(archivos.length>1?'s':'')+' .obj')}
   catch(er){toast('No pude armar los .obj: '+(er?.message||'error'))}}
 function v3dEscenasHTML(){const L=(S.ajustes.escenas3d||[]).slice().sort((a,b)=>b.ts-a.ts),act=L.find(v=>v.id===S.v3d.escenaId);
@@ -18555,9 +18618,9 @@ function v3dPlegar(){const pan=document.getElementById('v3d-panel');if(!pan||!S.
     const id='auto-'+t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40),d=document.createElement('details'),abre=id in M?!!M[id]:!abierta;
     if(abre)abierta=true;d.className='v3-d v3-sec';d.dataset.sec=id;const sm=document.createElement('summary'),nb=c.querySelectorAll('button').length;sm.textContent=t+(nb>3?' ('+nb+')':'');
     c.before(d);d.append(sm,c);d.open=abre}}
-function v3dPanel(){const s=S.v3d;$('#v3d-panel').innerHTML=v3dPanelHTML();v3dPlegar();$('#v3d-tabs').innerHTML=[...(s.persp?[['persp','Perspectiva']]:[]),['modelo','1 · Modelo'],['cuerpo','2 · Cuerpo'],['pose','3 · Pose'],['objetos','4 · Objetos'],['escena','5 · Luz y cámara'],['guardar','6 · Guardar'],['poses','★ Poses']].map(([k,n])=>`<button class="${v3dPasoKey(s)===k?'on':''}" data-act="v3d-tab" data-k="${k}">${n}</button>`).join('')}
+
 async function v3dAbrir(modo,tab){if(V3.open)return;v3dPoseLibMejora();v3dPosesLogicas();S.v3d=S.v3d||v3dRestaura()||v3Def();if(modo)S.v3d.modelo=modo;if(tab)S.v3d.tab=tab;
-  const ov=$('#overlay');ov.innerHTML=`<div class="v3d" id="v3d"><div class="v3d-top"><span class="v3d-hint">Arrastra para girar · rueda para acercar · clic derecho para mover</span><button class="btn sm" data-act="v3d-cerrar">✕ Cerrar</button></div><div class="v3d-cv" id="v3d-cv"><div class="v3d-carga" id="v3d-carga">Cargando el motor 3D…</div></div><div class="v3d-panel" id="v3d-panel"></div><nav class="v3d-tabs" id="v3d-tabs"></nav><input type="file" id="v3d-file" accept=".glb,.gltf,.obj,.fbx,.stl" hidden></div>`;
+  const ov=$('#overlay');ov.innerHTML=`<div class="v3d" id="v3d"><div class="v3d-top"><span class="v3d-hint">Arrastra para girar · rueda para acercar · clic derecho para mover</span><button class="v3-rb" data-act="v3d-tab" data-k="guardar" aria-label="Guardar y exportar">${v3dIc('guardar')}</button><button class="v3-rb" data-act="v3d-cerrar" aria-label="Cerrar el visor">${v3dIc('x')}</button></div><div class="v3d-cv" id="v3d-cv"><div class="v3d-carga" id="v3d-carga">Cargando el motor 3D…</div></div><div class="v3d-panel" id="v3d-panel"></div><nav class="v3d-tabs" id="v3d-tabs"></nav><input type="file" id="v3d-file" accept=".glb,.gltf,.obj,.fbx,.stl" hidden></div>`;
   V3.open=true;const tk=V3.tk=(V3.tk||0)+1;
   try{await v3dLib()}catch(e){V3.open=false;ov.innerHTML='';toast('No pude cargar el motor 3D. Revisa tu conexión e inténtalo de nuevo.');return}
   if(!V3.open||V3.tk!==tk)return;$('#v3d-carga')?.remove();v3dInit();if(S.v3d.persp)v3dPerspAplica();v3dPanel();v3dModelo();v3dCuerposCarga()}
@@ -19322,7 +19385,9 @@ async function accionBase(a,el){
     case 'v3d-pp-sale':v3dPerspSale();break;
     case 'v3d-pp-guarda':compPerspGuarda('',false);break;
     case 'v3d-hoja-0':{const P=S.v3d?.persp;if(P){P.hoja=null;v3dHojaAplica();v3dPanel();V3.dirty=true}break}
-    case 'v3d-tab':S.v3d.tab=ds.k;v3dPanel();break;
+    case 'v3d-tab':{const s3=S.v3d;if(v3dPasoKey(s3)===ds.k&&!s3.sheetOff)s3.sheetOff=true;else{s3.sheetOff=false;s3.tab=ds.k}v3dPanel();break}
+    case 'v3d-sheet':{S.v3d.sheetOff=!S.v3d.sheetOff;v3dPanel();break}
+    case 'v3d-grupo':{S.v3d.poseG=ds.g;const pg=document.getElementById('v3-pg');if(pg){pg.innerHTML=v3dPoseGridInner(S.v3d,'');v3dThumbsObserva();const on=pg.querySelector('.v3-pill.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}break}
     case 'v3d-loomis':{S.v3d.loomis=+ds.k;v3dModelo();v3dPanel();break}
     case 'v3d-bib':bibAbre();break;
     case 'v3d-ref-quita':v3dRefQuita();break;
