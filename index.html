@@ -1259,7 +1259,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
       try{localStorage.setItem('pc-email',email)}catch{}
       // Ofrece guardar la contraseña en el llavero del aparato (navegadores que lo soportan)
       try{if(window.PasswordCredential&&navigator.credentials?.store)await navigator.credentials.store(new PasswordCredential({id:email,password,name:'Potenciador de Conceptos'}))}catch{}
-      await tras_login();
+      window.__pcDesbloq=1;await tras_login();
     });
     v.querySelector('#pcx-olvide').onclick=async()=>{
       const email=v.querySelector('#pcx-email').value.trim();if(!email){err('Escribe tu correo arriba primero.');return}
@@ -1284,6 +1284,26 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
     document.body.append(v);
     const re=()=>{window.removeEventListener('online',re);tras_login()};v.querySelector('#pcx-re').onclick=re;window.addEventListener('online',re);
   }
+  /* ---------- bloqueo con Face ID / Touch ID (WebAuthn del propio aparato) ----------
+     Es un candado de pantalla: la sesión ya vive en el aparato, y esto exige tu huella o tu cara antes de mostrarla. */
+  const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  const bio={
+    async soporta(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{return false}},
+    activo(){try{return !!localStorage.getItem('pc-bio')}catch{return false}},
+    async activar(){const id=crypto.getRandomValues(new Uint8Array(16)),c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Fuga',id:location.hostname},user:{id,name:'fuga',displayName:'Fuga'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});localStorage.setItem('pc-bio',b64(c.rawId))},
+    desactivar(){try{localStorage.removeItem('pc-bio')}catch{}},
+    async verifica(){const raw=localStorage.getItem('pc-bio');if(!raw)return true;await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:deb64(raw)}],userVerification:'required',timeout:60000}});return true}
+  };
+  function pantallaBloqueo(alDesbloquear,msg){
+    if(document.querySelector('.pcx.bloqueo'))return;
+    const v=el(`<div class="pcx bloqueo" style="z-index:200"><div class="pcx-card" style="text-align:center;align-items:center"><h1>Fuga</h1><p>Bloqueada. Desbloquea con Face ID o Touch ID.</p><div class="pcx-err" id="pcx-be">${escH(msg||'')}</div><button class="btn pri" type="button" id="pcx-bd" style="min-height:52px;width:100%">Desbloquear</button><button class="pcx-link" type="button" id="pcx-bp">Entrar con mi contraseña</button></div></div>`);
+    document.body.append(v);
+    const intenta=async()=>{try{await bio.verifica();v.remove();alDesbloquear()}catch(e){v.querySelector('#pcx-be').textContent=e&&e.name==='NotAllowedError'?'No se pudo verificar. Toca «Desbloquear» para intentarlo de nuevo.':'No pude usar Face ID / Touch ID: '+(e&&e.message||'')}};
+    v.querySelector('#pcx-bd').onclick=intenta;
+    v.querySelector('#pcx-bp').onclick=async()=>{bio.desactivar();v.remove();await sb.auth.signOut();pantallaLogin('Entra con tu contraseña; puedes volver a activar el bloqueo en Ajustes.')};
+    setTimeout(intenta,350);
+  }
+  let _fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_fuera=Date.now();else if(bio.activo()&&_fuera&&Date.now()-_fuera>120000&&!document.querySelector('.pcx.login'))pantallaBloqueo(()=>{})});
   async function tras_login(){
     const {data:ok,error}=await sb.rpc('pc_allowed');
     if(error){pantallaSinRed();return}/* sin conexión o servidor caído: NO se cierra la sesión */
@@ -1295,7 +1315,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   (async()=>{
     if(/type=recovery/.test(location.hash))return;// lo maneja onAuthStateChange
     const {data:{session}}=await sb.auth.getSession();
-    if(session)await tras_login();else pantallaLogin();
+    if(session){if(bio.activo()&&!window.__pcDesbloq)pantallaBloqueo(()=>{window.__pcDesbloq=1;tras_login()});else await tras_login()}else pantallaLogin();
   })();
 
   /* ---------- db: documentos JSON en pc_docs ---------- */
@@ -1420,15 +1440,17 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   sample.limits=async()=>({maxPromptBytes:65536,images:{maxCount:5,maxInputBytes:20971520,mediaTypes:['image/png','image/jpeg','image/webp','image/gif']}});
 
   function ajustes(){
-    const v=el(`<div class="pcx modal"><form class="pcx-card"><h2>Conexión con Claude</h2>
+    const v=el(`<div class="pcx modal"><form class="pcx-card"><h2>Ajustes</h2><h2 style="font-size:16px">Conexión con Claude</h2>
       <p>${tieneLlave?'<b>Conectado.</b> Las preguntas al asesor y las críticas van directo a Claude.':'Sin conectar: el asesor funciona copiando y pegando en claude.ai.'}</p>
       <p>Para conectarlo directo (también desde el iPhone y con imágenes), pega una API key de Anthropic (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>). Se guarda en tu servidor privado y nunca vuelve al navegador. El uso de la API se cobra aparte de tu plan de Claude.</p>
       <input type="password" id="pcx-key" autocomplete="off" placeholder="${tieneLlave?'Pega una nueva para reemplazarla':'sk-ant-…'}">
       <div class="pcx-err" id="pcx-kerr"></div>
+      <div class="pcx-bio" id="pcx-bio" style="display:none;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px"><h2>Bloqueo con Face ID / Touch ID</h2><p id="pcx-bio-t"></p><button class="btn" type="button" id="pcx-bio-b" style="min-height:48px"></button><div class="pcx-err" id="pcx-bio-e"></div></div>
       <div class="pcx-row"><button class="btn pri" type="submit">Guardar</button>${tieneLlave?'<button class="btn danger" type="button" id="pcx-quitar">Desconectar</button>':''}<button class="btn ghost" type="button" id="pcx-x">Cerrar</button></div></form></div>`);
     document.body.append(v);
     const err=t=>v.querySelector('#pcx-kerr').textContent=t;
     v.querySelector('#pcx-x').onclick=()=>v.remove();
+    bio.soporta().then(ok=>{const bx=v.querySelector('#pcx-bio');if(!ok){bx.style.display="flex";bx.querySelector('#pcx-bio-t').textContent='Este aparato o navegador no tiene Face ID / Touch ID disponible (en iPad: abre Fuga desde Safari o desde el ícono de inicio, con un código o huella configurados).';bx.querySelector('#pcx-bio-b').remove();return}bx.style.display="flex";const t=bx.querySelector('#pcx-bio-t'),b=bx.querySelector('#pcx-bio-b'),pinta=()=>{t.textContent=bio.activo()?'Activado: Fuga pide tu huella o tu cara al abrirla y al volver después de 2 minutos.':'Desactivado. Actívalo para que nadie pueda abrir Fuga en este iPad sin tu huella o tu cara.';b.textContent=bio.activo()?'Desactivar el bloqueo':'Activar el bloqueo'};pinta();b.onclick=async()=>{const e=bx.querySelector('#pcx-bio-e');e.textContent='';try{if(bio.activo())bio.desactivar();else await bio.activar();pinta()}catch(x){e.textContent=x&&x.name==='NotAllowedError'?'Se canceló la verificación.':'No se pudo activar: '+(x&&x.message||'')}}});
     v.querySelector('#pcx-quitar')?.addEventListener('click',async()=>{await sb.rpc('pc_set_secret',{p_value:''});tieneLlave=false;v.remove()});
     v.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const k=v.querySelector('#pcx-key').value.trim();
       if(!/^sk-ant-/.test(k)){err('Esa no parece una API key de Anthropic (empieza con sk-ant-).');return}
@@ -1473,13 +1495,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
     avisarMes:()=>llamar('pc-avisos',{tipo:'mensual'}),
     async use(n){await ready;return {db,assets,sample,downloads}[n]||null},
     async signOut(){await sb.auth.signOut();location.reload()},
+    bio,
     openSettings:ajustes
   };
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=my83i658').catch(()=>{}))}</script>
-<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión my83i658)';b.setAttribute('aria-label','Actualizar la app');
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=my83m14n').catch(()=>{}))}</script>
+<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión my83m14n)';b.setAttribute('aria-label','Actualizar la app');
 b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:99990;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(28,28,32,.82);color:#fff;font:600 20px system-ui;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:0;opacity:.75';
 if(matchMedia('(max-width:860px)').matches)b.style.bottom='calc(env(safe-area-inset-bottom,0px) + 92px)';
 b.onclick=async()=>{if(b.dataset.on)return;b.dataset.on=1;b.style.opacity='1';b.style.animation='pcspin 1s linear infinite';try{const r=await fetch('sw.js?x='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0}catch(e){b.style.animation='';delete b.dataset.on;b.textContent='✕';b.title='Sin conexión: no pude buscar la versión nueva';setTimeout(()=>{b.textContent='⟳'},2500);return}
@@ -14249,6 +14272,13 @@ function rmDatos(p){const N=rmIdeas(p),ids=new Set(N.map(n=>n.id)),refs=(p.refs|
   RM.pos=pos;RM.bounds=b;
   return RM.data={N,refs,links,anc,props,edges,cnt,grp}}
 function rmNombre(D,id){const n=D.N.find(x=>x.id===id);if(n)return n.n+': '+n.txt;const r=D.refs.find(x=>x.id===id);return r?(etiquetaDe(r)||corto((r.fuente||'Imagen').split(' · ')[0],34)):'—'}
+/* Pellizco con dos dedos (iPad): mapa de referencias, tablero y visor de imagen. Antes solo se podía acercar con la rueda del ratón. */
+const PZ={p:new Map(),d0:0,w:null};
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const w=e.target.closest?.('#rm-wrap,#bd-wrap,#rv-stage');if(!w)return;PZ.p.set(e.pointerId,[e.clientX,e.clientY]);if(PZ.p.size===2){PZ.w=w;const [a,b]=[...PZ.p.values()];PZ.d0=Math.hypot(a[0]-b[0],a[1]-b[1]);if(typeof RM!=='undefined')RM.drag=null}},true);
+window.addEventListener('pointermove',e=>{if(!PZ.p.has(e.pointerId))return;PZ.p.set(e.pointerId,[e.clientX,e.clientY]);if(PZ.p.size<2||!PZ.w||!PZ.w.isConnected)return;e.stopImmediatePropagation();const [a,b]=[...PZ.p.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=PZ.d0>0?d/PZ.d0:1;PZ.d0=d;if(!(r>0)||!isFinite(r))return;const w=PZ.w,rc=w.getBoundingClientRect(),mx=(a[0]+b[0])/2-rc.left,my=(a[1]+b[1])/2-rc.top;
+  if(w.id==='rv-stage'){rvZoom(S.rv.k*r,mx-rc.width/2,my-rc.height/2);return}
+  const bd=w.id==='bd-wrap',v=bd?(S.bdView||(S.bdView={x:0,y:0,k:1})):(S.rmView||(S.rmView={x:0,y:0,k:1})),k2=Math.max(bd?.04:.08,Math.min(bd?3:2.5,v.k*r));v.x=mx-(mx-v.x)*(k2/v.k);v.y=my-(my-v.y)*(k2/v.k);v.k=k2;if(bd){S.bdTocado=true;bdApply()}else rmApply()},true);
+const pzFin=e=>{PZ.p.delete(e.pointerId);if(PZ.p.size<2)PZ.w=null};window.addEventListener('pointerup',pzFin,true);window.addEventListener('pointercancel',pzFin,true);
 function rmApply(){const w=$('#rm-world'),v=S.rmView;if(w&&v)w.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.k})`}
 function rmFit(){const wr=$('#rm-wrap'),b=RM.bounds;if(!wr||!b)return;const W=wr.clientWidth,H=wr.clientHeight,k=Math.min(1.2,Math.max(.1,Math.min(W/b.w,H/b.h)*.94));S.rmView={k,x:(W-b.w*k)/2-b.x*k,y:(H-b.h*k)/2-b.y*k}}
 function rmLineas(){const sv=$('#rm-svg');if(!sv||!RM.data)return;const sel=S.rmSel,P=RM.pos;let h='';
@@ -16545,7 +16575,7 @@ function v3dPerspCam(){const P=S.v3d?.persp,cam=V3.camera;if(!P||!cam)return;con
 function v3dPerspAplica(){const P=S.v3d.persp,T=V3.T;if(!P||!T)return;
   if(V3.perspBg){V3.perspTex?.dispose?.();V3.perspTex=new T.CanvasTexture(V3.perspBg);V3.perspTex.colorSpace=T.SRGBColorSpace}else V3.perspTex=null;
   const sc=V3.key.shadow.camera;sc.left=-9;sc.right=9;sc.top=9;sc.bottom=-9;sc.far=40;sc.updateProjectionMatrix();V3.shKey=null;V3.luzC=null;V3.luzD=null;
-  const h=$('.v3d-hint');if(h)h.textContent='Arrastra a los personajes por el piso: cambian de tamaño solos según la perspectiva · Mayús + arrastrar: subir o bajar';
+  const h=$('.v3d-hint');if(h)h.textContent='Arrastra a los personajes por el piso: cambian de tamaño solos según la perspectiva · Altura: deslizador del personaje';
   v3dEscena();v3dLuz();v3dResize()}
 function v3dPerspSync(){const P=S.v3d?.persp,K=compCam();if(!P||!K)return false;const p=C.persp,n=(a,b)=>{const L=Math.hypot(a,b)||1;return [a/L,b/L]};P.K={cx:K.cx,hy:K.hy,f:K.f,py:K.py,phi:K.phi||0,fz:K.fz||K.f,v3:K.v3};P.d1=p.modo==='1'?[0,1]:n(p.u1-K.cx,K.fz||K.f);P.d2=p.modo==='1'?[1,0]:n(p.u2-K.cx,K.fz||K.f);P.M={...compMarco()};P.modo=p.modo;v3dPerspCam();v3dResize();V3.dirty=true;return true}
 function v3dPerspSale(){const S3=S.v3d;if(!S3?.persp)return;v3dPerspGuardaCfg();S3.persp=null;V3.perspTex?.dispose?.();V3.perspTex=null;V3.perspBg=null;$('#v3d-pg')?.remove();if(V3.controls)V3.controls.enabled=true;const sc=V3.key.shadow.camera;sc.left=-3;sc.right=3;sc.top=3;sc.bottom=-3;sc.far=20;sc.updateProjectionMatrix();V3.shKey=null;V3.luzC=null;V3.luzD=null;v3dLuz();v3dSombraAjusta();v3dEscena();v3dResize();v3dEncuadra();if(S3.tab==='persp')S3.tab='modelo';v3dPanel()}
@@ -18097,9 +18127,10 @@ function v3dAnatActualiza(){const g=V3.anat;if(!g)return;const T=V3.T,A=new T.Ve
 const v3dOp=m=>{const op=(S.v3d?.capa&&S.v3d.capa!=='cuerpo')?.16:1;m.transparent=op<1;m.opacity=op;m.depthWrite=op>=1;m.needsUpdate=true;return m};
 function v3dFigsHTML(s){const L=s.figs?.length?s.figs:[{px:0,pz:0,esc:1,nom:''}],n=L.length,i=Math.min(s.sel||0,n-1),f=L[i],pj=(S.P[S.cur]?.personajes||[]).filter(c=>c.nombre),
     sl=(lbl,k,mn,mx,st,v,u)=>`<label class="v3-s"><span>${lbl} <b id="v3f-${k}">${Math.round(v*100)/100}${u||''}</b></span><input type="range" data-v3f="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
-  return `<div class="v3-g"><b>Personajes en la escena (${n} de ${V3_MAX_FIGS})</b><p class="hint" style="margin:0">Pon hasta ${V3_MAX_FIGS} maniquíes para estudiar cómo interactúan. Toca uno en la escena (o aquí) para posarlo; el anillo naranja marca al seleccionado. Arrástralo en la escena para moverlo por el piso (con Mayús, arriba y abajo); arrastrar el fondo gira la cámara.</p>
+  return `<div class="v3-g"><b>Personajes en la escena (${n} de ${V3_MAX_FIGS})</b><p class="hint" style="margin:0">Pon hasta ${V3_MAX_FIGS} maniquíes para estudiar cómo interactúan. Toca uno en la escena (o aquí) para posarlo; el anillo naranja marca al seleccionado. Arrástralo en la escena para moverlo por el piso (para subirlo o bajarlo usa el deslizador «Altura»); arrastrar el fondo gira la cámara.</p>
     <div class="chips">${L.map((x,j)=>`<button class="ch ${j===i?'on':''}" data-act="v3d-fig" data-k="${j}"><i class="v3-dot" style="background:${j?V3_TINTES[j]:'#cdc7be'}"></i>${j+1}${x.nom?' · '+esc(corto(x.nom,16)):''}</button>`).join('')}${n<V3_MAX_FIGS?'<button class="btn sm pri" data-act="v3d-fig-mas">＋ Agregar personaje</button>':''}${n>1?'<button class="btn sm ghost danger" data-act="v3d-fig-menos">Quitar este</button><button class="btn sm ghost" data-act="v3d-fig-uno">Dejar solo este</button>':''}</div>
     <label class="esc-r"><span class="lbl">Nombre</span><input type="text" data-v3f="nom" value="${esc(f.nom||'')}" placeholder="Ej. Guerrero Jaguar"></label>
+    ${sl('Altura sobre el piso (subir o bajar)','py',-1,2.5,.01,f.py||0,' m')}
     ${pj.length?`<div class="chips"><span class="lbl">Ponerle el de</span>${pj.slice(0,6).map(c=>`<button class="ch xs" data-act="v3d-fig-nom" data-n="${esc(c.nombre)}">${esc(corto(c.nombre,18))}</button>`).join('')}</div>`:''}
     <div class="chips"><span class="lbl">Cómo lo ve la cámara</span>${V3_VISTAS.map(([nm,a])=>`<button class="ch xs ${Math.round(s.giro.y)===a?'on':''}" data-act="v3d-vista" data-a="${a}">${nm}</button>`).join('')}</div>
     ${sl('Izquierda ↔ derecha','px',-2.5,2.5,.05,f.px||0,'')}${sl('Adelante ↔ atrás','pz',-2.5,2.5,.05,f.pz||0,'')}${sl('Altura (arriba ↕ abajo)','py',-1,2.5,.05,f.py||0,'')}${sl('Tamaño','esc',.5,1.4,.01,f.esc||1,'×')}${v3Sl('Girar','giro.y',-180,180,1,s.giro.y)}${v3Sl('Inclinar adelante / atrás','giro.x',-90,90,1,s.giro.x)}${v3Sl('Ladear','giro.z',-90,90,1,s.giro.z)}
@@ -18508,7 +18539,7 @@ function v3dEscenasHTML(){const L=(S.ajustes.escenas3d||[]).slice().sort((a,b)=>
 function v3dPref(){const a=S.ajustes=S.ajustes||{};return a.v3dPref||(a.v3dPref={sens:.6,snap:0,cam:.6})}
 const v3dArrK=e=>v3dPref().sens*((e&&(e.ctrlKey||e.metaKey))?.25:1),v3dSnap=v=>{const q=v3dPref().snap;return q?Math.round(v/q)*q:v};
 function v3dPrecisionHTML(){const P=v3dPref(),sl=(l,k,mn,mx,st,v)=>`<label class="v3-s"><span>${l} <b id="v3pf-${k}">${Math.round(v*100)/100}</b></span><input type="range" data-v3pf="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
-  return `<div class="v3-g"><b>Precisión del mouse</b><p class="hint" style="margin:0">Si algo se mueve de más, baja la sensibilidad. Mantén <b>Ctrl</b> mientras arrastras para ir en cámara lenta. Con las <b>flechas</b> del teclado mueves lo elegido de a 5 cm (Mayús: 50 cm, Ctrl: 1 cm).</p>${sl('Arrastrar personajes y objetos','sens',.1,1.5,.05,P.sens)}${sl('Cámara (girar, acercar, mover)','cam',.1,1.5,.05,P.cam)}
+  return `<div class="v3-g"><b>Precisión del dedo y del Pencil</b><p class="hint" style="margin:0">Si algo se mueve de más al arrastrar, baja la sensibilidad.</p>${sl('Arrastrar personajes y objetos','sens',.1,1.5,.05,P.sens)}${sl('Cámara (girar, acercar, mover)','cam',.1,1.5,.05,P.cam)}
     <div class="chips"><span class="lbl">Imán a la cuadrícula</span>${[[0,'Sin imán'],[.1,'10 cm'],[.25,'25 cm'],[.5,'50 cm'],[1,'1 m']].map(([k,n])=>`<button class="ch xs ${P.snap===k?'on':''}" data-act="v3d-snap" data-k="${k}">${n}</button>`).join('')}</div></div>`}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.v3pf;if(!k||!t.closest?.('#v3d'))return;const P=v3dPref();P[k]=+t.value;const b=$('#v3pf-'+k);if(b)b.textContent=Math.round(+t.value*100)/100;if(k==='cam'&&V3.controls){V3.controls.rotateSpeed=V3.controls.zoomSpeed=V3.controls.panSpeed=P.cam}});
 document.addEventListener('change',e=>{if(e.target.dataset?.v3pf)marcarAj()});

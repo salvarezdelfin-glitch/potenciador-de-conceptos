@@ -60,7 +60,7 @@
       try{localStorage.setItem('pc-email',email)}catch{}
       // Ofrece guardar la contraseña en el llavero del aparato (navegadores que lo soportan)
       try{if(window.PasswordCredential&&navigator.credentials?.store)await navigator.credentials.store(new PasswordCredential({id:email,password,name:'Potenciador de Conceptos'}))}catch{}
-      await tras_login();
+      window.__pcDesbloq=1;await tras_login();
     });
     v.querySelector('#pcx-olvide').onclick=async()=>{
       const email=v.querySelector('#pcx-email').value.trim();if(!email){err('Escribe tu correo arriba primero.');return}
@@ -85,6 +85,26 @@
     document.body.append(v);
     const re=()=>{window.removeEventListener('online',re);tras_login()};v.querySelector('#pcx-re').onclick=re;window.addEventListener('online',re);
   }
+  /* ---------- bloqueo con Face ID / Touch ID (WebAuthn del propio aparato) ----------
+     Es un candado de pantalla: la sesión ya vive en el aparato, y esto exige tu huella o tu cara antes de mostrarla. */
+  const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  const bio={
+    async soporta(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{return false}},
+    activo(){try{return !!localStorage.getItem('pc-bio')}catch{return false}},
+    async activar(){const id=crypto.getRandomValues(new Uint8Array(16)),c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Fuga',id:location.hostname},user:{id,name:'fuga',displayName:'Fuga'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});localStorage.setItem('pc-bio',b64(c.rawId))},
+    desactivar(){try{localStorage.removeItem('pc-bio')}catch{}},
+    async verifica(){const raw=localStorage.getItem('pc-bio');if(!raw)return true;await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:deb64(raw)}],userVerification:'required',timeout:60000}});return true}
+  };
+  function pantallaBloqueo(alDesbloquear,msg){
+    if(document.querySelector('.pcx.bloqueo'))return;
+    const v=el(`<div class="pcx bloqueo" style="z-index:200"><div class="pcx-card" style="text-align:center;align-items:center"><h1>Fuga</h1><p>Bloqueada. Desbloquea con Face ID o Touch ID.</p><div class="pcx-err" id="pcx-be">${escH(msg||'')}</div><button class="btn pri" type="button" id="pcx-bd" style="min-height:52px;width:100%">Desbloquear</button><button class="pcx-link" type="button" id="pcx-bp">Entrar con mi contraseña</button></div></div>`);
+    document.body.append(v);
+    const intenta=async()=>{try{await bio.verifica();v.remove();alDesbloquear()}catch(e){v.querySelector('#pcx-be').textContent=e&&e.name==='NotAllowedError'?'No se pudo verificar. Toca «Desbloquear» para intentarlo de nuevo.':'No pude usar Face ID / Touch ID: '+(e&&e.message||'')}};
+    v.querySelector('#pcx-bd').onclick=intenta;
+    v.querySelector('#pcx-bp').onclick=async()=>{bio.desactivar();v.remove();await sb.auth.signOut();pantallaLogin('Entra con tu contraseña; puedes volver a activar el bloqueo en Ajustes.')};
+    setTimeout(intenta,350);
+  }
+  let _fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_fuera=Date.now();else if(bio.activo()&&_fuera&&Date.now()-_fuera>120000&&!document.querySelector('.pcx.login'))pantallaBloqueo(()=>{})});
   async function tras_login(){
     const {data:ok,error}=await sb.rpc('pc_allowed');
     if(error){pantallaSinRed();return}/* sin conexión o servidor caído: NO se cierra la sesión */
@@ -96,7 +116,7 @@
   (async()=>{
     if(/type=recovery/.test(location.hash))return;// lo maneja onAuthStateChange
     const {data:{session}}=await sb.auth.getSession();
-    if(session)await tras_login();else pantallaLogin();
+    if(session){if(bio.activo()&&!window.__pcDesbloq)pantallaBloqueo(()=>{window.__pcDesbloq=1;tras_login()});else await tras_login()}else pantallaLogin();
   })();
 
   /* ---------- db: documentos JSON en pc_docs ---------- */
@@ -221,15 +241,17 @@
   sample.limits=async()=>({maxPromptBytes:65536,images:{maxCount:5,maxInputBytes:20971520,mediaTypes:['image/png','image/jpeg','image/webp','image/gif']}});
 
   function ajustes(){
-    const v=el(`<div class="pcx modal"><form class="pcx-card"><h2>Conexión con Claude</h2>
+    const v=el(`<div class="pcx modal"><form class="pcx-card"><h2>Ajustes</h2><h2 style="font-size:16px">Conexión con Claude</h2>
       <p>${tieneLlave?'<b>Conectado.</b> Las preguntas al asesor y las críticas van directo a Claude.':'Sin conectar: el asesor funciona copiando y pegando en claude.ai.'}</p>
       <p>Para conectarlo directo (también desde el iPhone y con imágenes), pega una API key de Anthropic (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>). Se guarda en tu servidor privado y nunca vuelve al navegador. El uso de la API se cobra aparte de tu plan de Claude.</p>
       <input type="password" id="pcx-key" autocomplete="off" placeholder="${tieneLlave?'Pega una nueva para reemplazarla':'sk-ant-…'}">
       <div class="pcx-err" id="pcx-kerr"></div>
+      <div class="pcx-bio" id="pcx-bio" style="display:none;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px"><h2>Bloqueo con Face ID / Touch ID</h2><p id="pcx-bio-t"></p><button class="btn" type="button" id="pcx-bio-b" style="min-height:48px"></button><div class="pcx-err" id="pcx-bio-e"></div></div>
       <div class="pcx-row"><button class="btn pri" type="submit">Guardar</button>${tieneLlave?'<button class="btn danger" type="button" id="pcx-quitar">Desconectar</button>':''}<button class="btn ghost" type="button" id="pcx-x">Cerrar</button></div></form></div>`);
     document.body.append(v);
     const err=t=>v.querySelector('#pcx-kerr').textContent=t;
     v.querySelector('#pcx-x').onclick=()=>v.remove();
+    bio.soporta().then(ok=>{const bx=v.querySelector('#pcx-bio');if(!ok){bx.style.display="flex";bx.querySelector('#pcx-bio-t').textContent='Este aparato o navegador no tiene Face ID / Touch ID disponible (en iPad: abre Fuga desde Safari o desde el ícono de inicio, con un código o huella configurados).';bx.querySelector('#pcx-bio-b').remove();return}bx.style.display="flex";const t=bx.querySelector('#pcx-bio-t'),b=bx.querySelector('#pcx-bio-b'),pinta=()=>{t.textContent=bio.activo()?'Activado: Fuga pide tu huella o tu cara al abrirla y al volver después de 2 minutos.':'Desactivado. Actívalo para que nadie pueda abrir Fuga en este iPad sin tu huella o tu cara.';b.textContent=bio.activo()?'Desactivar el bloqueo':'Activar el bloqueo'};pinta();b.onclick=async()=>{const e=bx.querySelector('#pcx-bio-e');e.textContent='';try{if(bio.activo())bio.desactivar();else await bio.activar();pinta()}catch(x){e.textContent=x&&x.name==='NotAllowedError'?'Se canceló la verificación.':'No se pudo activar: '+(x&&x.message||'')}}});
     v.querySelector('#pcx-quitar')?.addEventListener('click',async()=>{await sb.rpc('pc_set_secret',{p_value:''});tieneLlave=false;v.remove()});
     v.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const k=v.querySelector('#pcx-key').value.trim();
       if(!/^sk-ant-/.test(k)){err('Esa no parece una API key de Anthropic (empieza con sk-ant-).');return}
@@ -274,6 +296,7 @@
     avisarMes:()=>llamar('pc-avisos',{tipo:'mensual'}),
     async use(n){await ready;return {db,assets,sample,downloads}[n]||null},
     async signOut(){await sb.auth.signOut();location.reload()},
+    bio,
     openSettings:ajustes
   };
 })();
