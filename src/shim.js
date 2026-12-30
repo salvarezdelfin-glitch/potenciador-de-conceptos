@@ -44,7 +44,7 @@
     document.querySelector('.pcx.login')?.remove();
     let recordado='';try{recordado=localStorage.getItem('pc-email')||''}catch{}
     const v=el(`<div class="pcx login"><form class="pcx-card" id="pcx-login" method="post" action="#" autocomplete="on">
-      <h1>Fuga</h1><p>Tu sistema privado de concept art. Entra una vez: la sesión se queda abierta en este aparato.</p>
+      <h1>Sebas Concept Artist</h1><p>Tu sistema privado de concept art. Entra una vez: la sesión se queda abierta en este aparato.</p>
       <input type="email" id="pcx-email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" placeholder="Correo" value="${escH(recordado)}" required>
       <input type="password" id="pcx-pass" name="password" autocomplete="current-password" placeholder="Contraseña" required>
       <div class="pcx-err" id="pcx-err">${escH(msg||'')}</div>
@@ -91,13 +91,13 @@
   const bio={
     async soporta(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{return false}},
     activo(){try{return !!localStorage.getItem('pc-bio')}catch{return false}},
-    async activar(){const id=crypto.getRandomValues(new Uint8Array(16)),c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Fuga',id:location.hostname},user:{id,name:'fuga',displayName:'Fuga'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});localStorage.setItem('pc-bio',b64(c.rawId))},
+    async activar(){const id=crypto.getRandomValues(new Uint8Array(16)),c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Sebas Concept Artist',id:location.hostname},user:{id,name:'fuga',displayName:'Fuga'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});localStorage.setItem('pc-bio',b64(c.rawId))},
     desactivar(){try{localStorage.removeItem('pc-bio')}catch{}},
     async verifica(){const raw=localStorage.getItem('pc-bio');if(!raw)return true;await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:deb64(raw)}],userVerification:'required',timeout:60000}});return true}
   };
   function pantallaBloqueo(alDesbloquear,msg){
     if(document.querySelector('.pcx.bloqueo'))return;
-    const v=el(`<div class="pcx bloqueo" style="z-index:200"><div class="pcx-card" style="text-align:center;align-items:center"><h1>Fuga</h1><p>Bloqueada. Desbloquea con Face ID o Touch ID.</p><div class="pcx-err" id="pcx-be">${escH(msg||'')}</div><button class="btn pri" type="button" id="pcx-bd" style="min-height:52px;width:100%">Desbloquear</button><button class="pcx-link" type="button" id="pcx-bp">Entrar con mi contraseña</button></div></div>`);
+    const v=el(`<div class="pcx bloqueo" style="z-index:200"><div class="pcx-card" style="text-align:center;align-items:center"><h1>Sebas Concept Artist</h1><p>Bloqueada. Desbloquea con Face ID o Touch ID.</p><div class="pcx-err" id="pcx-be">${escH(msg||'')}</div><button class="btn pri" type="button" id="pcx-bd" style="min-height:52px;width:100%">Desbloquear</button><button class="pcx-link" type="button" id="pcx-bp">Entrar con mi contraseña</button></div></div>`);
     document.body.append(v);
     const intenta=async()=>{try{await bio.verifica();v.remove();alDesbloquear()}catch(e){v.querySelector('#pcx-be').textContent=e&&e.name==='NotAllowedError'?'No se pudo verificar. Toca «Desbloquear» para intentarlo de nuevo.':'No pude usar Face ID / Touch ID: '+(e&&e.message||'')}};
     v.querySelector('#pcx-bd').onclick=intenta;
@@ -251,7 +251,7 @@
     document.body.append(v);
     const err=t=>v.querySelector('#pcx-kerr').textContent=t;
     v.querySelector('#pcx-x').onclick=()=>v.remove();
-    bio.soporta().then(ok=>{const bx=v.querySelector('#pcx-bio');if(!ok){bx.style.display="flex";bx.querySelector('#pcx-bio-t').textContent='Este aparato o navegador no tiene Face ID / Touch ID disponible (en iPad: abre Fuga desde Safari o desde el ícono de inicio, con un código o huella configurados).';bx.querySelector('#pcx-bio-b').remove();return}bx.style.display="flex";const t=bx.querySelector('#pcx-bio-t'),b=bx.querySelector('#pcx-bio-b'),pinta=()=>{t.textContent=bio.activo()?'Activado: Fuga pide tu huella o tu cara al abrirla y al volver después de 2 minutos.':'Desactivado. Actívalo para que nadie pueda abrir Fuga en este iPad sin tu huella o tu cara.';b.textContent=bio.activo()?'Desactivar el bloqueo':'Activar el bloqueo'};pinta();b.onclick=async()=>{const e=bx.querySelector('#pcx-bio-e');e.textContent='';try{if(bio.activo())bio.desactivar();else await bio.activar();pinta()}catch(x){e.textContent=x&&x.name==='NotAllowedError'?'Se canceló la verificación.':'No se pudo activar: '+(x&&x.message||'')}}});
+    bio.soporta().then(ok=>{const bx=v.querySelector('#pcx-bio');if(!ok){bx.style.display="flex";bx.querySelector('#pcx-bio-t').textContent='Este aparato o navegador no tiene Face ID / Touch ID disponible (en iPad: abre Sebas desde Safari o desde el ícono de inicio, con un código o huella configurados).';bx.querySelector('#pcx-bio-b').remove();return}bx.style.display="flex";const t=bx.querySelector('#pcx-bio-t'),b=bx.querySelector('#pcx-bio-b'),pinta=()=>{t.textContent=bio.activo()?'Activado: la app pide tu huella o tu cara al abrirla y al volver después de 2 minutos.':'Desactivado. Actívalo para que nadie pueda abrir la app en este iPad sin tu huella o tu cara.';b.textContent=bio.activo()?'Desactivar el bloqueo':'Activar el bloqueo'};pinta();b.onclick=async()=>{const e=bx.querySelector('#pcx-bio-e');e.textContent='';try{if(bio.activo())bio.desactivar();else await bio.activar();pinta()}catch(x){e.textContent=x&&x.name==='NotAllowedError'?'Se canceló la verificación.':'No se pudo activar: '+(x&&x.message||'')}}});
     v.querySelector('#pcx-quitar')?.addEventListener('click',async()=>{await sb.rpc('pc_set_secret',{p_value:''});tieneLlave=false;v.remove()});
     v.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const k=v.querySelector('#pcx-key').value.trim();
       if(!/^sk-ant-/.test(k)){err('Esa no parece una API key de Anthropic (empieza con sk-ant-).');return}
