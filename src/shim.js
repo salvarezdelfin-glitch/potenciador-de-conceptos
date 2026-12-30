@@ -105,16 +105,20 @@
     setTimeout(intenta,350);
   }
   let _fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_fuera=Date.now();else if(bio.activo()&&_fuera&&Date.now()-_fuera>120000&&!document.querySelector('.pcx.login'))pantallaBloqueo(()=>{})});
+  /* ---------- sin internet: se entra con la sesión ya abierta y se lee la última copia de este aparato ---------- */
+  const sinRed=e=>navigator.onLine===false||/fetch|network|load failed/i.test(e?.message||''),yaEntro=()=>{try{return !!localStorage.getItem('pc-ok')}catch{return false}};
   async function tras_login(){
     const {data:ok,error}=await sb.rpc('pc_allowed');
-    if(error){pantallaSinRed();return}/* sin conexión o servidor caído: NO se cierra la sesión */
+    if(error){if(sinRed(error)&&yaEntro()){document.querySelector('.pcx.login')?.remove();listo()}else pantallaSinRed();return}/* sin conexión o servidor caído: NO se cierra la sesión */
     if(ok!==true){await sb.auth.signOut();pantallaLogin('Esta cuenta no tiene acceso a este sistema.');return}
     const {data:k}=await sb.rpc('pc_has_secret');tieneLlave=k===true;
-    document.querySelector('.pcx.login')?.remove();listo();
+    try{localStorage.setItem('pc-ok','1')}catch{}
+    document.querySelector('.pcx.login')?.remove();listo();setTimeout(subePendientes,3000);
   }
-  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')pantallaNuevaPass()});
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')pantallaNuevaPass();if(ev==='SIGNED_OUT')try{localStorage.removeItem('pc-ok')}catch{}});
   (async()=>{
     if(/type=recovery/.test(location.hash))return;// lo maneja onAuthStateChange
+    if(navigator.onLine===false&&yaEntro()){const entra=()=>{document.querySelector('.pcx.login')?.remove();listo()};if(bio.activo()&&!window.__pcDesbloq)pantallaBloqueo(()=>{window.__pcDesbloq=1;entra()});else entra();return}
     const {data:{session}}=await sb.auth.getSession();
     if(session){if(bio.activo()&&!window.__pcDesbloq)pantallaBloqueo(()=>{window.__pcDesbloq=1;tras_login()});else await tras_login()}else pantallaLogin();
   })();
@@ -124,9 +128,11 @@
   const vigilantes=new Set();
   const refrescar=()=>vigilantes.forEach(f=>f());
   window.addEventListener('focus',refrescar);
+  window.addEventListener('online',()=>{refrescar();setTimeout(subePendientes,1500)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refrescar()});
   function docRef(col,id){return{id,path:col+'/'+id,
-    async get(){const {data,error}=await sb.from('pc_docs').select('data').match({col,id}).maybeSingle();if(error)throw fallo(error);return{id,exists:!!data,data:()=>data?.data,metadata:{fromCache:false,hasPendingWrites:false}}},
+    async get(){const k='doc:'+col+'/'+id;let {data,error}=await sb.from('pc_docs').select('data').match({col,id}).maybeSingle();
+      if(error){const c=sinRed(error)?await IDB.get(k).catch(()=>null):null;if(!c)throw fallo(error);data=c.d}else IDB.set(k,{d:data||null}).catch(()=>{});return{id,exists:!!data,data:()=>data?.data,metadata:{fromCache:false,hasPendingWrites:false}}},
     async set(data){const {error}=await sb.from('pc_docs').upsert({col,id,data,updated_at:new Date().toISOString()});if(error)throw fallo(error)},
     async update(data){const s=await this.get();if(!s.exists)throw{code:'invalid_argument'};await this.set({...s.data(),...data})},
     async delete(){const {error}=await sb.from('pc_docs').delete().match({col,id});if(error)throw fallo(error)},
@@ -137,7 +143,8 @@
     collection(col,filtro){return{path:col,doc:id=>docRef(col,id||crypto.randomUUID()),
       where(field,op,value){if(op!=='==')throw new TypeError('Solo == está soportado');return db.collection(col,[field,String(value)])},
       async get(){let q=sb.from('pc_docs').select('id,data').eq('col',col);if(filtro)q=q.eq('data->>'+filtro[0],filtro[1]);
-        const {data,error}=await q;if(error)throw fallo(error);
+        const k='col:'+col+'|'+(filtro||'');let {data,error}=await q;
+        if(error){const c=sinRed(error)?await IDB.get(k).catch(()=>null):null;if(!c)throw fallo(error);data=c}else IDB.set(k,data).catch(()=>{});
         const docs=data.map(r=>({id:r.id,exists:true,data:()=>r.data,metadata:{fromCache:false,hasPendingWrites:false}}));
         return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}}},
       onSnapshot(next,err){let primera=true;const f=async()=>{try{next(await this.get());primera=false}catch(e){if(primera)err?.(e)}};vigilantes.add(f);f();return()=>vigilantes.delete(f)}
@@ -146,22 +153,34 @@
 
   /* ---------- assets: bucket privado + URLs firmadas ---------- */
   const urls={};
+  /* las imágenes se quedan en el aparato: no se vuelven a bajar y se ven sin internet; lo que se sube sin red se manda después */
+  const clave=p=>new URL('__foto/'+p,location.href).href,caja=()=>window.caches?caches.open('pc-fotos'):Promise.resolve(null);
+  const guardaFoto=async(p,b)=>{try{await (await caja())?.put(clave(p),new Response(b,{headers:{'Content-Type':b.type||'application/octet-stream'}}));return true}catch{return false}};
+  const leeFoto=async p=>{try{const r=await (await caja())?.match(clave(p));return r?await r.blob():null}catch{return null}};
+  const porSubir=()=>{try{return JSON.parse(localStorage.getItem('pc-subir')||'[]')}catch{return []}},anota=l=>{try{localStorage.setItem('pc-subir',JSON.stringify(l))}catch{}};
+  let subiendo=false;
+  async function subePendientes(){if(subiendo||navigator.onLine===false)return;subiendo=true;try{for(const p of porSubir()){const b=await leeFoto(p);if(b){const {error}=await sb.storage.from(BUCKET).upload(p,b,{contentType:b.type,cacheControl:'31536000',upsert:true});if(error)continue}anota(porSubir().filter(x=>x!==p))}}finally{subiendo=false}}
   const assets={
     async upload(blob){
       const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
       const path=`${crypto.randomUUID()}.${ext}`;
       const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type,cacheControl:'31536000'});
-      if(error)throw{code:/size|large/i.test(error.message)?'too_large':'upstream_error',message:error.message};
+      const local=await guardaFoto(path,blob);
+      if(error){if(!(sinRed(error)&&local))throw{code:/size|large/i.test(error.message)?'too_large':'upstream_error',message:error.message};anota([...porSubir(),path])}
       urls[path]=URL.createObjectURL(blob);return{id:path,url:urls[path],sizeBytes:blob.size,contentType:blob.type};
     },
-    async delete(id){await sb.storage.from(BUCKET).remove([id]);delete urls[id];return{deleted:true}},
+    async delete(id){await sb.storage.from(BUCKET).remove([id]);anota(porSubir().filter(x=>x!==id));try{await (await caja())?.delete(clave(id))}catch{}delete urls[id];return{deleted:true}},
     async list(){return{assets:[],usage:{}}},
     url:id=>urls[id]||'',
-    async blob(id){const {data,error}=await sb.storage.from(BUCKET).download(id);if(error)throw error;return data},
+    async blob(id){const c=await leeFoto(id);if(c)return c;const {data,error}=await sb.storage.from(BUCKET).download(id);if(error)throw error;guardaFoto(id,data);return data},
     async hydrate(){
       const imgs=[...document.querySelectorAll('img[data-asset]')].filter(i=>!i.getAttribute('src'));
-      const faltan=[...new Set(imgs.map(i=>i.dataset.asset))].filter(id=>!urls[id]);
-      if(faltan.length){const {data}=await sb.storage.from(BUCKET).createSignedUrls(faltan,60*60*12);(data||[]).forEach(d=>{if(d.signedUrl&&d.path)urls[d.path]=d.signedUrl})}
+      let faltan=[...new Set(imgs.map(i=>i.dataset.asset))].filter(id=>!urls[id]);
+      for(const id of faltan){const b=await leeFoto(id);if(b)urls[id]=URL.createObjectURL(b)}
+      faltan=faltan.filter(id=>!urls[id]);
+      if(faltan.length){const {data}=await sb.storage.from(BUCKET).createSignedUrls(faltan,60*60*12);const l=(data||[]).filter(d=>d.signedUrl&&d.path);
+        /* de seis en seis: se guarda cada una; si no se pudiera, se muestra directo */
+        for(let i=0;i<l.length;i+=6)await Promise.all(l.slice(i,i+6).map(async d=>{try{const r=await fetch(d.signedUrl);if(!r.ok)throw 0;const b=await r.blob();await guardaFoto(d.path,b);urls[d.path]=URL.createObjectURL(b)}catch{urls[d.path]=d.signedUrl}}))}
       document.querySelectorAll('img[data-asset]').forEach(i=>{if(!i.getAttribute('src')&&urls[i.dataset.asset])i.src=urls[i.dataset.asset]});
     }
   };

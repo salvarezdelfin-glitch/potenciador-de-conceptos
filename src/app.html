@@ -1387,6 +1387,7 @@ async function guardarAjustes0(){
 async function recuperarPendientes(){
   let claves=[];try{claves=await PEND.claves()}catch{return 0}let n=0;
   for(const k of claves||[]){let x;try{x=await PEND.da(k)}catch{continue}if(!x||!x.data){await pendQuita(k);continue}pendClaves.add(k);
+    if(navigator.onLine===false&&k!=='ajustes'){const id=k.replace('proyectos/','');S.P[id]=normaliza(clone(x.data));if(!S.cur)S.cur=id;render();continue}
     if(k==='ajustes'){const d=await S.db.doc('ajustes/principios').get().catch(()=>null);if(!d)continue;const servidor=d.exists?d.data():{};const junto=x.base?mezcla3(x.base,x.data,servidor):mezclaSinBase(x.data,servidor);S.ajustes={...clone(AJUSTES_BASE),...junto};S._ajBase=clone(servidor);S.ajDirty=true;try{await guardarAjustes();n++}catch{}continue}
     const id=k.replace('proyectos/','');if(pendEspera.has(k)||otrosT[id]||saveId===id||S.conflicto?.[id])continue;
     let vivo;try{const d=await S.db.doc(k).get();vivo=d.exists?d.data():null}catch{continue}
@@ -18123,6 +18124,14 @@ const V3_PROPS_N=['Silla','Silla acolchada','Sofá','Sofá largo','Cama','Mesa',
 const V3_PROPS_FORMAS=[['f:caja','Caja'],['f:escalon','Escalón'],['f:escalera','Escalera de 3'],['f:plataforma','Plataforma alta'],['f:cilindro','Cilindro'],['f:rampa','Rampa'],['f:esfera','Esfera'],['f:pared','Pared de fondo']];
 const V3_PROPS_MANO={'Espada':'R','Hacha':'R','Pico':'R','Antorcha':'R','Escudo':'L'},V3_PROPS_SILLAS=['Silla','Silla acolchada','Sofá','Sofá largo','Cama','Banca','Banco'];
 const V3_WEB='https://salvarezdelfin-glitch.github.io/potenciador-de-conceptos/';
+/* una sola vez, con internet: se baja lo que las herramientas necesitan para abrir sin él */
+async function preparaSinRed(){try{if(localStorage.getItem('pc-offline')==='2'||navigator.onLine===false||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;
+  const cdn='https://cdn.jsdelivr.net/npm/';for(const e of document.querySelectorAll('script[src],link[rel=stylesheet][href]'))if(/jsdelivr|fonts\.googleapis/.test(e.src||e.href))await fetch(e.src||e.href,{mode:'cors'});await v3dLib();
+  for(const c of Object.values(V3_CUERPOS))if(c.f)await fetch(V3_LISTOS_URL+c.f);
+  for(const n of ['props','loomis-1','loomis-2','loomis-3','loomis-4'])await fetch('modelos/'+n+'.glb');
+  await import(cdn+'ag-psd@28.2.1/+esm');await fetch(cdn+'ag-psd@28.0.0/dist/bundle.js');await import(cdn+'three@0.160.1/examples/jsm/exporters/GLTFExporter.js/+esm');
+  localStorage.setItem('pc-offline','2')}catch(e){console.warn('sin internet',e)}}
+setTimeout(preparaSinRed,12000);
 async function v3dModeloFetch(nombre){let r;try{r=await fetch('modelos/'+nombre);if(!r.ok)throw new Error('http')}catch{r=await fetch(V3_WEB+'modelos/'+nombre);if(!r.ok)throw new Error('http')}return r}
 async function v3dPropsCarga(){if(V3.propsS)return V3.propsS;if(V3.propsP)return V3.propsP;
   return V3.propsP=(async()=>{try{const r=await v3dModeloFetch('props.glb');const buf=await r.arrayBuffer(),g=await new Promise((ok,no)=>new V3.lib.GLTFLoader().parse(buf,'',ok,no)),M={};g.scene.traverse(o=>{const nm=o.name.replace(/_/g,' ');if(V3_PROPS_N.includes(nm)&&!M[nm])M[nm]=o});return V3.propsS=M}catch(e){V3.propsP=null;toast('No pude cargar los objetos: '+(e?.message||'error'));return {}}})()}

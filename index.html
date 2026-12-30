@@ -1323,16 +1323,20 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
     setTimeout(intenta,350);
   }
   let _fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')_fuera=Date.now();else if(bio.activo()&&_fuera&&Date.now()-_fuera>120000&&!document.querySelector('.pcx.login'))pantallaBloqueo(()=>{})});
+  /* ---------- sin internet: se entra con la sesión ya abierta y se lee la última copia de este aparato ---------- */
+  const sinRed=e=>navigator.onLine===false||/fetch|network|load failed/i.test(e?.message||''),yaEntro=()=>{try{return !!localStorage.getItem('pc-ok')}catch{return false}};
   async function tras_login(){
     const {data:ok,error}=await sb.rpc('pc_allowed');
-    if(error){pantallaSinRed();return}/* sin conexión o servidor caído: NO se cierra la sesión */
+    if(error){if(sinRed(error)&&yaEntro()){document.querySelector('.pcx.login')?.remove();listo()}else pantallaSinRed();return}/* sin conexión o servidor caído: NO se cierra la sesión */
     if(ok!==true){await sb.auth.signOut();pantallaLogin('Esta cuenta no tiene acceso a este sistema.');return}
     const {data:k}=await sb.rpc('pc_has_secret');tieneLlave=k===true;
-    document.querySelector('.pcx.login')?.remove();listo();
+    try{localStorage.setItem('pc-ok','1')}catch{}
+    document.querySelector('.pcx.login')?.remove();listo();setTimeout(subePendientes,3000);
   }
-  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')pantallaNuevaPass()});
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')pantallaNuevaPass();if(ev==='SIGNED_OUT')try{localStorage.removeItem('pc-ok')}catch{}});
   (async()=>{
     if(/type=recovery/.test(location.hash))return;// lo maneja onAuthStateChange
+    if(navigator.onLine===false&&yaEntro()){const entra=()=>{document.querySelector('.pcx.login')?.remove();listo()};if(bio.activo()&&!window.__pcDesbloq)pantallaBloqueo(()=>{window.__pcDesbloq=1;entra()});else entra();return}
     const {data:{session}}=await sb.auth.getSession();
     if(session){if(bio.activo()&&!window.__pcDesbloq)pantallaBloqueo(()=>{window.__pcDesbloq=1;tras_login()});else await tras_login()}else pantallaLogin();
   })();
@@ -1342,9 +1346,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
   const vigilantes=new Set();
   const refrescar=()=>vigilantes.forEach(f=>f());
   window.addEventListener('focus',refrescar);
+  window.addEventListener('online',()=>{refrescar();setTimeout(subePendientes,1500)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refrescar()});
   function docRef(col,id){return{id,path:col+'/'+id,
-    async get(){const {data,error}=await sb.from('pc_docs').select('data').match({col,id}).maybeSingle();if(error)throw fallo(error);return{id,exists:!!data,data:()=>data?.data,metadata:{fromCache:false,hasPendingWrites:false}}},
+    async get(){const k='doc:'+col+'/'+id;let {data,error}=await sb.from('pc_docs').select('data').match({col,id}).maybeSingle();
+      if(error){const c=sinRed(error)?await IDB.get(k).catch(()=>null):null;if(!c)throw fallo(error);data=c.d}else IDB.set(k,{d:data||null}).catch(()=>{});return{id,exists:!!data,data:()=>data?.data,metadata:{fromCache:false,hasPendingWrites:false}}},
     async set(data){const {error}=await sb.from('pc_docs').upsert({col,id,data,updated_at:new Date().toISOString()});if(error)throw fallo(error)},
     async update(data){const s=await this.get();if(!s.exists)throw{code:'invalid_argument'};await this.set({...s.data(),...data})},
     async delete(){const {error}=await sb.from('pc_docs').delete().match({col,id});if(error)throw fallo(error)},
@@ -1355,7 +1361,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
     collection(col,filtro){return{path:col,doc:id=>docRef(col,id||crypto.randomUUID()),
       where(field,op,value){if(op!=='==')throw new TypeError('Solo == está soportado');return db.collection(col,[field,String(value)])},
       async get(){let q=sb.from('pc_docs').select('id,data').eq('col',col);if(filtro)q=q.eq('data->>'+filtro[0],filtro[1]);
-        const {data,error}=await q;if(error)throw fallo(error);
+        const k='col:'+col+'|'+(filtro||'');let {data,error}=await q;
+        if(error){const c=sinRed(error)?await IDB.get(k).catch(()=>null):null;if(!c)throw fallo(error);data=c}else IDB.set(k,data).catch(()=>{});
         const docs=data.map(r=>({id:r.id,exists:true,data:()=>r.data,metadata:{fromCache:false,hasPendingWrites:false}}));
         return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}}},
       onSnapshot(next,err){let primera=true;const f=async()=>{try{next(await this.get());primera=false}catch(e){if(primera)err?.(e)}};vigilantes.add(f);f();return()=>vigilantes.delete(f)}
@@ -1364,22 +1371,34 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 
   /* ---------- assets: bucket privado + URLs firmadas ---------- */
   const urls={};
+  /* las imágenes se quedan en el aparato: no se vuelven a bajar y se ven sin internet; lo que se sube sin red se manda después */
+  const clave=p=>new URL('__foto/'+p,location.href).href,caja=()=>window.caches?caches.open('pc-fotos'):Promise.resolve(null);
+  const guardaFoto=async(p,b)=>{try{await (await caja())?.put(clave(p),new Response(b,{headers:{'Content-Type':b.type||'application/octet-stream'}}));return true}catch{return false}};
+  const leeFoto=async p=>{try{const r=await (await caja())?.match(clave(p));return r?await r.blob():null}catch{return null}};
+  const porSubir=()=>{try{return JSON.parse(localStorage.getItem('pc-subir')||'[]')}catch{return []}},anota=l=>{try{localStorage.setItem('pc-subir',JSON.stringify(l))}catch{}};
+  let subiendo=false;
+  async function subePendientes(){if(subiendo||navigator.onLine===false)return;subiendo=true;try{for(const p of porSubir()){const b=await leeFoto(p);if(b){const {error}=await sb.storage.from(BUCKET).upload(p,b,{contentType:b.type,cacheControl:'31536000',upsert:true});if(error)continue}anota(porSubir().filter(x=>x!==p))}}finally{subiendo=false}}
   const assets={
     async upload(blob){
       const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
       const path=`${crypto.randomUUID()}.${ext}`;
       const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type,cacheControl:'31536000'});
-      if(error)throw{code:/size|large/i.test(error.message)?'too_large':'upstream_error',message:error.message};
+      const local=await guardaFoto(path,blob);
+      if(error){if(!(sinRed(error)&&local))throw{code:/size|large/i.test(error.message)?'too_large':'upstream_error',message:error.message};anota([...porSubir(),path])}
       urls[path]=URL.createObjectURL(blob);return{id:path,url:urls[path],sizeBytes:blob.size,contentType:blob.type};
     },
-    async delete(id){await sb.storage.from(BUCKET).remove([id]);delete urls[id];return{deleted:true}},
+    async delete(id){await sb.storage.from(BUCKET).remove([id]);anota(porSubir().filter(x=>x!==id));try{await (await caja())?.delete(clave(id))}catch{}delete urls[id];return{deleted:true}},
     async list(){return{assets:[],usage:{}}},
     url:id=>urls[id]||'',
-    async blob(id){const {data,error}=await sb.storage.from(BUCKET).download(id);if(error)throw error;return data},
+    async blob(id){const c=await leeFoto(id);if(c)return c;const {data,error}=await sb.storage.from(BUCKET).download(id);if(error)throw error;guardaFoto(id,data);return data},
     async hydrate(){
       const imgs=[...document.querySelectorAll('img[data-asset]')].filter(i=>!i.getAttribute('src'));
-      const faltan=[...new Set(imgs.map(i=>i.dataset.asset))].filter(id=>!urls[id]);
-      if(faltan.length){const {data}=await sb.storage.from(BUCKET).createSignedUrls(faltan,60*60*12);(data||[]).forEach(d=>{if(d.signedUrl&&d.path)urls[d.path]=d.signedUrl})}
+      let faltan=[...new Set(imgs.map(i=>i.dataset.asset))].filter(id=>!urls[id]);
+      for(const id of faltan){const b=await leeFoto(id);if(b)urls[id]=URL.createObjectURL(b)}
+      faltan=faltan.filter(id=>!urls[id]);
+      if(faltan.length){const {data}=await sb.storage.from(BUCKET).createSignedUrls(faltan,60*60*12);const l=(data||[]).filter(d=>d.signedUrl&&d.path);
+        /* de seis en seis: se guarda cada una; si no se pudiera, se muestra directo */
+        for(let i=0;i<l.length;i+=6)await Promise.all(l.slice(i,i+6).map(async d=>{try{const r=await fetch(d.signedUrl);if(!r.ok)throw 0;const b=await r.blob();await guardaFoto(d.path,b);urls[d.path]=URL.createObjectURL(b)}catch{urls[d.path]=d.signedUrl}}))}
       document.querySelectorAll('img[data-asset]').forEach(i=>{if(!i.getAttribute('src')&&urls[i.dataset.asset])i.src=urls[i.dataset.asset]});
     }
   };
@@ -1520,8 +1539,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=myadx5go').catch(()=>{}))}</script>
-<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión myadx5go)';b.setAttribute('aria-label','Actualizar la app');
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=myae3om1').catch(()=>{}))}</script>
+<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión myae3om1)';b.setAttribute('aria-label','Actualizar la app');
 b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:99990;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(28,28,32,.82);color:#fff;font:600 20px system-ui;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:0;opacity:.75';
 if(matchMedia('(max-width:860px)').matches)b.style.bottom='calc(env(safe-area-inset-bottom,0px) + 92px)';
 b.onclick=async()=>{if(b.dataset.on)return;b.dataset.on=1;b.style.opacity='1';b.style.animation='pcspin 1s linear infinite';try{const r=await fetch('sw.js?x='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0}catch(e){b.style.animation='';delete b.dataset.on;b.textContent='✕';b.title='Sin conexión: no pude buscar la versión nueva';setTimeout(()=>{b.textContent='⟳'},2500);return}
@@ -2064,6 +2083,7 @@ async function guardarAjustes0(){
 async function recuperarPendientes(){
   let claves=[];try{claves=await PEND.claves()}catch{return 0}let n=0;
   for(const k of claves||[]){let x;try{x=await PEND.da(k)}catch{continue}if(!x||!x.data){await pendQuita(k);continue}pendClaves.add(k);
+    if(navigator.onLine===false&&k!=='ajustes'){const id=k.replace('proyectos/','');S.P[id]=normaliza(clone(x.data));if(!S.cur)S.cur=id;render();continue}
     if(k==='ajustes'){const d=await S.db.doc('ajustes/principios').get().catch(()=>null);if(!d)continue;const servidor=d.exists?d.data():{};const junto=x.base?mezcla3(x.base,x.data,servidor):mezclaSinBase(x.data,servidor);S.ajustes={...clone(AJUSTES_BASE),...junto};S._ajBase=clone(servidor);S.ajDirty=true;try{await guardarAjustes();n++}catch{}continue}
     const id=k.replace('proyectos/','');if(pendEspera.has(k)||otrosT[id]||saveId===id||S.conflicto?.[id])continue;
     let vivo;try{const d=await S.db.doc(k).get();vivo=d.exists?d.data():null}catch{continue}
@@ -18800,6 +18820,14 @@ const V3_PROPS_N=['Silla','Silla acolchada','Sofá','Sofá largo','Cama','Mesa',
 const V3_PROPS_FORMAS=[['f:caja','Caja'],['f:escalon','Escalón'],['f:escalera','Escalera de 3'],['f:plataforma','Plataforma alta'],['f:cilindro','Cilindro'],['f:rampa','Rampa'],['f:esfera','Esfera'],['f:pared','Pared de fondo']];
 const V3_PROPS_MANO={'Espada':'R','Hacha':'R','Pico':'R','Antorcha':'R','Escudo':'L'},V3_PROPS_SILLAS=['Silla','Silla acolchada','Sofá','Sofá largo','Cama','Banca','Banco'];
 const V3_WEB='https://salvarezdelfin-glitch.github.io/potenciador-de-conceptos/';
+/* una sola vez, con internet: se baja lo que las herramientas necesitan para abrir sin él */
+async function preparaSinRed(){try{if(localStorage.getItem('pc-offline')==='2'||navigator.onLine===false||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;
+  const cdn='https://cdn.jsdelivr.net/npm/';for(const e of document.querySelectorAll('script[src],link[rel=stylesheet][href]'))if(/jsdelivr|fonts\.googleapis/.test(e.src||e.href))await fetch(e.src||e.href,{mode:'cors'});await v3dLib();
+  for(const c of Object.values(V3_CUERPOS))if(c.f)await fetch(V3_LISTOS_URL+c.f);
+  for(const n of ['props','loomis-1','loomis-2','loomis-3','loomis-4'])await fetch('modelos/'+n+'.glb');
+  await import(cdn+'ag-psd@28.2.1/+esm');await fetch(cdn+'ag-psd@28.0.0/dist/bundle.js');await import(cdn+'three@0.160.1/examples/jsm/exporters/GLTFExporter.js/+esm');
+  localStorage.setItem('pc-offline','2')}catch(e){console.warn('sin internet',e)}}
+setTimeout(preparaSinRed,12000);
 async function v3dModeloFetch(nombre){let r;try{r=await fetch('modelos/'+nombre);if(!r.ok)throw new Error('http')}catch{r=await fetch(V3_WEB+'modelos/'+nombre);if(!r.ok)throw new Error('http')}return r}
 async function v3dPropsCarga(){if(V3.propsS)return V3.propsS;if(V3.propsP)return V3.propsP;
   return V3.propsP=(async()=>{try{const r=await v3dModeloFetch('props.glb');const buf=await r.arrayBuffer(),g=await new Promise((ok,no)=>new V3.lib.GLTFLoader().parse(buf,'',ok,no)),M={};g.scene.traverse(o=>{const nm=o.name.replace(/_/g,' ');if(V3_PROPS_N.includes(nm)&&!M[nm])M[nm]=o});return V3.propsS=M}catch(e){V3.propsP=null;toast('No pude cargar los objetos: '+(e?.message||'error'));return {}}})()}
