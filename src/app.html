@@ -1644,7 +1644,7 @@ function estudioDatos(){const activos=ordenados().filter(([,p])=>p.estado!=='Arc
   fechas.sort((a,b)=>a.fecha.localeCompare(b.fecha));pend.sort((a,b)=>orden[a.x.estado]-orden[b.x.estado]||(b.x.cambiado||b.x.creado)-(a.x.cambiado||a.x.creado));wip.sort((a,b)=>b.ts-a.ts);actividad.sort((a,b)=>b.ts-a.ts);
   const tareas=(S.ajustes.tareas||[]).filter(t=>!t.hecha&&t.estado!=='Hecha'&&!(t.reqs&&t.reqs.length&&t.reqs.every(r=>r.ok)));
   return {activos,fechas,pend,notas,tareas,wip,actividad:actividad.slice(0,6)}}
-const EST_ATAJOS=[['ahora','target','Dibujar 20 min','vista'],['ir-persp','map','Perspectiva','accion'],['luzcolor','spark','Luz y color','herr'],['paleta','frame','Paleta y valores','vista'],['fnd-3d','users','Poses 3D','accion'],['ir-taller','eye','Analizar diseño','accion'],['siluetas','grid','Siluetas','vista'],['biblioteca','book','Referencias','vista'],['pdfport','doc','Portafolio PDF','vista']];
+const EST_ATAJOS=[['ahora','target','Dibujar 20 min','vista'],['ir-persp','map','Perspectiva','accion'],['luzcolor','spark','Luz y color','herr'],['paleta','frame','Paleta y valores','vista'],['fnd-3d','users','Poses 3D','accion'],['siluetas','grid','Siluetas','vista'],['biblioteca','book','Referencias','vista'],['pdfport','doc','Portafolio PDF','vista']];
 function vEstudio(){const D=estudioDatos(),u=ultimoTrabajo(),f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}),hoy=hoyKey(),H=estHechas(),
   abre=(id,etapa,ent)=>`data-act="est-abre" data-id="${esc(id)}"${etapa?` data-k="${etapa}"`:''}${ent?` data-e="${ent}"`:''}`,
   tabN=t=>(TABS.find(x=>x[0]===t)||[0,'Etapas'])[1],
@@ -3163,9 +3163,9 @@ const PG_HERR={
  proporciones:['v3d','maniqui','Abrir el maniquí 3D','Activa las guías de proporción y compara con tu dibujo.'],
  personajes:['v3d','maniqui','Abrir el maniquí 3D','Mira al personaje de frente, perfil y tres cuartos y dibuja las tres vistas.'],
  expresion:['tab','refs','Buscar referencias de expresión','Elige 3 caras con la misma emoción y compara qué cambia primero.'],
- silueta:['tab','forma','Abrir el Análisis de diseño','Reduce el diseño a una silueta y revisa si se reconoce.'],
- diseno:['tab','forma','Abrir el Análisis de diseño','Pasa tu idea a formas y decide cuál domina.'],
- vestuario:['tab','forma','Abrir el Análisis de diseño','Pasa tu idea a formas y decide cuál domina.'],
+ silueta:['tab','comp','Abrir Perspectiva y composición','Reduce el diseño a una silueta y revisa si se reconoce.'],
+ diseno:['tab','comp','Abrir Perspectiva y composición','Pasa tu idea a formas y decide cuál domina.'],
+ vestuario:['tab','comp','Abrir Perspectiva y composición','Pasa tu idea a formas y decide cuál domina.'],
  storytelling:['tab','refs','Buscar referencias de tu escena','Busca 3 imágenes con la misma historia y mira qué detalles la cuentan.'],
  teoria:['tab','refs','Buscar referencias','Busca ejemplos reales del concepto que estudias hoy.'],
  bl_blockout:['url','escenarios/index.html','Abrir el modelador de escenarios','Arma el blockout aquí primero y compara con el tuyo en Blender.'],
@@ -3173,7 +3173,7 @@ const PG_HERR={
  bl_paint:['tab','luzcolor','Abrir Luz y color','Elige tu paleta y mira cómo se ve bajo tu luz antes de pintar.'],
  zb_forma:['v3d','maniqui','Abrir el maniquí 3D','Mira el volumen desde varios ángulos antes de esculpir.'],
  zb_anatomia:['v3d','maniqui','Abrir el maniquí 3D','Gira el maniquí y compara los planos del cuerpo con tu escultura.'],
- zb_hard:['tab','forma','Abrir el Análisis de diseño','Define las formas duras (planos y bordes) antes de esculpirlas.']};
+ zb_hard:['tab','comp','Abrir Perspectiva y composición','Define las formas duras (planos y bordes) antes de esculpirlas.']};
 function pgHerrHTML(skill){const h=PG_HERR[skill];if(!h)return '';return `<div class="pg-herr"><button class="btn sm" data-act="pg-herr">🛠 ${esc(h[2])}</button><small>${esc(h[3])}</small></div>`}
 /* ============ Antes y después: tu mismo ejercicio hace semanas contra el de ahora ============ */
 function pgComps(){const out=[];for(const k of PG_ORDEN){const T=pgTr(k),sem=PROGRAMAS[k].sem;for(const [key,x] of Object.entries(T.ses)){const [w,i]=key.split('-').map(Number),W=sem[w-1];if(!W)continue;
@@ -3730,7 +3730,7 @@ function vPortafolio(){
   <h1 class="ptitle" style="font-size:clamp(30px,5vw,52px)">Portafolio</h1>
   <div class="banner" style="background:var(--accent-soft)"><b>Nada se publica solo.</b> Una pieza entra a tu portafolio únicamente si tú le das el visto bueno después de revisarla con tu asesor. Después, tú decides cuándo subir el paquete.</div>
   ${portafolioGapHTML()}
-  <p class="intro">Propón piezas desde <b>Crítica</b> (en cada proyecto) o desde <b>Mi estilo</b>.</p><div class="prow" style="flex-wrap:wrap;margin-bottom:10px"><button class="btn pri" data-act="ir-taller">📏 Medir una pieza en el Taller</button><button class="btn pri" data-act="vista" data-v="pagina">🖼 Mi portafolio · 9 páginas${(()=>{const P=(S.ajustes.pgProy||{}).pags||{},k=Object.values(P).filter(e=>e&&(e.t||Object.keys(e.imgs||{}).length)).length;return k?' ('+k+'/9)':''})()}</button><button class="btn" data-act="ir-abre">🔍 Ir a un proyecto…</button></div>
+  <p class="intro">Propón piezas desde <b>Crítica</b> (en cada proyecto) o desde <b>Mi estilo</b>.</p><div class="prow" style="flex-wrap:wrap;margin-bottom:10px"><button class="btn pri" data-act="vista" data-v="pagina">🖼 Mi portafolio · 9 páginas${(()=>{const P=(S.ajustes.pgProy||{}).pags||{},k=Object.values(P).filter(e=>e&&(e.t||Object.keys(e.imgs||{}).length)).length;return k?' ('+k+'/9)':''})()}</button><button class="btn" data-act="ir-abre">🔍 Ir a un proyecto…</button></div>
   <div class="kanban">
     <div class="kcol"><div class="colh"><b>Candidatas</b><span>${cand.length}</span></div>${cand.map(pfCard).join('')||'<div class="empty">Sin candidatas. Usa "Proponer para portafolio" en una pieza.</div>'}</div>
     <div class="kcol"><div class="colh"><b>Con visto bueno</b><span>${apr.length}</span></div>
@@ -4493,7 +4493,7 @@ const CN_HERR=[
  [/Composici|cámara/i,[['herr:comp','Perspectiva y composición'],['vista:encuadre','Encuadres y formatos'],['vista:shots','Shot list (cine)']]],
  [/Blockout|perspectiva/i,[['vista:blockout','Blockout cenital'],['herr:comp','Cuadrícula de perspectiva'],['vista:kit','Kit modular'],['herr:herr3d','Referencia 3D']]],
  [/Luz|mood|Color/i,[['vista:colorscript','Color script'],['vista:valores','Valores → color'],['herr:luzcolor','Luz y color'],['herr:relite','Iluminar ilustración']]],
- [/Diseño de|Callouts|Turnaround|Guía de estilo/i,[['herr:forma','Análisis de diseño'],['vista:entrega','Entrega a 3D'],['herr:herr3d','Poses y maniquí']]],
+ [/Diseño de|Callouts|Turnaround|Guía de estilo/i,[['vista:entrega','Entrega a 3D'],['herr:herr3d','Poses y maniquí']]],
  [/Render|paintover|Presentaci|Lámina/i,[['tab:produccion:','Láminas y presentación'],['vista:iter','Comparar y anotar'],['tab:bocetos:critica','Pedir crítica']]]];
 const CN_AD=/Thumbnail|Silueta|Color|Luz y mood|Render|Presentaci/i;   // etapas donde un director de arte aprueba antes de seguir
 function cnEtapa(p){const pipe=pipeDe(p),pr=p.prod||{},et=Math.min(pr.etapa||0,pipe.length-1),e=pipe[et],hechos=e.check.filter((c,j)=>pr.hechos?.[et+'-'+j]).length;
@@ -5119,7 +5119,7 @@ const HUBS=[
  ['mejorar','Mejorar mi técnica','flame',[['diario','Programa de mejora'],['estudios','Estudios sencillos'],['maestros','Estudio de maestros'],['ruta','Cursos y ruta']]],
  ['avance','Mi avance','chart',[['progreso','Progreso medido'],['nivel','Mi nivel']]],
  ['cine','Color y luz','frame',[['paleta','Paleta y valores'],['@herr:luzcolor','Luz y color'],['@herr:refs','Referencias'],['@herr:relite','Iluminar ilustración']]],
- ['forma','Forma, perspectiva y 3D','map',[['siluetas','Siluetas'],['@ir-persp','Cuadrículas de perspectiva'],['@herr:comp','Perspectiva y composición'],['@fnd-3d','Poses 3D'],['@herr:herr3d','Referencia 3D'],['@ir-taller','Análisis de diseño']]],
+ ['forma','Forma, perspectiva y 3D','map',[['siluetas','Siluetas'],['@ir-persp','Cuadrículas de perspectiva'],['@herr:comp','Perspectiva y composición'],['@fnd-3d','Poses 3D'],['@herr:herr3d','Referencia 3D']]],
  ['portafolio','Portafolio','eye',[['portafolio','Piezas con visto bueno'],['pdfport','Portafolio en PDF'],['pagina','Páginas y plantillas'],['galeria','Mis ilustraciones']]],
  ['biblioteca','Biblioteca','book',[['biblioteca','Referencias'],['artistas','Artistas a seguir'],['estilo','Mi estilo']]],
  ['clientes','Clientes y dinero','coin',[['cotizador','Cotizador'],['trabajos','Trabajos'],['cobros','Cobros'],['contratos','Contratos']]],
@@ -7416,7 +7416,7 @@ function ahMedHTML(){const A=S.ahora||{},m=A.med;if(A.medAn)return '<p class="mu
 function ahEvalHTML(){const A=S.ahora||{},e=A.eval,I=A.idea;if(!e||!I)return '';
   const fila=(k,tit,det)=>`<div class="ah-ev-row"><span><b>${tit}</b><br><small class="muted">${esc(det)}</small></span>${[[1,'Sí'],[.5,'Más o menos'],[0,'No']].map(([v,n])=>`<button class="ch ${e[k]===v?'on':''}" data-act="ah-ev" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
   return `<div class="box" style="border-left:4px solid var(--ok)"><span class="lbl">Al terminar · mide tu dibujo</span><p class="muted" style="margin:2px 0 8px">Sube una foto o captura de tu boceto: la app mide valores, foco y composición, y eso es lo que cuenta en tu avance. Las casillas son tu opinión, para comparar.</p><div class="prow" style="flex-wrap:wrap"><label class="btn pri" for="ah-file" style="cursor:pointer">📷 Subir mi boceto y medirlo (foto, PNG, JPG o PSD de Procreate)</label><input type="file" id="ah-file" accept="image/*,.heic,.heif,.psd" hidden></div>${ahMedHTML()}<span class="lbl" style="margin-top:10px;display:block">Tu opinión · 10 segundos</span>${fila('luz','¿La luz se lee a primera vista?',I.luz)}${fila('cam','¿Se nota la cámara y el horizonte donde lo decidiste?',I.cam)}${fila('rest','¿Cumpliste el reto?',I.rest)}
-   <div class="prow" style="flex-wrap:wrap;margin-top:8px"><button class="btn pri" data-act="ah-guarda">Guardar y sumar a mi racha</button><button class="btn" data-act="ir-taller" title="Análisis completo por zonas en el Taller">📏 Análisis completo en el Taller</button></div></div>`}
+   <div class="prow" style="flex-wrap:wrap;margin-top:8px"><button class="btn pri" data-act="ah-guarda">Guardar y sumar a mi racha</button></div></div>`}
 /* avance de 4 semanas con tus propias respuestas */
 function ahSemanas(){const L=S.ajustes.ahLog||[],ahora=Date.now(),sem=7*864e5,B=[0,1,2,3].map(()=>[]);L.forEach(x=>{const i=Math.floor((ahora-x.ts)/sem);if(i>=0&&i<4)B[3-i].push(x)});return B}
 function ahAvanceHTML(){const B=ahSemanas(),tot=B.reduce((a,b)=>a+b.length,0),deb=ahDebil();
@@ -7481,7 +7481,7 @@ function pzEtapaHTML(p,i,actual){const E=PZ_ETAPAS[i],t=k=>esc(p.t[k]||''),ta=(k
   else if(i===4)cuerpo=ta('nota4','Dónde queda lo más claro y lo más oscuro, y qué ruta sigue el ojo');
   else if(i===5)cuerpo=ta('nota5','Qué variante elegiste y qué emoción refuerza')+(S.ahora?.idea?.pal?.length?`<div class="prow"><button class="btn sm" data-act="ah-luz">Probar luz y paleta en 3D</button></div>`:'');
   else if(i===6)cuerpo=ta('nota6','Qué resolviste en cada capa y qué te falta');
-  else cuerpo=`<div class="pz-chk">${PZ_CHECK.map((x,j)=>`<label class="chk"><input type="checkbox" data-pzc="${p.id}|${j}" ${p.chk[j]?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>${ta('nota7','Qué ajustaste en la revisión')}`+`<div class="prow"><button class="btn sm" data-act="ir-taller">Análisis completo en el Taller</button></div>`;
+  else cuerpo=`<div class="pz-chk">${PZ_CHECK.map((x,j)=>`<label class="chk"><input type="checkbox" data-pzc="${p.id}|${j}" ${p.chk[j]?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>${ta('nota7','Qué ajustaste en la revisión')}`;
   const im=p.img[i];
   return `<details class="box pz-et ${p.hecho[i]?'ok':''}" ${actual?'open':''}><summary><b>${i+1} · ${esc(E.n)}</b> <small class="muted">${esc(E.min)}${p.hecho[i]?' · listo ✓':''}</small></summary><p class="hint" style="margin:6px 0 8px">${esc(PZ_ET_K[p.kind]?.[i]||E.t)}</p>${cuerpo}
    <div class="prow" style="margin-top:8px;align-items:center"><label class="btn sm">＋ Subir avance<input type="file" accept="image/*" data-pzimg="${p.id}|${i}" hidden></label>${im?`<img ${imgAttrs(im)} alt="" data-act="zoom" style="height:56px;border-radius:6px">`:''}<span style="flex:1"></span><button class="btn sm ${p.hecho[i]?'':'pri'}" data-act="pz-hecho" data-id="${p.id}" data-i="${i}">${p.hecho[i]?'Marcar pendiente':'Etapa lista'}</button></div></details>`}
@@ -11077,7 +11077,7 @@ function irAbre(){if(document.getElementById('ir-ov'))return;const ov=document.c
   l.addEventListener('click',e=>{const b=e.target.closest('.ir-it');if(b)va(+b.dataset.i)});ov.addEventListener('click',e=>{if(e.target===ov)cierra()});pinta();q.focus()}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!(V3&&V3.open)){e.preventDefault();irAbre()}});
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-act="ir-abre"]')){e.preventDefault();irAbre()}});
-const HERR_ID='herramientas',HERR_TABS=[['luzcolor','Luz y color'],['refs','Referencias'],['herr3d','Referencia 3D'],['relite','Iluminar ilustración'],['comp','Perspectiva y composición'],['forma','Análisis de diseño']];
+const HERR_ID='herramientas',HERR_TABS=[['luzcolor','Luz y color'],['refs','Referencias'],['herr3d','Referencia 3D'],['relite','Iluminar ilustración'],['comp','Perspectiva y composición']];
 const capasDe=p=>p?.libre?LAYERS.filter(l=>!/^p\d$/.test(l.k)):LAYERS;
 function herrP(){if(!S.P[HERR_ID]){const p=nuevoProyecto('Herramientas');p.libre=true;S.P[HERR_ID]=p}return S.P[HERR_ID]}
 function herrAbre(tab){const nuevo=!S.P[HERR_ID];herrP();S.palImg=null;S.confirmHerr=false;S.cur=HERR_ID;S.vista='proyecto';S.tab=tab||'luzcolor';S.ai={};S.confirmDel=false;recordar();if(nuevo)marcar();render()}
@@ -11744,7 +11744,7 @@ async function esReporta(r){const A=r.A,C=esCrit(r),cv=esRecorteOrig(r,900);if(!
   const data={version:1,tipo:C.tipo,tipoElegido:r.tipoDib||null,total:C.total,veredicto:C.ver.t,items:C.items.map(x=>({id:x.id,s:x.s,ev:x.ev})),cerrada:A.cerrada,a:A.a,g:A.g,m:A.m,p:A.p,sal:A.sal,asp:A.asp,KM:r.KM?{...r.KM,thumb:undefined}:null,PM:r.PM||null,crop:{x:r.x,y:r.y,w:r.w,h:r.h},hoja:{W:S.es.W,H:S.es.H,digital:S.es.digital,color:S.es.color}};
   await bajarBlob('lectura-mal.json',new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));await bajarBlob('lectura-mal.png',await aBlob(cv));toast('Descargué 2 archivos (lectura-mal.json y .png): mándamelos y reviso qué leyó mal')}
 /* barra común entre las herramientas que se parecen: son un solo sistema, no cuatro pantallas sueltas */
-function dockHTML(cur){const it=[['diario','Sesión de hoy','vista','diario'],['ahora','Idea rápida','vista','ahora'],['estudios','Estudio de 15 min','vista','estudios'],['taller','Revisar un boceto','ir-taller','']];
+function dockHTML(cur){const it=[['diario','Sesión de hoy','vista','diario'],['ahora','Idea rápida','vista','ahora'],['estudios','Estudio de 15 min','vista','estudios']];
   return `<div class="dock" role="navigation" aria-label="Qué quieres hacer ahora"><span class="lbl">¿Qué quieres hacer ahora?</span>${it.map(([k,n,a,v])=>`<button class="ch xs ${cur===k?'on':''}" data-act="${a}" ${v?`data-v="${v}"`:''}>${n}</button>`).join('')}</div>`}
 const FM_RETO_DEB={lectura:['Prueba del icono','Haz 6 siluetas y redúcelas a 2 cm: quédate con las 2 que sigan leyéndose.'],jerarquia:['Una masa que manda','6 siluetas donde una masa ocupa ~60 % y el resto son partes mucho más chicas.'],borde:['Salientes a propósito','6 siluetas con 3 salientes de largos distintos (grande, mediano, pequeño) y apuntando a direcciones distintas.'],negativo:['Aire entre las partes','5 siluetas donde brazos y accesorios se separan del cuerpo con huecos visibles.'],intencion:['La forma dice el concepto','5 siluetas con la forma dominante de tu plan y 1 con la contraria, para comparar.'],estructura:['Key en 3 masas','5 thumbnails de key en 3 masas grandes y nada de detalle (2 min cada uno).'],foco:['Un solo foco','4 thumbnails con un único punto de interés cerca de un tercio y todo lo demás en descanso.'],equilibrio:['Contrapeso','4 thumbnails con el peso a un lado y un contrapeso pequeño al otro.'],planos:['Tres planos de valor','4 thumbnails con primer plano oscuro, plano medio y fondo claro.'],lineas:['Horizonte y diagonales','4 thumbnails con el horizonte en un tercio y 2 diagonales que lleven al foco.'],valores:['Tres valores','Pasa tu mejor thumbnail a 3 valores planos (oscuro, medio, claro).'],detalle:['Zonas de descanso','3 thumbnails con detalle solo en el foco y masas simples en el resto.'],accion:['Línea de acción','8 gestos de 30 s con una sola curva de fuerza de la cabeza a los pies.'],ritmo:['Rompe el espejo','5 poses donde cada lado del cuerpo hace algo distinto.'],rostro:['El ojo en el rostro','4 bustos con el tocado simple y el contraste concentrado en la cara.']};
 const CRI_NOM={lectura:'se lee a tamaño pequeño',jerarquia:'jerarquía de masas',borde:'ritmo del borde',negativo:'espacio negativo',intencion:'la forma dice lo que quieres',estructura:'estructura a 5 cm',foco:'foco',equilibrio:'peso y equilibrio',planos:'planos y profundidad',lineas:'líneas y horizonte',valores:'valores',detalle:'jerarquía de detalle',accion:'línea de acción',ritmo:'ritmo y asimetría',rostro:'el ojo cae en el rostro'};
