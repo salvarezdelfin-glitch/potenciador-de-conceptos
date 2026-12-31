@@ -1539,8 +1539,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=myc12ohk').catch(()=>{}))}</script>
-<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión myc12ohk)';b.setAttribute('aria-label','Actualizar la app');
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=myc1fnsv').catch(()=>{}))}</script>
+<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión myc1fnsv)';b.setAttribute('aria-label','Actualizar la app');
 b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:99990;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(28,28,32,.82);color:#fff;font:600 20px system-ui;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:0;opacity:.75';
 if(matchMedia('(max-width:860px)').matches)b.style.bottom='calc(env(safe-area-inset-bottom,0px) + 92px)';
 b.onclick=async()=>{if(b.dataset.on)return;b.dataset.on=1;b.style.opacity='1';b.style.animation='pcspin 1s linear infinite';try{const r=await fetch('sw.js?x='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0}catch(e){b.style.animation='';delete b.dataset.on;b.textContent='✕';b.title='Sin conexión: no pude buscar la versión nueva';setTimeout(()=>{b.textContent='⟳'},2500);return}
@@ -6007,6 +6007,7 @@ function carCrea(n){const A=S.ajustes;A.refCarpetas=[...new Set([...(A.refCarpet
 function carPide(titulo,valor,listo){const dlg=document.createElement('div');dlg.className='car-dlg';dlg.innerHTML=`<form class="car-hoja"><h3>${esc(titulo)}</h3><div class="prow"><input type="text" maxlength="40" value="${esc(valor)}" placeholder="Nombre"><button class="btn pri">Guardar</button><button type="button" class="btn ghost" data-x>Cancelar</button></div></form>`;
   dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const n=dlg.querySelector('input').value.trim();if(!n)return;dlg.remove();listo(n)};dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-x]'))dlg.remove()};document.body.appendChild(dlg);dlg.querySelector('input').focus()}
 /* ver en grande, pasar, mover, bajar */
+document.addEventListener('keydown',e=>{const v=document.getElementById('car-ver');if(v&&e.key==='Escape'){e.stopPropagation();v.remove()}},true);
 function carVer(id){$('#car-ver')?.remove();const L=carVisibles(),i=L.findIndex(r=>r.id===id);if(i<0)return;const r=L[i],v=document.createElement('div');v.id='car-ver';v.className='car-ver';
   v.innerHTML=`<img ${imgAttrs(r)} alt=""><div class="car-ver-bar"><button class="btn" data-k="ant" aria-label="Anterior">‹</button><span>${i+1} de ${L.length} · ${esc(crNom(r)||'Sin carpeta')}</span><button class="btn" data-k="sig" aria-label="Siguiente">›</button><button class="btn pri" data-k="mover">Mover a…</button><button class="btn" data-k="dib">Dibujar encima</button><button class="btn" data-k="bajar">Descargar</button><button class="btn" data-k="x">Cerrar</button></div>`;
   v.onclick=async e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='x')v.remove();else if(k==='ant'||k==='sig')carVer(L[(i+(k==='sig'?1:L.length-1))%L.length].id);else if(k==='mover')carElige([r.id]);
@@ -6046,7 +6047,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="css-carpetas">
 .car-i.on{border-color:var(--accent);transform:scale(.95)}
 .car-vacio{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:60px 20px;border:2px dashed var(--line);border-radius:22px;cursor:pointer;color:var(--ink2)}
 .car-vacio b{font-family:var(--mano);font-weight:400;font-size:28px;color:var(--ink)}
-.car-ver{position:fixed;inset:0;z-index:130;background:#08080a;display:flex;flex-direction:column}
+body:has(.car-ver) #pc-upd{display:none}.car-ver{position:fixed;inset:0;z-index:130;background:#08080a;display:flex;flex-direction:column}
 .car-ver img{flex:1;min-height:0;width:100%;object-fit:contain;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px}
 .car-ver-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
 .car-dlg{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -6093,7 +6094,7 @@ async function labManda(blob,arch){LAB&&(LAB.ultimo={arch,blob});if(navigator.ca
 
 /* ---------- Cuadrícula de perspectiva: mueves los puntos de fuga con el dedo ---------- */
 const PAPELES={'4:3':[4096,3072],'16:9':[4096,2304],'cine':[4096,1714],'1:1':[3072,3072],'A4':[2480,3508]};
-const CU_INI=()=>({modo:'2',papel:'4:3',dens:24,op:.6,hy:.48,v1:{x:-.15,y:0},v2:{x:1.15,y:0},v1c:{x:.5},v3:{x:.5,y:1.9},zoom:.62,guias:true,boceto:null,comp:'no'});
+const CU_INI=()=>({modo:'2',papel:'4:3',dens:24,op:.6,hy:.48,v1:{x:-.15,y:0},v2:{x:1.15,y:0},v1c:{x:.5},v3:{x:.5,y:1.6},zoom:1,guias:true,boceto:null,comp:'no'});
 let CU=null;
 function cuVps(W,H){const h=CU.hy*H,L=[];if(CU.modo==='1')L.push({k:'v1c',x:CU.v1c.x*W,y:h,c:'#e5392d'});else if(CU.modo!=='5'){L.push({k:'v1',x:CU.v1.x*W,y:h,c:'#e5392d'},{k:'v2',x:CU.v2.x*W,y:h,c:'#2f6bff'});if(CU.modo==='3')L.push({k:'v3',x:CU.v3.x*W,y:CU.v3.y*H,c:'#f08c00'})}return L}
 function cuRayos(g,v,W,H,n){const esq=[[0,0],[W,0],[W,H],[0,H]],dentro=v.x>0&&v.x<W&&v.y>0&&v.y<H;let a0=0,a1=Math.PI*2;
@@ -6114,23 +6115,26 @@ function cuCapa(g,W,H,capa){g.save();g.beginPath();g.rect(0,0,W,H);g.clip();cons
     if(capa==='c'){if(vps[2]){g.strokeStyle=vps[2].c;cuRayos(g,vps[2],W,H,CU.dens)}else paralelas(true,'#f08c00')}}
   if(capa==='hor'){g.strokeStyle='#111';g.lineWidth=gr*2.5;g.beginPath();g.moveTo(0,h);g.lineTo(W,h);g.stroke()}
   g.restore()}
-function cuMarco(W,H){const [pw,ph]=PAPELES[CU.papel],libre=labAncho(W),s=Math.min(libre*CU.zoom/pw,H*CU.zoom/ph);return {pw,ph,s,x:(libre-pw*s)/2,y:(H-ph*s)/2}}
+/* encuadre: el papel lo más grande posible sin dejar fuera ningún punto de fuga. Mientras arrastras se queda quieto */
+let cuFijo=null;
+function cuMarco(W,H){if(cuFijo)return cuFijo;const [pw,ph]=PAPELES[CU.papel],libre=labAncho(W),vs=cuVps(pw,ph),xs=[0,pw,...vs.map(v=>v.x)],ys=[0,ph,...vs.map(v=>v.y)],x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=Math.min(libre,H)*.09;
+  const s=Math.min((libre-m*2)/(x1-x0),(H-m*2)/(y1-y0))*CU.zoom;return {pw,ph,s,x:libre/2-(x0+x1)/2*s,y:H/2-(y0+y1)/2*s}}
 let cuArr=null;
-function labCuadricula(){CU=CU_INI();labAbre({titulo:'Cuadrícula de perspectiva',
+function labCuadricula(){CU=CU_INI();cuFijo=null;labAbre({titulo:'Cuadrícula de perspectiva',
   pinta(g,W,H,V){const M=cuMarco(W,H);V.x=M.x;V.y=M.y;V.s=M.s;g.fillStyle='#15161a';g.fillRect(0,0,W,H);g.save();g.translate(M.x,M.y);g.scale(M.s,M.s);g.fillStyle='#fff';g.fillRect(0,0,M.pw,M.ph);
     if(CU.boceto){const b=CU.boceto,k=Math.min(M.pw/b.width,M.ph/b.height);g.drawImage(b,(M.pw-b.width*k)/2,(M.ph-b.height*k)/2,b.width*k,b.height*k)}
     g.globalAlpha=CU.op;for(const c of ['a','b','c'])cuCapa(g,M.pw,M.ph,c);g.globalAlpha=1;cuCapa(g,M.pw,M.ph,'hor');cuGuia(g,M.pw,M.ph);
     const r=13/M.s*Math.min(2,devicePixelRatio||1);if(CU.guias){g.setLineDash([10/M.s,8/M.s]);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5/M.s;g.beginPath();g.moveTo(-M.x/M.s,CU.hy*M.ph);g.lineTo(0,CU.hy*M.ph);g.moveTo(M.pw,CU.hy*M.ph);g.lineTo((W-M.x)/M.s,CU.hy*M.ph);g.stroke();g.setLineDash([])}
     for(const v of cuVps(M.pw,M.ph)){g.fillStyle=v.c;g.strokeStyle='#fff';g.lineWidth=3/M.s;g.beginPath();g.arc(v.x,v.y,r,0,7);g.fill();g.stroke()}g.restore()},
-  toca(f,p){const M=cuMarco(LAB.cv.width,LAB.cv.height);if(f==='ini'){const v=cuVps(M.pw,M.ph).find(v=>Math.hypot(v.x-p.x,v.y-p.y)*M.s<60);cuArr=v?v.k:'hor'}
-    if(f==='fin'){cuArr=null;return}if(cuArr==='hor'){CU.hy=clamp(p.y/M.ph,-.3,1.3)}else if(cuArr==='v3'){CU.v3={x:p.x/M.pw,y:p.y/M.ph}}else if(cuArr){CU[cuArr].x=p.x/M.pw;CU.hy=clamp(p.y/M.ph,-.3,1.3)}},
+  toca(f,p){const M=cuMarco(LAB.cv.width,LAB.cv.height);if(f==='ini'){const v=cuVps(M.pw,M.ph).find(v=>Math.hypot(v.x-p.x,v.y-p.y)*M.s<60);cuArr=v?v.k:'hor';cuFijo=M}
+    if(f==='fin'){cuArr=null;cuFijo=null;labPinta();return}if(cuArr==='hor'){CU.hy=clamp(p.y/M.ph,-.3,1.3)}else if(cuArr==='v3'){CU.v3={x:p.x/M.pw,y:p.y/M.ph}}else if(cuArr){CU[cuArr].x=p.x/M.pw;CU.hy=clamp(p.y/M.ph,-.3,1.3)}},
   panel:()=>`<p class="lab-h">Arrastra un punto de fuga. Arrastra cualquier otro lado para subir o bajar el horizonte.</p><div class="chips">${[['1','1 punto'],['2','2 puntos'],['3','3 puntos'],['5','Ojo de pez']].map(([k,n])=>labCh('modo',k,n,CU.modo===k)).join('')}</div>
     <span class="lbl">Composición</span><div class="chips">${Object.entries(CU_COMP).map(([k,n])=>labCh('comp',k,n,CU.comp===k)).join('')}</div>
     <span class="lbl">Papel</span><div class="chips">${Object.keys(PAPELES).map(k=>labCh('papel',k,k,CU.papel===k)).join('')}</div>
-    ${labSl('Líneas','dens',8,60,2,CU.dens)}${labSl('Fuerza de la cuadrícula','op',.15,1,.05,CU.op)}${labSl('Alejar para ver los puntos','zoom',.25,.95,.01,CU.zoom)}
+    ${labSl('Líneas','dens',8,60,2,CU.dens)}${labSl('Fuerza de la cuadrícula','op',.15,1,.05,CU.op)}${labSl('Alejar la vista','zoom',.35,1,.01,CU.zoom)}
     <button class="btn" data-l="boceto">${CU.boceto?'Cambiar mi boceto':'Poner mi boceto debajo'}</button>${CU.boceto?'<button class="btn ghost" data-l="sinboceto">Quitar boceto</button>':''}<button class="btn ghost" data-l="reinicia">Empezar de nuevo</button><button class="btn ghost" data-l="avanzado">Mis composiciones guardadas y recetas</button>`,
   botones:()=>[['psd','PSD Photoshop'],['png','PNG con fondo'],['trans','Solo líneas (PNG)']],
-  async clic(k,v){if(k==='modo'){CU.modo=v;if(v==='5')CU.zoom=.9;else if(CU.zoom>.8)CU.zoom=.62;if(v==='1')CU.hy=.5}else if(k==='papel')CU.papel=v;else if(k==='comp')CU.comp=v;else if(k==='avanzado'){labCierra();return herrAbre('comp')}else if(k==='boceto')return LAB.el.querySelector('.lab-file').click();else if(k==='sinboceto')CU.boceto=null;else if(k==='reinicia'){const b=CU.boceto;CU=CU_INI();CU.boceto=b}else if(k==='psd'||k==='png'||k==='trans')return cuExporta(k);labMenus();labPinta()},
+  async clic(k,v){if(k==='modo'){CU.modo=v;cuFijo=null;if(v==='1')CU.hy=.5}else if(k==='papel')CU.papel=v;else if(k==='comp')CU.comp=v;else if(k==='avanzado'){labCierra();return herrAbre('comp')}else if(k==='boceto')return LAB.el.querySelector('.lab-file').click();else if(k==='sinboceto')CU.boceto=null;else if(k==='reinicia'){const b=CU.boceto;CU=CU_INI();CU.boceto=b}else if(k==='psd'||k==='png'||k==='trans')return cuExporta(k);labMenus();labPinta()},
   cambia(k,v){CU[k]=v},archivo(bm){CU.boceto=bm;labMenus();labPinta()}})}
 async function cuExporta(tipo){const [W,H]=PAPELES[CU.papel];toast('Armando el archivo…');await new Promise(r=>setTimeout(r,30));
   const capa=(nom,fn,op)=>{const c=labCanvas(W,H),g=c.getContext('2d');g.globalAlpha=op??1;fn(g);return {nom,cv:c}};
@@ -19641,9 +19645,12 @@ function v3dPoseA(m,P){const J=m?.userData?.J;if(!J)return;m.userData.pdL=0;m.us
 function v3dPose(){v3dPersistePronto();v3dFigSync();const m=V3.model;if(!m?.userData?.J)return;v3dPoseA(m,S.v3d.pose);if(S.v3d.pose?.cuatro){v3dCuatroAjusta();v3dFigSync()}v3dGiro();if(V3.propObjs?.length)v3dPropsPos()}
 function v3dGiro(){v3dPersistePronto();v3dFigSync();const m=V3.model;if(!m)return;const e=V3.figs?.find(x=>x.model===m);
   if(e){v3dColoca(m,e.f);v3dAnillo()}else{const g=S.v3d.giro,r=d=>d*RAD;m.rotation.set(r(g.x),r(g.y),r(g.z));v3dSuelo()}V3.dirty=true}
-function v3dEncuadra(){if(S.v3d?.persp)return;const ms=V3.figs?V3.figs.map(x=>x.model):(V3.model?[V3.model]:[]);if(!ms.length)return;const b=new V3.T.Box3();
+function v3dEncuadra(repaso){if(S.v3d?.persp||!V3.camera||!V3.controls)return;if(repaso!==1){clearTimeout(V3.encT);V3.encT=setTimeout(()=>{if(V3.open)v3dEncuadra(1)},700)}const ms=V3.figs?V3.figs.map(x=>x.model):(V3.model?[V3.model]:[]);if(!ms.length)return;const b=new V3.T.Box3();
   ms.forEach(m=>{m.updateMatrixWorld(true);m.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();o.boundingBox=null}});b.union(new V3.T.Box3().setFromObject(m))});
-  const c=b.getCenter(new V3.T.Vector3()),sz=b.getSize(new V3.T.Vector3()),fov=V3.camera.fov*Math.PI/180,d=Math.max(sz.y,sz.x*.9,sz.z*.9)/(2*Math.tan(fov/2))*1.45+sz.z/2;V3.controls.target.copy(c);V3.camera.position.set(c.x,c.y+sz.y*.08,c.z+d);V3.controls.update();V3.dirty=true}
+  const c=b.getCenter(new V3.T.Vector3()),sz=b.getSize(new V3.T.Vector3()),fov=V3.camera.fov*Math.PI/180,/* el cuerpo entero debe caber entre los botones de arriba y los de abajo */
+    cv=V3.renderer.domElement.getBoundingClientRect(),H=cv.height||700,rect=q=>document.getElementById(q)?.getBoundingClientRect(),
+    arriba=Math.max(0,(rect('v3d-gzb')?.bottom||cv.top)-cv.top),abajo=Math.max(0,cv.bottom-(rect('v3d-tabs')?.top||cv.bottom)),libre=clamp((H-arriba-abajo)/H,.45,1),
+    d=Math.max(sz.y,sz.x*.9,sz.z*.9)/(2*Math.tan(fov/2))*(libre<.75?1.02:1.15)/libre+sz.z/2,baja=(arriba-abajo)/2/H*2*d*Math.tan(fov/2);c.y+=baja;V3.controls.target.copy(c);V3.camera.position.set(c.x,c.y+sz.y*.08,c.z+d);V3.controls.update();V3.dirty=true}
 function v3dMaterial(){const M=V3_MATS[S.v3d.material]||V3_MATS.arcilla;V3.mat.color.set(S.v3d.colGen||M.c);V3.mat.roughness=M.r;v3dOp(V3.mat);if(V3.matsF)for(const i in V3.matsF)v3dMatTinte(+i);if(V3.matsK)for(const k in V3.matsK)v3dOp(V3.matsK[k]);V3.dirty=true}
 function v3dArcilla(){const s=S.v3d;if(!['mio','maniqui'].includes(s.modelo)||!V3.model)return;(V3.figs||[{model:V3.model}]).forEach((e,i)=>e.model.traverse(o=>{if(o.isMesh){if(!o.userData.mat0)o.userData.mat0=o.material;o.material=s.arcilla?v3dMatFig(i):o.userData.mat0}}));V3.dirty=true}
 function v3dDispone(root){const ms=new Set();root.traverse(o=>{o.geometry?.dispose?.();for(const m of [o.material,o.userData?.mat0].flat())if(m&&m!==V3.mat)ms.add(m)});ms.forEach(m=>{for(const k in m)if(m[k]?.isTexture)m[k].dispose();m.dispose?.()})}
