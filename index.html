@@ -1539,8 +1539,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=myae3om1').catch(()=>{}))}</script>
-<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión myae3om1)';b.setAttribute('aria-label','Actualizar la app');
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=myc0cmj5').catch(()=>{}))}</script>
+<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión myc0cmj5)';b.setAttribute('aria-label','Actualizar la app');
 b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:99990;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(28,28,32,.82);color:#fff;font:600 20px system-ui;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:0;opacity:.75';
 if(matchMedia('(max-width:860px)').matches)b.style.bottom='calc(env(safe-area-inset-bottom,0px) + 92px)';
 b.onclick=async()=>{if(b.dataset.on)return;b.dataset.on=1;b.style.opacity='1';b.style.animation='pcspin 1s linear infinite';try{const r=await fetch('sw.js?x='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0}catch(e){b.style.animation='';delete b.dataset.on;b.textContent='✕';b.title='Sin conexión: no pude buscar la versión nueva';setTimeout(()=>{b.textContent='⟳'},2500);return}
@@ -6079,7 +6079,7 @@ function labAbre(def){labCierra();const el=document.createElement('div');el.id='
   LAB.ro=new ResizeObserver(()=>labPinta());LAB.ro.observe(el);labMenus();labPinta()}
 function labCierra(){if(!LAB)return;LAB.ro.disconnect();LAB.el.remove();LAB=null}
 /* ancho del lienzo que no tapa el panel */
-const labAncho=W=>LAB.el.classList.contains('sin-panel')||innerWidth<=760?W:W-Math.min(360,innerWidth*.36)*W/innerWidth;
+const labAncho=W=>LAB.el.classList.contains('sin-panel')||(innerWidth<=760||innerHeight>innerWidth)?W:W-Math.min(360,innerWidth*.36)*W/innerWidth;
 function labMenus(){if(!LAB)return;const {el,def}=LAB,pn=el.querySelector('.lab-panel'),st=pn.scrollTop;pn.innerHTML=def.panel();pn.scrollTop=st;el.querySelector('.lab-bot').innerHTML=def.botones().map(([k,n,on])=>`<button class="lab-b ${on?'on':''}" data-l="${k}">${n}</button>`).join('')}
 function labPinta(){if(!LAB||LAB.raf)return;LAB.raf=requestAnimationFrame(()=>{if(!LAB)return;LAB.raf=0;const {cv,g,el,def}=LAB,z=el.querySelector('.lab-zona'),d=Math.min(2,devicePixelRatio||1),W=Math.round(z.clientWidth*d),H=Math.round(z.clientHeight*d);if(W<10||H<10)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);def.pinta(g,W,H,LAB.vista)})}
 const labSl=(l,k,mn,mx,st,v)=>`<label class="lab-s"><span>${l} <b data-o="${k}">${v}</b></span><input type="range" data-l="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
@@ -6212,9 +6212,9 @@ function clImagen(){const bm=CL.bm,k=Math.min(1,1600/Math.max(bm.width,bm.height
 const clColores=()=>!CL.bm&&CL.modo==='mats'?clRampa(CL.mats[CL.sel]):CL.bm?CL.pal.map((h,i)=>['Color '+(i+1),clLin(h).map(v=>Math.round(Math.pow(v,1/2.2)*255))]):clMuestras();
 function clCache(){const k=JSON.stringify({...CL,bm:CL.bm?1:0});if(CL._k!==k){CL._k=k;CL._c=CL.bm?clImagen():CL.modo==='mats'?clMateriales():clEscena()}return CL._c}
 function labColor(){CL=CL_INI();labAbre({titulo:'Color y luz',
-  pinta(g,W,H,V){g.fillStyle='#101115';g.fillRect(0,0,W,H);const img=clCache(),pw=LAB.el.classList.contains('sin-panel')||innerWidth<=760?W:W-Math.min(360,innerWidth*.36)*W/innerWidth,alto=H*.72,s=Math.min((pw-40)/img.width,alto/img.height),x=(pw-img.width*s)/2,y=H*.09;V.x=x;V.y=y;V.s=s;g.drawImage(img,x,y,img.width*s,img.height*s);
+  pinta(g,W,H,V){g.fillStyle='#101115';g.fillRect(0,0,W,H);const img=clCache(),pw=LAB.el.classList.contains('sin-panel')||(innerWidth<=760||innerHeight>innerWidth)?W:W-Math.min(360,innerWidth*.36)*W/innerWidth,alto=H*.69,s=Math.min((pw-40)/img.width,alto/img.height),x=(pw-img.width*s)/2,y=H*.09;V.x=x;V.y=y;V.s=s;g.drawImage(img,x,y,img.width*s,img.height*s);
     const M=clColores(),n=M.length||1,aw=Math.min((pw-40)/n,150*W/innerWidth),x0=(pw-aw*n)/2,y0=H*.83,d=W/LAB.cv.clientWidth;g.textAlign='center';g.font=(12*d)+'px sans-serif';M.forEach(([nom,c],i)=>{const t=CL.valores?clGris(c):c;g.fillStyle='rgb('+t.join(',')+')';g.fillRect(x0+i*aw+2,y0,aw-4,H*.075);g.fillStyle='#cfcdc8';g.fillText(clHex(c).toUpperCase(),x0+i*aw+aw/2,y0+H*.075+14*d);g.fillText(nom,x0+i*aw+aw/2,y0-6*d)})},
-  toca(f,p){const M=clColores(),H=LAB.cv.height,W=LAB.cv.width,pw=LAB.el.classList.contains('sin-panel')||innerWidth<=760?W:W-Math.min(360,innerWidth*.36)*W/innerWidth;if(p.py>H*.8){if(f!=='ini'||!M.length)return;const aw=Math.min((pw-40)/M.length,150*W/innerWidth),i=Math.floor((p.px-(pw-aw*M.length)/2)/aw);if(M[i]){const h=clHex(M[i][1]).toUpperCase();toast(clSuma([h])?h+' agregado a tu paleta':h+' ya está en tu paleta');labMenus()}return}
+  toca(f,p){const M=clColores(),H=LAB.cv.height,W=LAB.cv.width,pw=LAB.el.classList.contains('sin-panel')||(innerWidth<=760||innerHeight>innerWidth)?W:W-Math.min(360,innerWidth*.36)*W/innerWidth;if(p.py>H*.8){if(f!=='ini'||!M.length)return;const aw=Math.min((pw-40)/M.length,150*W/innerWidth),i=Math.floor((p.px-(pw-aw*M.length)/2)/aw);if(M[i]){const h=clHex(M[i][1]).toUpperCase();toast(clSuma([h])?h+' agregado a tu paleta':h+' ya está en tu paleta');labMenus()}return}
     if(!CL.bm&&CL.modo==='mats'){if(f==='ini'){CL._ini=[p.px,p.py];CL._mov=false;return}if(Math.hypot(p.px-CL._ini[0],p.py-CL._ini[1])>14)CL._mov=true;if(f==='fin'&&CL._mov){CL._mov=false;CL._k=null;return}
       if(!CL._mov){if(f==='fin'){const i=CL.mats.findIndex((_,i)=>{const C=clCelda(i);return p.x>=C.x&&p.x<C.x+C.w&&p.y>=C.y&&p.y<C.y+C.h});if(i>=0){CL.sel=i;labMenus()}}return}}
     if(!CL.bm&&f!=='fin'){const c=CL._c,x=clamp(p.x/c.width,0,1),y=clamp(p.y/c.height,0,1);CL.az=Math.round((x-.5)*220);CL.el=Math.round(clamp((1-y)*100-10,3,85))}else if(!CL.bm)labMenus()},
@@ -6257,7 +6257,7 @@ function sdTrazo(g,pts,modo){g.save();g.globalCompositeOperation=modo==='corta'|
 function labSilueta(semilla){SD={capa:labCanvas(SD_T,SD_T),hist:[],modo:'forma',espejo:false,grosor:40,pts:null,cat:'',vars:[]};
   if(semilla){const [cat,seed,v]=semilla.split('|'),c=labCanvas(200,170),g=c.getContext('2d');try{pgCont(g,pgGen(cat,+seed,+v,1),200,170,8);sdPon(sdRecorta(c));SD.hist=[]}catch{}}
   labAbre({titulo:'Diseñar silueta',
-  pinta(g,W,H,V){const pw=LAB.el.classList.contains('sin-panel')||innerWidth<=760?W:W-Math.min(360,innerWidth*.36)*W/innerWidth,s=Math.min(pw*.94,H*.74)/SD_T;V.s=s;V.x=(pw-SD_T*s)/2;V.y=H*.08;g.fillStyle='#15161a';g.fillRect(0,0,W,H);g.save();g.translate(V.x,V.y);g.scale(s,s);g.fillStyle='#f4efe4';g.fillRect(0,0,SD_T,SD_T);g.drawImage(SD.capa,0,0);
+  pinta(g,W,H,V){const pw=LAB.el.classList.contains('sin-panel')||(innerWidth<=760||innerHeight>innerWidth)?W:W-Math.min(360,innerWidth*.36)*W/innerWidth,s=Math.min(pw*.94,H*.74)/SD_T;V.s=s;V.x=(pw-SD_T*s)/2;V.y=H*.08;g.fillStyle='#15161a';g.fillRect(0,0,W,H);g.save();g.translate(V.x,V.y);g.scale(s,s);g.fillStyle='#f4efe4';g.fillRect(0,0,SD_T,SD_T);g.drawImage(SD.capa,0,0);
     if(SD.pts){g.globalAlpha=.75;sdTrazo(g,SD.pts,SD.modo==='corta'||SD.modo==='borra'?'x':SD.modo);g.globalAlpha=1;if(SD.modo==='corta'||SD.modo==='borra'){g.strokeStyle='#ff6a3d';g.lineWidth=SD.modo==='borra'?SD.grosor:4;g.lineJoin=g.lineCap='round';g.beginPath();SD.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}}
     if(SD.espejo){g.strokeStyle='rgba(255,106,61,.6)';g.lineWidth=3;g.setLineDash([16,14]);g.beginPath();g.moveTo(SD_T/2,0);g.lineTo(SD_T/2,SD_T);g.stroke()}g.restore();
     /* prueba de lectura: si se entiende así de chica, funciona */
@@ -6287,6 +6287,15 @@ document.head.insertAdjacentHTML('beforeend',`<style id="css-lab">
 .lab-panel{position:absolute;right:14px;top:calc(76px + env(safe-area-inset-top,0px));bottom:96px;width:min(340px,36vw);overflow:auto;overscroll-behavior:contain;background:#0b0b0d;border:2px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
 .lab-panel>*{flex:none}.sin-panel .lab-panel{display:none}
 .lab-panel .btn,.lab-panel .ch{min-height:46px}
+/* el lienzo termina arriba de los botones de exportar: nada se queda tapado */
+#lab .lab-zona{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+@media (orientation:portrait),(max-width:760px){#lab .lab-panel{left:10px;right:10px;width:auto;top:auto;bottom:calc(88px + env(safe-area-inset-bottom,0px));height:38vh;max-height:38vh}#lab .lab-zona{bottom:calc(38vh + 96px + env(safe-area-inset-bottom,0px))}#lab.sin-panel .lab-zona{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+/* con una herramienta a pantalla completa: la página de atrás no se desplaza y el botón de actualizar no estorba */
+html:has(#lab),html:has(#v3d),html:has(#sk){overflow:hidden}
+body:has(#lab) #pc-upd,body:has(#v3d) #pc-upd,body:has(#sk) #pc-upd{display:none!important}
+@media (min-width:861px){.side>.status{padding-left:48px;min-height:34px}}
+/* dos barras pegadas arriba se encimaban: al bajar solo se queda la de los pasos */
+#main:has(.pgnav) .phead{position:static}
 .lab-pal{display:flex;flex-wrap:wrap;gap:6px;min-height:40px}.lab-pal button{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);cursor:pointer}.lab-pal small{color:var(--ink3);align-self:center}.lab-mas{position:relative;display:inline-flex;align-items:center;min-height:46px}.lab-mas input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .lab-h{margin:0;color:var(--ink2);font-size:14px;line-height:1.45}
 .lab-s{display:flex;flex-direction:column;gap:4px;font-size:14px}.lab-s input{width:100%;min-height:36px}
@@ -7920,7 +7929,7 @@ async function accionRg(a,el,p,ds){
     case 'lnk-go':{lnkTrae(p);return true}
     case 'lnk-tog':{const L=S.lnk;if(!L?.items)return true;const it=L.items[+ds.i];if(it)it.sel=!it.sel;renderMain();return true}
     case 'lnk-add':{lnkAgrega(p);return true}
-    case 'fnd-3d':{v3dAbrir('maniqui','poses');return true}
+    case 'fnd-3d':{v3dAbrir('maniqui','pose');return true}
     case 'fnd-add':{const n=fndAgrega(p);if(!n){toast('Esas ya están en tu moodboard');return true}S.refModo='tablero';S.refVista='tablero';marcar();renderMain();toast(n+' referencia'+(n>1?'s':'')+' en el tablero, ordenadas por necesidad');return true}
     case 'rg-capa':f.capa=ds.v;renderMain();return true;
     case 'rg-hd':f.hd=!f.hd;renderMain();return true;
@@ -12388,7 +12397,7 @@ function moodPaletaHTML(p){return `<div class="box"><h3>Tu paleta</h3>${moodPale
 function irItems(){const L=[],vis=new Set();document.querySelectorAll('[data-act="vista"][data-v]').forEach(b=>{const v=b.dataset.v,n=b.textContent.replace(/\s+/g,' ').trim();if(!n||n.length>40||vis.has(v))return;vis.add(v);L.push({n,k:'Pantalla',f:()=>{S.vista=v;render()}})});
   HUBS.forEach(h=>h[3].forEach(([v,n])=>{if(v[0]==='@'||vis.has(v))return;vis.add(v);L.push({n,k:'Pantalla',f:()=>{S.vista=v;render()}})}));
   HERR_TABS.forEach(([k,n])=>L.push({n,k:'Herramienta',f:()=>herrAbre(k)}));
-  [['Maniquí 3D (poses)',()=>v3dAbrir('maniqui','poses')],['Cotizador freelance',()=>{S.vista='cotizador';render()}],['Idea y a dibujar',()=>{S.vista='ahora';render()}]].forEach(([n,f])=>L.push({n,k:'Atajo',f}));
+  [['Maniquí 3D (poses)',()=>v3dAbrir('maniqui','pose')],['Cotizador freelance',()=>{S.vista='cotizador';render()}],['Idea y a dibujar',()=>{S.vista='ahora';render()}]].forEach(([n,f])=>L.push({n,k:'Atajo',f}));
   Object.entries(S.P||{}).filter(([id])=>id!==HERR_ID).forEach(([id,p])=>L.push({n:p.nombre||'Proyecto',k:'Proyecto',f:()=>{S.cur=id;S.vista='proyecto';S.tab=S.tab&&S.tab!=='forma'?S.tab:'concepto';render()}}));
   const seen=new Set();return L.filter(x=>{const k=x.k+x.n;if(seen.has(k))return false;seen.add(k);return true})}
 function irAbre(){if(document.getElementById('ir-ov'))return;const ov=document.createElement('div');ov.id='ir-ov';ov.innerHTML='<div class="ir-box" role="dialog" aria-label="Ir a"><input id="ir-q" type="text" placeholder="Ir a… (pantalla, herramienta o proyecto)" autocomplete="off" aria-label="Buscar pantalla"><div id="ir-l" role="listbox"></div><div class="ir-pie"><span>↑↓ moverte</span><span>Enter abrir</span><span>Esc cerrar</span></div></div>';document.body.appendChild(ov);const items=irItems(),q=ov.querySelector('#ir-q'),l=ov.querySelector('#ir-l');let sel=0,vis=[];
