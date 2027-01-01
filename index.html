@@ -1539,8 +1539,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mydf2cgt').catch(()=>{}))}</script>
-<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión mydf2cgt)';b.setAttribute('aria-label','Actualizar la app');
+<script>if('serviceWorker' in navigator){let tenia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tenia){tenia=true;return}if(document.getElementById('pc-nueva'))return;const b=document.createElement('div');b.id='pc-nueva';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#ff6a3d;color:#111;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.4);cursor:pointer';b.textContent='Hay una versión nueva · toca para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=mydgnezv').catch(()=>{}))}</script>
+<script>(function(){function mk(){if(document.getElementById('pc-upd'))return;const b=document.createElement('button');b.id='pc-upd';b.type='button';b.textContent='⟳';b.title='Actualizar la app (versión mydgnezv)';b.setAttribute('aria-label','Actualizar la app');
 b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:99990;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(28,28,32,.82);color:#fff;font:600 20px system-ui;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:0;opacity:.75';
 if(matchMedia('(max-width:860px)').matches)b.style.bottom='calc(env(safe-area-inset-bottom,0px) + 92px)';
 b.onclick=async()=>{if(b.dataset.on)return;b.dataset.on=1;b.style.opacity='1';b.style.animation='pcspin 1s linear infinite';try{const r=await fetch('sw.js?x='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0}catch(e){b.style.animation='';delete b.dataset.on;b.textContent='✕';b.title='Sin conexión: no pude buscar la versión nueva';setTimeout(()=>{b.textContent='⟳'},2500);return}
@@ -6157,7 +6157,8 @@ function clLuzDir(){const a=CL.az*Math.PI/180,e=CL.el*Math.PI/180;return [Math.s
 /* color de una superficie con normal n (x derecha, y arriba, z hacia ti) */
 function clTono(n,enSombra,local){const L=clLuzDir(),lo=clLin(local||CL.local),k=clLin(CL.key),a=clLin(CL.amb),s=clLin(CL.suelo),d=enSombra?0:Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2])*CL.int,cielo=CL.fill*(.6+.4*n[1]),reb=Math.max(0,-n[1])*.55*(.3+Math.max(0,L[1]))*CL.int;
   const L2=clNorm([-L[0],.35,-.55]),k2=clLin(CL.luz2),d2=Math.max(0,n[0]*L2[0]+n[1]*L2[1]+n[2]*L2[2]+.25)*CL.int2;
-  return clOut([0,1,2].map(i=>lo[i]*(k[i]*d+a[i]*cielo+s[i]*reb+k2[i]*d2)*CL.exp))}
+  const L3=clNorm([-L[0],.1,.9]),a2=clLin(CL.amb2||'#000000'),d3=(CL.fill2||0)*Math.max(0,.5+.5*(n[0]*L3[0]+n[1]*L3[1]+n[2]*L3[2]));
+  return clOut([0,1,2].map(i=>czSuave(lo[i]*(k[i]*d+a[i]*cielo+s[i]*reb+k2[i]*d2+a2[i]*d3)*CL.exp)))}
 const clNorm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
 function clMuestras(){const L=clLuzDir(),perp=clNorm([L[2],0,-L[0]]);const S0=[['Luz',clTono(L)],['Medio tono',clTono(clNorm([L[0]+perp[0]*1.4,L[1],L[2]+perp[2]*1.4]))],['Sombra',clTono(clNorm([-L[0],.1,-L[2]+.3]),true)],['Rebote',clTono(clNorm([-L[0]*.4,-.9,.3]),true)],['Proyectada',clTono([0,1,0],true).map(v=>Math.round(v*.72))]];return S0}
 /* una sola figura grande, en 3D, con la luz y los colores elegidos (mismos modelos del visor) */
@@ -6172,7 +6173,7 @@ function clEscena(){const W=900,H=600,c=labCanvas(W,H),g=c.getContext('2d');g.fi
   for(const [k,o] of Object.entries(E3.grp))o.visible=k===mod;for(const m of E3.marc)m.m.visible=m.ln.visible=false;
   E3.mat.color.set(CL.local);E3.fm.color.set(CL.suelo);sc.background.set(CL.amb).multiplyScalar(.3);
   E3.key.color.set(CL.key);E3.key.intensity=CL.int*1.15*Math.PI*CL.exp;E3.key.position.set(L[0]*14,L[1]*14,L[2]*14);E3.key.target.position.set(0,1,0);E3.key.target.updateMatrixWorld();E3.key.castShadow=L[1]>-.03;
-  E3.fill.intensity=0;{const L2=clNorm([-L[0],.35,-.55]);E3.l2.color.set(CL.luz2);E3.l2.intensity=CL.int2*1.6*Math.PI;E3.l2.position.set(L2[0]*14,L2[1]*14,L2[2]*14)}E3.hemi.color.set(CL.amb);E3.hemi.groundColor.set(CL.suelo);E3.hemi.intensity=CL.fill*1.3*Math.PI;
+  E3.fill.color.set(CL.amb2||'#000000');E3.fill.intensity=(CL.fill2||0)*.6*Math.PI;E3.fill.position.set(-L[0]*8,1,9);{const L2=clNorm([-L[0],.35,-.55]);E3.l2.color.set(CL.luz2);E3.l2.intensity=CL.int2*1.6*Math.PI;E3.l2.position.set(L2[0]*14,L2[1]*14,L2[2]*14)}E3.hemi.color.set(CL.amb);E3.hemi.groundColor.set(CL.suelo);E3.hemi.intensity=CL.fill*1.3*Math.PI;
   const cam=new T.PerspectiveCamera(30,W/H,.1,100),enc={cara:[1.85,6.2],maniqui:[1.05,5],hombre:[1.05,5],esfera:[1,5.6],cubo:[.85,6],cilindro:[.9,6]}[CL.fig]||[1.5,7];cam.position.set(0,enc[0]+.55,enc[1]);cam.lookAt(0,enc[0],0);
   if(mod==='mujer'||mod==='hombre'){const o=E3.grp[mod],Q=V3_REALES['De pie natural'];o.traverse(h=>{if(h.isBone){const q=Q[h.name.replace(/^mixamorig:?/,'')];if(q)h.quaternion.fromArray(q)}});o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o,true),cy=(b.min.y+b.max.y)/2,d=(b.max.y-b.min.y)/2/Math.tan(15*Math.PI/180)*1.18;cam.position.set(0,cy+d*.08,d);cam.lookAt(0,cy,0)}
   const pr=R.getPixelRatio();R.setPixelRatio(1);R.setSize(W,H,false);R.render(sc,cam);g.drawImage(R.domElement,0,0,W,H);R.setPixelRatio(pr);E3.camForma=null;
@@ -6197,7 +6198,7 @@ function clMateriales(){const c=labCanvas(900,600),g=c.getContext('2d'),fondo=cl
     g.fillStyle='#ecebe8';g.font='18px sans-serif';g.textAlign='center';g.fillText(lo.toUpperCase(),cx,C.y+C.h-14)});
   return c}
 /* escenas de luz guardadas: solo se guarda cuando tú lo pides */
-const CL_K=['mats','key','amb','suelo','luz2','int','int2','fill','exp','az','el'];
+const CL_K=['amb2','fill2','suave','mats','key','amb','suelo','luz2','int','int2','fill','exp','az','el'];
 /* mi paleta: se arma tocando tonos y se manda a Procreate o Photoshop */
 const clPaletas=()=>S.ajustes.misPaletas||(S.ajustes.misPaletas=[]);
 function clSuma(hexes){const antes=CL.paleta.length;for(const h of hexes){const x=h.toUpperCase();if(!CL.paleta.includes(x)&&CL.paleta.length<30)CL.paleta.push(x)}return CL.paleta.length-antes}
@@ -6215,10 +6216,10 @@ function clDeImagen(bm){const c=labCanvas(64,64),g=c.getContext('2d');g.drawImag
 function clImagen(){const bm=CL.bm,k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=labCanvas(Math.round(bm.width*k),Math.round(bm.height*k)),g=c.getContext('2d');g.drawImage(bm,0,0,c.width,c.height);
   if(CL.valores||CL.tonos){const d=g.getImageData(0,0,c.width,c.height),a=d.data,n=CL.tonos;for(let i=0;i<a.length;i+=4){let y=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];if(n)y=Math.round(y/255*(n-1))*255/(n-1);a[i]=a[i+1]=a[i+2]=y}g.putImageData(d,0,0)}return c}
 const clColores=()=>!CL.bm&&CL.modo==='mats'?clRampa(CL.mats[CL.sel]):CL.bm?CL.pal.map((h,i)=>['Color '+(i+1),clLin(h).map(v=>Math.round(Math.pow(v,1/2.2)*255))]):clMuestras();
-function clCache(){const k=JSON.stringify(CL,(n,v)=>n==='_k'||n==='_c'||n==='paleta'?undefined:n==='bm'?!!v:v);if(CL._k!==k){CL._k=k;CL._c=CL.bm?clImagen():CL.modo==='mats'?clMateriales():clEscena()}return CL._c}
+function clCache(){if(CL._img)return CL._img;const k=JSON.stringify(CL,(n,v)=>n==='_k'||n==='_c'||n==='paleta'?undefined:n==='bm'?!!v:v);if(CL._k!==k){CL._k=k;CL._c=CL.bm?clImagen():CL.modo==='mats'?clMateriales():clEscena()}return CL._c}
 /* ---------- Color y luz: una sola pantalla (Luz · Mi dibujo · Paletas) ---------- */
-const CZ_MOM=[['Día neutro','#fff6ea','#9db8e8','#7a6a58',1.1,.9,40,45,'#ffffff',0],['Mediodía','#fff1d6','#7fa8ff','#8a7a5e',1.25,.8,30,65,'#ffffff',0],['Amanecer','#ffc9a3','#8d86c4','#6a5a66',1.05,.95,75,12,'#ffd9e8',0],['Atardecer','#ff9a4a','#6a78c0','#7a5038',1.25,.9,70,18,'#6fd3ff',0],['Hora azul','#9db4ff','#4a5a9a','#2c3450',.7,1.15,-40,25,'#ffb070',.35],['Luna','#a9c8ff','#2e3c70','#1c2438',.85,.9,-50,45,'#6fd3ff',0],['Vela','#ffb05a','#4a2c48','#5a3018',1.25,.55,-35,8,'#ff8a3c',0],['Fogata','#ff7a2a','#33406e','#6a2a12',1.35,.65,25,-12,'#5a78ff',.4],['Nublado','#e4eaf0','#b9c6d4','#8a8c86',.55,1.25,10,65,'#ffffff',0],['Bosque','#e8f0b0','#5c8a6a','#3e5a2c',1,.95,-30,55,'#9affc0',.25],['Neón','#ff3fa4','#3a2a78','#123e48',1.1,.8,-70,20,'#1fd1c4',.9],['Volcán','#ff5a24','#4a2030','#c2401a',1.1,.75,-60,10,'#ffb040',.5]];
-const CZ_FIG=[['mats','Esferas'],['cara','Cara'],['maniqui','Mujer'],['hombre','Hombre'],['esfera','Esfera'],['cubo','Cubo'],['cilindro','Cilindro']];
+const CZ_MOM=[['Día neutro','#fff6ea','#9db8e8','#7a6a58',1,.85,40,45,'#ffffff',0],['Mediodía','#fff1d6','#7fa8ff','#8a7a5e',1.25,.8,30,65,'#ffffff',0],['Amanecer','#ffc9a3','#8d86c4','#6a5a66',1.05,.95,75,12,'#ffd9e8',0],['Atardecer','#ff9a4a','#6a78c0','#7a5038',1.25,.9,70,18,'#6fd3ff',0],['Hora azul','#9db4ff','#4a5a9a','#2c3450',.7,1.15,-40,25,'#ffb070',.35],['Luna','#a9c8ff','#2e3c70','#1c2438',.85,.9,-50,45,'#6fd3ff',0],['Vela','#ffb05a','#4a2c48','#5a3018',1.25,.55,-35,8,'#ff8a3c',0],['Fogata','#ff7a2a','#33406e','#6a2a12',1.35,.65,25,-12,'#5a78ff',.4],['Nublado','#e4eaf0','#b9c6d4','#8a8c86',.55,1.25,10,65,'#ffffff',0],['Bosque','#e8f0b0','#5c8a6a','#3e5a2c',1,.95,-30,55,'#9affc0',.25],['Neón','#ff3fa4','#3a2a78','#123e48',1.1,.8,-70,20,'#1fd1c4',.9],['Volcán','#ff5a24','#4a2030','#c2401a',1.1,.75,-60,10,'#ffb040',.5]];
+const CZ_FIG=[['cara','Cara'],['maniqui','Mujer'],['hombre','Hombre'],['esfera','Esfera'],['cubo','Cubo'],['cilindro','Cilindro']];
 const CZ_ARM=[['Complementaria',[0,180]],['Análoga',[-30,0,30]],['Complementaria dividida',[0,150,210]],['Tríada',[0,120,240]],['Tétrada',[0,60,180,240]],['Monocromática',null]];
 const czHsv=h=>{const c=clHsb(h);return [c.hue*360,c.saturation,c.brightness]};
 const czHex=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return clHex([f(5),f(3),f(1)].map(x=>Math.round(x*255)))};
@@ -6239,8 +6240,8 @@ const czCss=`#cz{position:fixed;inset:0;z-index:90;background:#101115;color:#ece
 .cz-t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9a9992;margin:14px 0 7px}.cz-t:first-child{margin-top:0}
 .cz-chips{display:flex;flex-wrap:wrap;gap:7px}.cz-ch{border:1px solid #ffffff28;background:none;border-radius:99px;padding:0 14px;min-height:40px;font-size:14px}#cz .cz-ch.on{background:#ecebe8;color:#111;border-color:#ecebe8}
 .cz-moms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cz-moms button{min-width:0;overflow:hidden;border:1px solid #ffffff1c;border-radius:12px;height:54px;font-size:10.5px;display:flex;align-items:flex-end;justify-content:center;padding:4px 2px;text-shadow:0 1px 3px #000;line-height:1.15}.cz-moms button.on{outline:2px solid #ff6a3d;outline-offset:1px}
-.cz-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cz-cols button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:0}.cz-cols i{width:100%;height:42px;border-radius:10px;border:1px solid #ffffff28}.cz-cols button.on i{outline:3px solid #ff6a3d}
-.cz-sv{position:relative;height:150px;border-radius:12px;touch-action:none;margin-top:8px}.cz-hue{position:relative;height:28px;border-radius:99px;margin-top:10px;touch-action:none;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.cz-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cz-cols button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:0}.cz-cols i{width:100%;height:42px;border-radius:10px;border:1px solid #ffffff28}.cz-cols button.on i{outline:3px solid #ff6a3d}
+.cz-mats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.cz-mats button{height:36px;border-radius:9px;border:1px solid #ffffff28;padding:0}.cz-mats button.on{outline:3px solid #ff6a3d;outline-offset:1px}.cz-sv{position:relative;height:150px;border-radius:12px;touch-action:none;margin-top:8px}.cz-hue{position:relative;height:28px;border-radius:99px;margin-top:10px;touch-action:none;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
 .cz-pt{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000a;pointer-events:none}
 .cz-sl{display:block;font-size:13px;margin-top:6px}.cz-sl input{width:100%;height:32px;accent-color:#ff6a3d}
 .cz-nota{font-size:13px;line-height:1.45;color:#cfcdc8;background:#1b1d23;border-radius:12px;padding:10px 12px;margin:10px 0 0}
@@ -6249,14 +6250,73 @@ const czCss=`#cz{position:fixed;inset:0;z-index:90;background:#101115;color:#ece
 .cz-val{display:flex;height:16px;border-radius:99px;overflow:hidden;margin-top:4px}
 @media(max-width:860px),(orientation:portrait){.cz-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,.9fr)}.cz-moms{grid-template-columns:repeat(6,1fr)}}
 html:has(#cz){overflow:hidden}@media(max-width:640px){.cz-top h2{display:none}.cz-top .cz-tabs{margin-right:auto}.cz-tray .cz-lbl{display:none}.cz-moms{grid-template-columns:repeat(3,1fr)}}`;
+/* ---- Cuadrícula y escena: todos tus colores bajo la misma luz. Se guarda la forma (normales y sombra) una vez y el color se calcula con la misma fórmula que las muestras ---- */
+const CZ_MATS=['#c98f73','#8d3b3f','#d9a441','#5f7a4e','#4d6f94','#6b4f8a','#7a5238','#9aa0a8','#e8e2d6'];
+const czSuave=v=>CL.suave&&v>.7?.7+.3*(1-Math.exp(-(v-.7)/.3)):v;
+/* luz que recibe un punto (sin el color del objeto): n = normal, D = cuánto le da la luz principal (ya con sombra) */
+function czLuces(){const L=clLuzDir(),L2=clNorm([-L[0],.35,-.55]),L3=clNorm([-L[0],.1,.9]),k=clLin(CL.key),a=clLin(CL.amb),s=clLin(CL.suelo),k2=clLin(CL.luz2),a2=clLin(CL.amb2),reb=.55*(.3+Math.max(0,L[1]))*CL.int,o=[0,0,0];
+  return (nx,ny,nz,D)=>{const d=D*CL.int,cielo=CL.fill*(.6+.4*ny),r=ny<0?-ny*reb:0;let d2=nx*L2[0]+ny*L2[1]+nz*L2[2]+.25;d2=d2>0?d2*CL.int2:0;const d3=CL.fill2*Math.max(0,.5+.5*(nx*L3[0]+ny*L3[1]+nz*L3[2]));
+    for(let i=0;i<3;i++)o[i]=(k[i]*d+a[i]*cielo+s[i]*r+k2[i]*d2+a2[i]*d3)*CL.exp;return o}}
+/* mapa = {w,h,n:normales rgba, s:luz directa rgba|null, id:índice de objeto rgba|null}; colores = lista por objeto */
+function czSombrea(M,colores){const {w,h,n,s,id}=M,c=labCanvas(w,h),g=c.getContext('2d'),img=g.createImageData(w,h),p=img.data,luz=czLuces(),L=clLuzDir(),lin=colores.map(clLin),gris=CL.valores,av=CL.aviso;let quema=0,tot=0;
+  for(let i=0;i<n.length;i+=4){if(!n[i+3])continue;const nx=n[i]/127.5-1,ny=n[i+1]/127.5-1,nz=n[i+2]/127.5-1,D=s?s[i]/255:Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]),I=luz(nx,ny,nz,D),lo=lin[id?Math.min(lin.length-1,id[i]/20-1|0):0]||lin[0];
+    let r=lo[0]*I[0],v=lo[1]*I[1],b=lo[2]*I[2];tot++;const q=r>1.02||v>1.02||b>1.02;if(q)quema++;r=czSuave(r);v=czSuave(v);b=czSuave(b);
+    r=CL_GAMMA[r<1?(r*4095)|0:4095];v=CL_GAMMA[v<1?(v*4095)|0:4095];b=CL_GAMMA[b<1?(b*4095)|0:4095];if(gris)r=v=b=(.2126*r+.7152*v+.0722*b)|0;
+    if(q&&av&&!CL.suave&&(((i>>2)%w+((i>>2)/w|0))&7)<3){r=255;v=0;b=220}
+    p[i]=r;p[i+1]=v;p[i+2]=b;p[i+3]=n[i+3]}
+  g.putImageData(img,0,0);c.quema=tot?quema/tot:0;return c}
+const CZ_M={};
+function czEsfMapa(R){const k='e'+R;if(CZ_M[k])return CZ_M[k];const D=R*2,n=new Uint8ClampedArray(D*D*4);for(let y=0;y<D;y++)for(let x=0;x<D;x++){const nx=(x-R+.5)/R,ny=-(y-R+.5)/R,q=nx*nx+ny*ny;if(q>1)continue;const o=(y*D+x)*4;n[o]=(nx+1)*127.5;n[o+1]=(ny+1)*127.5;n[o+2]=(Math.sqrt(1-q)+1)*127.5;n[o+3]=Math.min(255,(1-q)*R*200)}return CZ_M[k]={w:D,h:D,n}}
+function czListo(){if(!E3.R){if(!CZ.carga){CZ.carga=1;e3Carga().then(ok=>{if(ok&&CZ){CZ.carga=0;czPinta()}})}return false}let ok=true;for(const m of ['loomis','mujer'])if(!E3.grp[m]){ok=false;e3Modelo(m).then(x=>{if(x&&CZ)czPinta()})}return ok}
+/* dibuja la escena en una textura y devuelve sus píxeles al derecho */
+function czPasada(sc,cam,w,h,over){const T=E3.T,R=E3.R,rt=new T.WebGLRenderTarget(w,h),col=new T.Color(),al=R.getClearAlpha(),buf=new Uint8Array(w*h*4),out=new Uint8ClampedArray(w*h*4);R.getClearColor(col);
+  sc.overrideMaterial=over||null;R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(sc,cam);R.readRenderTargetPixels(rt,0,0,w,h,buf);R.setRenderTarget(null);R.setClearColor(col,al);sc.overrideMaterial=null;rt.dispose();
+  for(let y=0;y<h;y++)out.set(buf.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);return out}
+function czEstudio(){if(CZ_M.st)return CZ_M.st;const T=E3.T,sc=new T.Scene(),L=new T.DirectionalLight(0xffffff,Math.PI);L.castShadow=true;L.shadow.mapSize.set(1024,1024);const c=L.shadow.camera;c.left=c.bottom=-7;c.right=c.top=7;c.near=.5;c.far=40;L.shadow.bias=-.0004;L.shadow.normalBias=.02;sc.add(L,L.target);return CZ_M.st={sc,L,nor:new T.MeshNormalMaterial(),lam:new T.MeshLambertMaterial({color:0xffffff})}}
+function czLuzPon(S0,cy){const L=clLuzDir();S0.L.position.set(L[0]*14,cy+L[1]*14,L[2]*14);S0.L.target.position.set(0,cy,0);S0.L.target.updateMatrixWorld();E3.R.shadowMap.needsUpdate=true}
+/* la cabeza: las normales se calculan una vez; la sombra propia (nariz, cuencas) cada vez que mueves la luz */
+function czCabeza(w,h){const T=E3.T,S0=czEstudio(),g=E3.grp.loomis,papa=g.parent,vis=g.visible;S0.sc.add(g);g.visible=true;g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+  const cam=new T.PerspectiveCamera(30,w/h,.1,100);cam.position.set(0,2.4,6.2);cam.lookAt(0,1.85,0);
+  try{const k='c'+w,nk=CZ_M[k]||(CZ_M[k]=czPasada(S0.sc,cam,w,h,S0.nor)),lk=CL.az+','+CL.el;if(CZ_M[k+'l']!==lk){czLuzPon(S0,1.85);CZ_M[k+'s']=czPasada(S0.sc,cam,w,h,S0.lam);CZ_M[k+'l']=lk}return {w,h,n:nk,s:CZ_M[k+'s']}}
+  finally{papa.add(g);g.visible=vis}}
+/* escena de prueba: piso, pared, cinco cuerpos y una figura; cada uno con su índice de color */
+const CZ_OBJ=['Piso','Pared','Esfera','Cubo','Cono','Dona','Cilindro','Figura'];
+function czEscenaMapa(w,h){const T=E3.T,S0=czEstudio();
+  if(!CZ_M.obj){const m=(geo,x,y,z,ry)=>{const o=new T.Mesh(geo,S0.lam);o.position.set(x,y,z);o.rotation.y=ry||0;o.castShadow=o.receiveShadow=true;return o};
+    CZ_M.obj=[m(new T.PlaneGeometry(40,40).rotateX(-Math.PI/2),0,0,0),m(new T.PlaneGeometry(40,20),0,10,-3.2),m(new T.SphereGeometry(.7,48,32),-2.5,.7,.5),m(new T.BoxGeometry(1.1,1.1,1.1),-1.1,.55,-.9,.6),m(new T.ConeGeometry(.62,1.5,48),1.4,.75,-1),m(new T.TorusGeometry(.52,.22,24,48),2.6,.74,.3,-.5),m(new T.CylinderGeometry(.45,.45,1,48),1,.5,1.1)];CZ_M.obj[5].rotation.x=-.25;CZ_M.obj.forEach(o=>S0.sc.add(o))}
+  const g=E3.grp.mujer,papa=g.parent,vis=g.visible,esc=g.scale.clone(),pos=g.position.clone(),Q=V3_REALES['De pie natural'];g.traverse(o=>{if(o.isBone){const q=Q[o.name.replace(/^mixamorig:?/,'')];if(q)o.quaternion.fromArray(q)}if(o.isMesh)o.castShadow=o.receiveShadow=true});
+  S0.sc.add(g);g.visible=true;g.position.set(0,0,0);g.scale.set(1,1,1);g.updateMatrixWorld(true);let b=new T.Box3().setFromObject(g,true);g.scale.setScalar(2.7/(b.max.y-b.min.y));g.updateMatrixWorld(true);b=new T.Box3().setFromObject(g,true);g.position.set(-.1,-b.min.y,0);g.updateMatrixWorld(true);
+  const cam=new T.PerspectiveCamera(32,w/h,.1,100),dz=Math.max(8.6,8.6*1.5/(w/h));cam.position.set(0,2.5,dz);cam.lookAt(0,1.15,0);
+  try{const k='s'+w+'x'+h;if(!CZ_M[k]){const nor=czPasada(S0.sc,cam,w,h,S0.nor),objs=[...CZ_M.obj,g],guard=[];objs.forEach((o,i)=>{const m=new T.MeshBasicMaterial();m.color.setRGB((i+1)*20/255,0,0);o.traverse(x=>{if(x.isMesh){guard.push([x,x.material]);x.material=m}})});const bg=S0.sc.background,id=czPasada(S0.sc,cam,w,h);guard.forEach(([x,m])=>{x.material=m});CZ_M[k]={n:nor,id}}
+    const lk=k+CL.az+','+CL.el;if(CZ_M.slk!==lk){czLuzPon(S0,1);const guard=[];g.traverse(x=>{if(x.isMesh){guard.push([x,x.material]);x.material=S0.lam}});CZ_M.ss=czPasada(S0.sc,cam,w,h);guard.forEach(([x,m])=>{x.material=m});CZ_M.slk=lk}
+    return {w,h,n:CZ_M[k].n,id:CZ_M[k].id,s:CZ_M.ss}}
+  finally{papa.add(g);g.visible=vis;g.scale.copy(esc);g.position.copy(pos)}}
+const czObjColor=i=>CL.mats[(CL.obj[i]??i)%CL.mats.length];
+function czEscena2(){const w=CL._mov?450:900,h=w*2/3,M=czEscenaMapa(w,h),img=czSombrea(M,CZ_OBJ.map((_,i)=>czObjColor(i))),c=labCanvas(900,600),g=c.getContext('2d');g.fillStyle='#16171c';g.fillRect(0,0,900,600);g.drawImage(img,0,0,900,600);CZ.mapa=M;CZ.quema=img.quema;return c}
+function czGrid(){const box=CZ.cv.parentElement,W=1200,H=Math.round(1200*clamp((box.clientHeight||600)/(box.clientWidth||900),.45,1.3)),c=labCanvas(W,H),g=c.getContext('2d'),n=CL.mats.length;g.fillStyle=clHex(clOut(clLin(CL.amb).map(v=>v*.14)));g.fillRect(0,0,W,H);
+  let cols=1,best=0;for(let k=1;k<=Math.min(n,6);k++){const cw=W/k,ch=H/Math.ceil(n/k),t=Math.min(cw/2.1,ch/1.45);if(t>best){best=t;cols=k}}
+  const filas=Math.ceil(n/cols),cw=W/cols,ch=H/filas,u=best,R=Math.round(u*(CL._mov?.25:.46)),hw=(CL._mov?100:200),hm=czCabeza(hw,Math.round(hw*1.25));CZ.celdas=[];CZ.quema=0;
+  CL.mats.forEach((col,i)=>{const x=(i%cols)*cw,y=(i/cols|0)*ch,ox=x+(cw-u*2.05)/2,oy=y+(ch-u*1.42)/2;CZ.celdas.push({x,y,w:cw,h:ch});
+    const e=czSombrea(czEsfMapa(R),[col]),cab=czSombrea(hm,[col]);CZ.quema=Math.max(CZ.quema,e.quema);g.drawImage(e,ox+u*.03,oy+u*.12,u*.92,u*.92);g.drawImage(cab,ox+u*1.02,oy,u*.94,u*1.175);
+    const ram=clRampa(col),aw=u*1.96/ram.length;ram.forEach(([,v],j)=>{g.fillStyle='rgb('+v.join(',')+')';g.fillRect(ox+u*.03+j*aw,oy+u*1.18,aw+.5,u*.17)});
+    g.fillStyle='#ecebe8';g.font=Math.max(13,u*.085)+'px sans-serif';g.textAlign='left';g.fillText(col.toUpperCase()+(e.quema>.04&&CL.aviso?'  ⚠ quemado':''),ox+u*.03,oy+u*1.47);
+    const marc=CZ.multi?CZ.sels.has(i):i===CL.sel;if(marc){g.strokeStyle='#ff6a3d';g.lineWidth=4;g.beginPath();g.roundRect(x+4,y+4,cw-8,ch-8,14);g.stroke()}});
+  return c}
+const czCopia=h=>{try{navigator.clipboard?.writeText(h.toUpperCase()).catch(()=>{})}catch{}};
+async function czCopiaImagen(){const r=clRampa(CL.mats[CL.sel]),c=labCanvas(r.length*200,200),g=c.getContext('2d');r.forEach(([,v],j)=>{g.fillStyle='rgb('+v.join(',')+')';g.fillRect(j*200,0,200,200)});
+  const blob=new Promise(ok=>c.toBlob(ok,'image/png'));try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Rampa copiada: pégala en Procreate o Photoshop y toma los tonos con el gotero')}catch{await labManda(await blob,'rampa.png')}}
+/* cambiar varios juntos: se mueve el matiz, la saturación y el valor de todos lo mismo que el color que tocas */
+function czAncla(){if(CZ.tab==='luz'&&CZ.col==='local')CZ.ancla={base:czHsv(CL.mats[CL.sel]),todos:[...CL.mats]}}
+function czColorea(h){const A=CZ.ancla;if(CZ.multi&&A&&CZ.sels.size){const n=czHsv(h),dh=n[0]-A.base[0],ds=n[1]-A.base[1],dv=n[2]-A.base[2];CL.mats=A.todos.map((c,i)=>{if(i===CL.sel)return h;if(!CZ.sels.has(i))return c;const [a,b,d]=czHsv(c);return czHex((a+dh+360)%360,clamp(b+ds,0,1),clamp(d+dv,0,1))})}
+  else CL.mats=CL.mats.map((c,i)=>i===CL.sel?h:c);CL.local=CL.mats[CL.sel]}
 function labColor(){labCierra();czCierra();if(!document.getElementById('css-cz'))document.head.insertAdjacentHTML('beforeend','<style id="css-cz">'+czCss+'</style>');
-  CL=CL_ULT||CL_INI();if(!CL_ULT){const m=CZ_MOM[0];Object.assign(CL,{local:'#b98a72',key:m[1],amb:m[2],suelo:m[3],int:m[4],fill:m[5],az:m[6],el:m[7],luz2:m[8],int2:m[9],paleta:[...(S.ajustes.paletaActual||[])]})}CL._k=null;CL._mov=false;
+  CL=CL_ULT||CL_INI();if(!CL_ULT){const m=CZ_MOM[0];Object.assign(CL,{local:'#b98a72',key:m[1],amb:m[2],suelo:m[3],int:m[4],fill:m[5],az:m[6],el:m[7],luz2:m[8],int2:m[9],paleta:[...(S.ajustes.paletaActual||[])],mats:[...(S.ajustes.czMats||CZ_MATS)],sel:0,fig:'cara',vista:'grid',obj:{},amb2:'#c7a6ff',fill2:0,suave:false,aviso:true})}CL._k=null;CL._mov=false;
   CZ={tab:'luz',col:'key',mom:CL_ULT?null:0,base:CL.local,el:document.createElement('div')};CL_ULT=CL;const el=CZ.el;el.id='cz';
   el.innerHTML=`<div class="cz-top"><h2>Color y luz</h2><div class="cz-tabs" role="tablist">${[['luz','Luz'],['dibujo','Mi dibujo'],['paletas','Paletas']].map(([k,n])=>`<button data-cz="tab" data-v="${k}">${n}</button>`).join('')}</div><button class="cz-x" data-cz="cerrar" aria-label="Cerrar">✕</button></div>
     <div class="cz-body"><div class="cz-main"><div class="cz-lienzo"><canvas></canvas></div><div class="cz-ramp"></div></div><div class="cz-side"></div></div><div class="cz-tray"></div><input type="file" accept="image/*" hidden>`;
   document.body.append(el);CZ.cv=el.querySelector('canvas');
   el.addEventListener('click',e=>{const b=e.target.closest('[data-cz]');if(b&&b.tagName==='BUTTON')czClic(b.dataset.cz,b.dataset.v)});
-  el.addEventListener('input',e=>{const k=e.target.dataset?.czsl;if(!k)return;CL[k]=+e.target.value;e.target.previousElementSibling.textContent=czPct(k);czPronto()});
+  CZ.sels=new Set();CZ.multi=false;el.addEventListener('input',e=>{const k=e.target.dataset?.czsl;if(!k)return;CL[k]=+e.target.value;e.target.previousElementSibling.textContent=czPct(k);czPronto()});
   el.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{czImagen(await createImageBitmap(f))}catch{toast('No pude abrir esa imagen. Usa JPG o PNG.')}};
   czArrastre();czPanel();czPinta()}
 function czCierra(){document.getElementById('cz')?.remove();CZ=null}
@@ -6265,11 +6325,11 @@ function czPronto(){if(CZ.pend)return;CZ.pend=true;let hecho=false;const f=()=>{
 function czImagen(bm){if(!CZ)return;CL.bm=bm;CL.pal=clDeImagen(bm);CL.tonos=0;CL.valores=false;CL._k=null;CZ.tab='dibujo';CZ.pick=null;CZ.stat=null;CZ.fuente=null;czPanel();czPinta()}
 /* qué se pinta: la figura o esferas en Luz; tu imagen en Mi dibujo; la paleta grande en Paletas */
 function czPinta(){if(!CZ)return;const cv=CZ.cv,g=cv.getContext('2d');let img=null;
-  if(CZ.tab==='luz'){const bm=CL.bm;CL.bm=null;img=clCache();CL.bm=bm}
+  if(CZ.tab==='luz'){if(CL.vista==='figura'){const bm=CL.bm;CL.bm=null;img=clCache();CL.bm=bm}else if(czListo())img=CL.vista==='escena'?czEscena2():czGrid()}
   else if(CZ.tab==='dibujo'){if(CL.bm)img=clCache()}
   else img=czHoja();
   cv.width=img?img.width:900;cv.height=img?img.height:600;
-  if(img)g.drawImage(img,0,0);else{g.fillStyle='#cfcdc8';g.textAlign='center';g.font='30px sans-serif';g.fillText('Sube un dibujo tuyo para sacar sus colores y valores',450,300)}
+  if(img)g.drawImage(img,0,0);else{g.fillStyle='#cfcdc8';g.textAlign='center';g.font='30px sans-serif';g.fillText(CZ.tab==='luz'?'Cargando las figuras…':'Sube un dibujo tuyo para sacar sus colores y valores',450,300)}
   if(CZ.tab==='dibujo'&&CZ.pick){const {x,y,h}=CZ.pick,r=Math.max(18,cv.width/40);g.lineWidth=r/5;g.strokeStyle='#000a';g.beginPath();g.arc(x,y,r+r/5,0,7);g.stroke();g.strokeStyle='#fff';g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.fillStyle=h;g.beginPath();g.arc(x,y,r-r/8,0,7);g.fill()}
   czRampa()}
 function czHoja(){const c=labCanvas(900,600),g=c.getContext('2d'),P=CL.paleta.length?CL.paleta:czArmonia(CZ.base,CZ_ARM[CZ.arm??0][1]),n=P.length,cols=Math.min(n,n>12?6:n>6?4:n),f=Math.ceil(n/cols),w=900/cols,h=600/f;g.fillStyle='#16171c';g.fillRect(0,0,900,600);
@@ -6277,7 +6337,7 @@ function czHoja(){const c=labCanvas(900,600),g=c.getContext('2d'),P=CL.paleta.le
 const czLuzNota=()=>{const t=h=>{const [hu,s]=czHsv(h);return s<.12?'neutra':hu<70||hu>300?'cálida':'fría'},k=t(CL.key),a=t(CL.amb),bm=CL.bm;CL.bm=null;const M=clColores();CL.bm=bm;const l=czVal(clHex(M[0][1])),s=czVal(clHex((M.find(m=>m[0]==='Sombra')||M[M.length-1])[1])),dif=l-s;
   return `Luz <b>${k}</b>, sombra <b>${a}</b>. ${k===a&&k!=='neutra'?'Las dos tiran al mismo lado: si quieres más contraste de temperatura, cambia el ambiente.':'Buen contraste de temperatura.'}<br>Valor en luz ${l} %, en sombra ${s} %. ${dif<18?'Casi no hay volumen: sube la luz o baja el ambiente.':dif>55?'Contraste muy duro, de noche o de foco.':'El volumen se lee bien.'}`};
 function czRampa(){const box=CZ.el.querySelector('.cz-ramp');let L=[];
-  if(CZ.tab==='luz'){const bm=CL.bm;CL.bm=null;L=clColores().map(([n,c])=>[n,clHex(CL.valores?clGris(c):c)]);CL.bm=bm}
+  if(CZ.tab==='luz')L=(CL.vista==='figura'?(()=>{const bm=CL.bm;CL.bm=null;const m=clColores();CL.bm=bm;return m})():clRampa(CL.mats[CL.sel])).map(([n,c])=>[n,clHex(CL.valores?clGris(c):c)]);
   else if(CZ.tab==='dibujo'){L=(CL.pal||[]).filter(()=>CL.bm).map((h,i)=>['Color '+(i+1),h]);if(CZ.pick)L=[['Gotero',CZ.pick.h],...L.slice(0,7)]}
   box.innerHTML=L.map(([n,h])=>`<button style="background:${h};color:${czVal(h)>62?'#111':'#fff'}${czVal(h)>62?';text-shadow:none':''}" data-cz="suma" data-v="${h}" aria-label="Agregar ${n} ${h} a mi paleta"><b>${n}</b>${h.toUpperCase()}</button>`).join('');box.style.display=L.length?'':'none';
   const nota=CZ.el.querySelector('#cz-nota');if(nota&&CZ.tab==='luz')nota.innerHTML=czLuzNota()}
@@ -6285,20 +6345,22 @@ function czBandeja(){const t=CZ.el.querySelector('.cz-tray'),P=CL.paleta;if(Stri
   t.innerHTML=`<b class="cz-lbl">Mi paleta</b><div class="cz-pal">${P.map((h,i)=>`<button style="background:${h}" data-cz="quita" data-v="${i}" title="${h}: tocar para quitar" aria-label="Quitar ${h}"></button>`).join('')||'<small>Toca cualquier color para juntarlo aquí.</small>'}</div>${P.length?'<button class="cz-ch" data-cz="pro">Procreate</button><button class="cz-ch" data-cz="ps">Photoshop</button>':''}`}
 const czCh=(a,v,n,on)=>`<button class="cz-ch ${on?'on':''}" data-cz="${a}" data-v="${v}">${n}</button>`,czT=t=>`<div class="cz-t">${t}</div>`,czSl=(n,k,a,b,st)=>`<label class="cz-sl">${n} · <span>${czPct(k)}</span><input type="range" data-czsl="${k}" min="${a}" max="${b}" step="${st}" value="${CL[k]}" aria-label="${n}"></label>`;
 const czPicker=h=>{const [hu,s,v]=CZ.hsv=czHsv(h);return `<div class="cz-sv" style="background:linear-gradient(0deg,#000,#0000),linear-gradient(90deg,#fff,hsl(${hu},100%,50%))"><i class="cz-pt" style="left:${s*100}%;top:${(1-v)*100}%;background:${h}"></i></div><div class="cz-hue"><i class="cz-pt" style="left:${hu/3.6}%;top:50%;background:hsl(${hu},100%,50%)"></i></div>`};
-const CZ_COL=[['local','Objeto'],['key','Luz'],['amb','Ambiente'],['suelo','Suelo'],['luz2','Contraluz']];
-const czColor=k=>k==='local'&&CL.fig==='mats'?CL.mats[CL.sel]:k==='base'?CZ.base:CL[k];
-function czPoneColor(h){const k=CZ.tab==='paletas'?'base':CZ.col;if(k==='base')CZ.base=h;else if(k==='local'&&CL.fig==='mats')CL.mats=CL.mats.map((c,i)=>i===CL.sel?h:c);else CL[k]=h;
+const CZ_COL=[['local','Color'],['key','Luz'],['amb','Ambiente'],['amb2','Ambiente 2'],['suelo','Suelo'],['luz2','Contraluz']];
+const czColor=k=>k==='local'?CL.mats[CL.sel]:k==='base'?CZ.base:CL[k];
+function czPoneColor(h){const k=CZ.tab==='paletas'?'base':CZ.col;if(k==='base')CZ.base=h;else if(k==='local')czColorea(h);else CL[k]=h;
   const i=CZ.el.querySelector('.cz-cols button.on i');if(i)i.style.background=h;czPronto()}
-function czPanel(){if(!CZ)return;const side=CZ.el.querySelector('.cz-side'),y=side.scrollTop;CZ.el.querySelectorAll('.cz-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===CZ.tab));CL.modo=CL.fig==='mats'?'mats':'figura';
+function czPanel(){if(!CZ)return;const side=CZ.el.querySelector('.cz-side'),y=side.scrollTop;CZ.el.querySelectorAll('.cz-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===CZ.tab));CL.sel=Math.min(CL.sel,CL.mats.length-1);CL.local=CL.mats[CL.sel];CL.modo=CL.vista==='figura'?'figura':'mats';if(String(S.ajustes.czMats||CZ_MATS)!==String(CL.mats)){S.ajustes.czMats=[...CL.mats];marcarAj()}
   let h='';
   if(CZ.tab==='luz'){const L=clGuardadas();
-    h=czT('Qué quieres iluminar')+`<div class="cz-chips">${CZ_FIG.map(([k,n])=>czCh('fig',k,n,CL.fig===k)).join('')}</div>`
-    +(CL.fig==='mats'?`<div class="cz-chips" style="margin-top:7px">${czCh('matmas',1,'+ Material')}${CL.mats.length>1?czCh('matmenos',1,'Quitar material'):''}</div>`:'')
-    +czT('Momento')+`<div class="cz-moms">${CZ_MOM.map((m,i)=>`<button data-cz="mom" data-v="${i}" class="${CZ.mom===i?'on':''}" style="background:linear-gradient(135deg,${m[1]} 0 45%,${m[2]} 55%)">${m[0]}</button>`).join('')}</div>
+    h=czT('Cómo verlo')+`<div class="cz-chips">${[['grid','Todos mis colores'],['escena','Escena de prueba'],['figura','Una figura']].map(([k,n])=>czCh('vista',k,n,CL.vista===k)).join('')}</div>`
+    +(CL.vista==='figura'?`<div class="cz-chips" style="margin-top:7px">${CZ_FIG.map(([k,n])=>czCh('fig',k,n,CL.fig===k)).join('')}</div>`:'')
+    +czT(`Mis colores · ${CL.mats.length}`)+`<div class="cz-mats">${CL.mats.map((c,i)=>`<button style="background:${c}" class="${(CZ.multi?CZ.sels.has(i):i===CL.sel)?'on':''}" data-cz="mat" data-v="${i}" aria-label="Color ${c}"></button>`).join('')}</div>
+    <div class="cz-chips" style="margin-top:8px">${czCh('matmas',1,'+ Color')}${CL.mats.length>1?czCh('matmenos',1,'Quitar'):''}${czCh('multi',1,CZ.multi?'Cambiando '+CZ.sels.size+' juntos':'Cambiar varios juntos',CZ.multi)}${CL.paleta.length?czCh('depaleta',1,'Usar mi paleta'):''}${(CL.pal||[]).length?czCh('dedibujo',1,'Colores de mi dibujo'):''}${czCh('armonia',1,'Armonía de este color')}</div>`
+    +(CL.vista==='escena'?'<p class="cz-nota">Toca un objeto de la escena para pintarlo con el color elegido.</p>':'')+czT('Momento')+`<div class="cz-moms">${CZ_MOM.map((m,i)=>`<button data-cz="mom" data-v="${i}" class="${CZ.mom===i?'on':''}" style="background:linear-gradient(135deg,${m[1]} 0 45%,${m[2]} 55%)">${m[0]}</button>`).join('')}</div>
     <p class="cz-nota" id="cz-nota"></p>`
-    +czT('Colores · toca uno para cambiarlo')+`<div class="cz-cols">${CZ_COL.map(([k,n])=>`<button class="${CZ.col===k?'on':''}" data-cz="col" data-v="${k}"><i style="background:${czColor(k)}"></i>${k==='local'&&CL.fig==='mats'?'Material':n}</button>`).join('')}</div>${czPicker(czColor(CZ.col))}
-    <div class="cz-chips" style="margin-top:10px">${czCh('combina',1,'Sombra que combine con mi luz')}${czCh('gris',1,'Ver en gris',CL.valores)}</div>`
-    +czT('Fuerza')+czSl('Luz','int',0,2,.05)+czSl('Ambiente','fill',0,1.6,.05)+czSl('Contraluz','int2',0,1.5,.05)+czSl('Exposición','exp',.4,1.8,.05)
+    +czT('Colores · toca uno para cambiarlo')+`<div class="cz-cols">${CZ_COL.map(([k,n])=>`<button class="${CZ.col===k?'on':''}" data-cz="col" data-v="${k}"><i style="background:${czColor(k)}"></i>${n}</button>`).join('')}</div>${czPicker(czColor(CZ.col))}
+    <div class="cz-chips" style="margin-top:10px">${czCh('combina',1,'Sombra que combine con mi luz')}${czCh('gris',1,'Ver en gris',CL.valores)}${czCh('suave',1,'Brillos suaves',CL.suave)}${czCh('aviso',1,'Avisar si se quema',CL.aviso)}${czCh('copiaimg',1,'Copiar rampa')}</div>`
+    +czT('Fuerza')+czSl('Luz','int',0,2,.05)+czSl('Ambiente','fill',0,1.6,.05)+czSl('Ambiente 2 (de frente)','fill2',0,1.2,.05)+czSl('Contraluz','int2',0,1.5,.05)+czSl('Exposición','exp',.4,1.8,.05)
     +czT('Mis escenas de luz')+`<div class="cz-chips">${L.map((e,i)=>czCh('esc-usa',i,esc(e.nombre))).join('')}${czCh('esc-guarda',1,'Guardar esta')}${L.length?czCh('esc-borra',1,'Borrar última'):''}</div>`
     +czT('Llevar el estudio')+`<div class="cz-chips">${czCh('exp','png','PNG')}${czCh('exp','psd','PSD por capas')}${czCh('exp','aco','Muestras Photoshop')}</div>`}
   else if(CZ.tab==='dibujo'){h=`<div class="cz-chips">${czCh('subir',1,CL.bm?'Otro dibujo':'Subir un dibujo')}</div>`;
@@ -6320,26 +6382,31 @@ function czArrastre(){let d=null;const el=CZ.el;
   const color=e=>{const b=d.box.getBoundingClientRect(),x=clamp((e.clientX-b.left)/b.width,0,1),y=clamp((e.clientY-b.top)/b.height,0,1),[h,s,v]=CZ.hsv,n=d.que==='sv'?[h,x,1-y]:[Math.min(359.9,x*360),s||.6,v||.8];CZ.hsv=n;const hex=czHex(...n),sv=el.querySelector('.cz-sv'),hue=el.querySelector('.cz-hue'),a=sv.firstElementChild,c=hue.firstElementChild;
     sv.style.background=`linear-gradient(0deg,#000,#0000),linear-gradient(90deg,#fff,hsl(${n[0]},100%,50%))`;a.style.left=n[1]*100+'%';a.style.top=(1-n[2])*100+'%';a.style.background=hex;c.style.left=n[0]/3.6+'%';c.style.background=`hsl(${n[0]},100%,50%)`;czPoneColor(hex)};
   const gotero=e=>{const p=enImagen(e),cv=CZ.cv;if(!CZ.fuente){CZ.fuente=clImagenLimpia(cv.width,cv.height)}const x=Math.round(clamp(p.x,0,cv.width-1)),y=Math.round(clamp(p.y,0,cv.height-1)),q=CZ.fuente.getContext('2d').getImageData(x,y,1,1).data;CZ.pick={x,y,h:clHex([q[0],q[1],q[2]])};czPronto()};
-  el.addEventListener('pointerdown',e=>{const sv=e.target.closest('.cz-sv'),hue=e.target.closest('.cz-hue');if(sv||hue){d={que:sv?'sv':'hue',box:sv||hue};d.box.setPointerCapture(e.pointerId);color(e);return}
+  el.addEventListener('pointerdown',e=>{const sv=e.target.closest('.cz-sv'),hue=e.target.closest('.cz-hue');if(sv||hue){czAncla();d={que:sv?'sv':'hue',box:sv||hue};d.box.setPointerCapture(e.pointerId);color(e);return}
     if(e.target!==CZ.cv)return;CZ.cv.setPointerCapture(e.pointerId);
     if(CZ.tab==='dibujo'){if(!CL.bm)return czClic('subir');d={que:'gotero'};gotero(e)}else if(CZ.tab==='luz')d={que:'luz',x:e.clientX,y:e.clientY,az:CL.az,el:CL.el,mov:false}});
   el.addEventListener('pointermove',e=>{if(!d)return;if(d.que==='sv'||d.que==='hue')color(e);else if(d.que==='gotero')gotero(e);else{const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.mov&&Math.hypot(dx,dy)<8)return;d.mov=true;CL._mov=true;CL.az=Math.round(clamp(d.az+dx*.32,-150,150));CL.el=Math.round(clamp(d.el-dy*.28,-20,85));czPronto()}});
-  const fin=e=>{const a=d;d=null;if(!a||!CZ)return;if(a.que==='luz'){if(a.mov){CL._mov=false;czPronto()}else if(CL.fig==='mats'){const p=enImagen(e),i=CL.mats.findIndex((_,i)=>{const C=clCelda(i);return p.x>=C.x&&p.x<C.x+C.w&&p.y>=C.y&&p.y<C.y+C.h});if(i>=0){CL.sel=i;CZ.col='local';czPanel();czPinta()}}}
+  const fin=e=>{const a=d;d=null;if(!a||!CZ)return;if(a.que==='luz'){if(a.mov){CL._mov=false;czPronto()}else if(CL.vista==='grid'){const p=enImagen(e),i=(CZ.celdas||[]).findIndex(C=>p.x>=C.x&&p.x<C.x+C.w&&p.y>=C.y&&p.y<C.y+C.h);if(i>=0){czElige(i);czPanel();czPinta()}}
+    else if(CL.vista==='escena'&&CZ.mapa){const p=enImagen(e),M=CZ.mapa,x=Math.round(p.x*M.w/900),y=Math.round(p.y*M.h/600);if(x>=0&&y>=0&&x<M.w&&y<M.h){const id=(M.id[(y*M.w+x)*4]/20|0)-1;if(id>=0){CL.obj={...CL.obj,[id]:CL.sel};czPinta();toast(CZ_OBJ[id]+' pintado')}}}}
     else if(a.que==='gotero')czPanel();else{if(CZ.tab==='paletas')czPanel()}};
   el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin)}
 function clImagenLimpia(w,h){const c=labCanvas(w,h);c.getContext('2d').drawImage(CL.bm,0,0,w,h);return c}
+function czElige(i){if(CZ.multi){CZ.sels.has(i)&&CZ.sels.size>1?CZ.sels.delete(i):CZ.sels.add(i);if(!CZ.sels.has(CL.sel))CL.sel=[...CZ.sels][0];else if(CZ.sels.has(i))CL.sel=i}else CL.sel=i;CZ.col='local'}
 function czClic(k,v){const suma=h=>{const n=clSuma(h);toast(n?(n>1?n+' colores agregados':h[0].toUpperCase()+' agregado'):CL.paleta.length>=30?'Tu paleta ya tiene 30 colores':'Ya está en tu paleta')};
   if(k==='cerrar')return czCierra();
   if(k==='tab'){CZ.tab=v;CL._k=null}
-  else if(k==='fig')CL.fig=v;else if(k==='col')CZ.col=v;
-  else if(k==='mom'){const m=CZ_MOM[+v];CZ.mom=+v;Object.assign(CL,{key:m[1],amb:m[2],suelo:m[3],int:m[4],fill:m[5],az:m[6],el:m[7],luz2:m[8],int2:m[9]})}
+  else if(k==='fig')CL.fig=v;else if(k==='col')CZ.col=v;else if(k==='vista'){CL.vista=v;CL._k=null}
+  else if(k==='mat'){czElige(+v)}else if(k==='multi'){CZ.multi=!CZ.multi;CZ.sels=new Set(CZ.multi?[CL.sel]:[]);CZ.col='local'}
+  else if(k==='depaleta'){CL.mats=[...CL.paleta].slice(0,24);CL.sel=0}else if(k==='dedibujo'){CL.mats=[...CL.pal];CL.sel=0}else if(k==='armonia'){CL.mats=[...new Set([CL.mats[CL.sel],...czArmonia(CL.mats[CL.sel],CZ_ARM[2][1])])];CL.sel=0}
+  else if(k==='suave'){CL.suave=!CL.suave;CL._k=null}else if(k==='aviso')CL.aviso=!CL.aviso;else if(k==='copiaimg')return czCopiaImagen();
+  else if(k==='mom'){const m=CZ_MOM[+v];CZ.mom=+v;Object.assign(CL,{fill2:0,key:m[1],amb:m[2],suelo:m[3],int:m[4],fill:m[5],az:m[6],el:m[7],luz2:m[8],int2:m[9]})}
   else if(k==='combina'){const [h,s]=czHsv(CL.key);CL.amb=czHex((h+180)%360,clamp(s*.7,.25,.6),.62);CZ.col='amb';CZ.mom=null}
   else if(k==='gris'){CL.valores=!CL.valores;CL.tonos=0}else if(k==='tonos'){CL.tonos=+v;CL.valores=false}
-  else if(k==='matmas'){if(CL.mats.length>=6)return toast('Máximo 6 materiales');CL.mats=[...CL.mats,czHex(Math.random()*360,.5,.7)];CL.sel=CL.mats.length-1;CZ.col='local'}else if(k==='matmenos'){CL.mats=CL.mats.filter((_,i)=>i!==CL.sel);CL.sel=0}
+  else if(k==='matmas'){if(CL.mats.length>=24)return toast('Máximo 24 colores');CL.mats=[...CL.mats,czHex(Math.random()*360,.5,.7)];CL.sel=CL.mats.length-1;CZ.col='local';CZ.multi=false}else if(k==='matmenos'){const q=CZ.multi?CZ.sels:new Set([CL.sel]),r=CL.mats.filter((_,i)=>!q.has(i));CL.mats=r.length?r:[CL.mats[0]];CL.sel=0;CZ.multi=false;CZ.sels=new Set()}
   else if(k==='esc-guarda'){const L=clGuardadas();L.push({nombre:'Escena '+(L.length+1),d:JSON.parse(JSON.stringify(Object.fromEntries(CL_K.map(x=>[x,CL[x]]))))});marcarAj();toast('Escena de luz guardada')}else if(k==='esc-usa'){Object.assign(CL,JSON.parse(JSON.stringify(clGuardadas()[+v].d)));CL.sel=0;CZ.mom=null}else if(k==='esc-borra'){clGuardadas().pop();marcarAj()}
-  else if(k==='exp'){const bm=CL.bm;CL.bm=null;CL._k=null;const p=v==='aco'?clAco():clExporta(v);CL.bm=bm;return p}
+  else if(k==='exp'){const bm=CL.bm;CL.bm=null;CL._k=null;if(v!=='aco'){czPinta();const c=labCanvas(CZ.cv.width,CZ.cv.height);c.getContext('2d').drawImage(CZ.cv,0,0);CL._img=c}const p=v==='aco'?clAco():Promise.resolve(clExporta(v)).finally(()=>{CL._img=null});CL.bm=bm;return p}
   else if(k==='subir')return CZ.el.querySelector('input[type=file]').click();
-  else if(k==='suma'){suma([v])}else if(k==='toda')suma(CL.pal);else if(k==='arm'){CZ.arm=+v;suma(czArmonia(CZ.base,CZ_ARM[+v][1]))}
+  else if(k==='suma'){czCopia(v);suma([v])}else if(k==='toda')suma(CL.pal);else if(k==='arm'){CZ.arm=+v;suma(czArmonia(CZ.base,CZ_ARM[+v][1]))}
   else if(k==='quita')CL.paleta.splice(+v,1);else if(k==='vacia')CL.paleta=[];
   else if(k==='pro')return clProcreate();else if(k==='ps')return clAcoDe(CL.paleta.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),'mi-paleta.aco');
   else if(k==='guarda'){const L=clPaletas();L.push({nombre:'Paleta '+(L.length+1),c:[...CL.paleta]});marcarAj();toast('Paleta guardada')}else if(k==='usa')CL.paleta=[...clPaletas()[+v].c];else if(k==='borra'){clPaletas().pop();marcarAj()}
