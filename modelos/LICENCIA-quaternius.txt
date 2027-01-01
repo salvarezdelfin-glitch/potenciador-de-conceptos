@@ -1,0 +1,1 @@
+hombre.glb y mujer.glb: Universal Base Characters de Quaternius (quaternius.com), licencia CC0. Convertidos: huesos renombrados y sin texturas.
